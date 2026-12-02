@@ -2,7 +2,7 @@
 
 Ein PDF-Editor, der komplett im Browser läuft – in **einer einzigen HTML-Datei**, ohne Installation und ohne Internetverbindung. Alle Dokumente bleiben auf dem eigenen Rechner, nichts wird hochgeladen.
 
-Aktuelle Version: **1.19**
+Aktuelle Version: **1.22** (Änderungen siehe [CHANGELOG.md](CHANGELOG.md))
 
 ## Starten
 
@@ -23,8 +23,14 @@ Optional über **GitHub Pages** online stellen: im Repository unter *Settings �
 **Bearbeiten und Kommentieren**
 - Vorhandenen Text direkt bearbeiten, neuen Text hinzufügen
 - Hoch- und Tiefstellen (z. B. mm², U₁), Sonderzeichen-Palette
-- Markieren, Freihand, Rechteck, Linie, Bereiche weiß abdecken
+- Markieren, Rechteck, Linie, Bereiche weiß abdecken
 - Tabellen einfügen, Bilder einfügen, Unterschrift zeichnen
+
+**Stift (Handschrift, auch für Touch-Displays mit Eingabestift)**
+- Modi **Kugelschreiber**, **Textmarker** (halbtransparent) und **Radierer** (löscht ganze Striche; das Radiererende des Eingabestifts funktioniert auch)
+- **Glättung** der Striche: aus, leicht oder stark
+- **Handballen-Schutz:** Beim Schreiben zeichnen nur Stift und Maus. Finger scrollen (1 Finger) und zoomen (2 Finger), aufgelegte Hand wird ignoriert
+- **Formerkennung durch Stillhalten:** Am Ende des Strichs den Stift kurz ruhig halten (einstellbar 0,7–3 s, Standard 2 s), dann wird die Form begradigt. Erkannt werden Linie, Kreis, Ellipse, Rechteck/Quadrat, Dreieck, Viereck sowie **offene Winkel und Linienzüge** (2–5 gerade Schenkel, rasten auf 45°- bzw. 15°-Schritte ein). Bögen bleiben Freihand. Mit Alt beim Loslassen bleibt der Strich unverändert, Strg+Z holt den ursprünglichen Strich zurück
 
 **Technik und Berechnung**
 - Strecken und Winkel messen, mit Kalibrierung auf den Planmaßstab und Winkel-Magnet
@@ -45,6 +51,7 @@ Optional über **GitHub Pages** online stellen: im Repository unter *Settings �
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Die komplette Anwendung (Oberfläche, Code, eingebettete Bibliotheken) |
+| `CHANGELOG.md` | Was sich in den einzelnen Versionen geändert hat |
 | `beispiele/eigene-formeln.json` | Beispiel einer exportierten Formel-Datenbank |
 | `DRITTANBIETER.md` | Verwendete Open-Source-Bibliotheken und ihre Lizenzen |
 

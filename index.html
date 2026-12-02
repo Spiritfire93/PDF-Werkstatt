@@ -72,6 +72,9 @@ svg .handle{fill:#fff;stroke:var(--acc);stroke-width:1.5;cursor:nwse-resize}
 .calcChip label{white-space:nowrap} .calcChip input{width:64px;font:13px "Segoe UI",Arial,sans-serif;padding:1px 4px;border:1px solid #d0c080;border-radius:4px;margin-left:3px}
 textarea.editor.math{background:#fffbea !important;border:1px solid #e0b100;border-radius:4px;padding:2px 4px;font-family:Consolas,"Segoe UI",monospace !important}
 .tool-table svg.ov,.tool-measure svg.ov,.tool-angle svg.ov,.tool-hl svg.ov,.tool-ink svg.ov,.tool-rect svg.ov,.tool-line svg.ov,.tool-white svg.ov,.tool-place svg.ov{cursor:crosshair}
+#inkProps label.chk{display:inline-flex;align-items:center;gap:3px;color:var(--txt);margin-left:6px;cursor:pointer}
+.tool-ink #view{touch-action:none}  /* v1.21: im Freihand-Modus Finger selbst auswerten (Handballen-Schutz) */
+.tool-ink.pen-eraser svg.ov{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair}
 dialog{border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog h3{margin:0 0 12px}
 dialog .f{margin:8px 0;display:flex;gap:8px;align-items:center}
@@ -161,7 +164,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
     <button data-tool="edit" title="Vorhandenen Text bearbeiten (Zeile anklicken)"><b>Text bearbeiten</b></button>
     <button data-tool="text" title="Neuen Text einfügen">Text hinzufügen</button>
     <button data-tool="hl" title="Bereich markieren">Markieren</button>
-    <button data-tool="ink" title="Freihand zeichnen">Freihand</button>
+    <button data-tool="ink" title="Stift: frei zeichnen, Textmarker oder Radierer (Menü rechts)">✏️ Stift</button>
     <button data-tool="rect" title="Rechteck">Rechteck</button>
     <button data-tool="line" title="Linie">Linie</button>
     <button data-tool="white" title="Bereich weiß abdecken (nur optisch: darunterliegender Text bleibt in der Datei)">Abdecken</button>
@@ -189,6 +192,15 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
       <select id="mUnit" title="Einheit"><option>mm</option><option selected>cm</option><option>m</option></select>
       <button id="mCal" title="Bekannte Strecke im Plan nachmessen und echten Wert eingeben">Kalibrieren</button>
       <label class="lbl">Magnet</label><select id="mSnap" title="Linien rasten in diesen Winkelschritten ein (Umschalt = immer einrasten)"><option value="0">aus</option><option value="90" selected>90° / 180°</option><option value="45">45°</option><option value="15">15°</option></select>
+    </span>
+    <span id="inkProps" style="display:none;align-items:center;gap:4px">
+      <span class="sep"></span>
+      <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
+      <button data-pen="marker" title="Textmarker: breiter, durchscheinender Strich (Schwarz wird automatisch Gelb)">🖍 Textmarker</button>
+      <button data-pen="eraser" title="Radierer: mit gedrückter Maustaste über Freihand-Striche fahren, um sie zu löschen">🧽 Radierer</button>
+      <label class="chk" title="Wie in OneNote: Am Ende des Strichs den Stift kurz still halten (ohne loszulassen) – dann wird die Form erkannt (Linie, Winkel, Linienzug, Kreis, Ellipse, Rechteck, Dreieck, Viereck) und als Vorschau gezeigt. Loslassen übernimmt sie. Alt beim Loslassen = doch Freihand. Strg+Z holt den Freihand-Strich zurück."><input type="checkbox" id="penShapes"> Formen erkennen</label>
+      <select id="penHold" title="So lange am Strichende still halten, bis die Form erkannt wird"><option value="0.7">0,7 s</option><option value="1">1 s</option><option value="1.5">1,5 s</option><option value="2">2 s</option><option value="3">3 s</option></select>
+      <label class="lbl">Glättung</label><select id="penSmooth" title="Zittern im Freihand-Strich glätten"><option value="0">aus</option><option value="1">leicht</option><option value="2">stark</option></select>
     </span>
     <span class="sep"></span>
     <button id="bDelAnn" title="Ausgewähltes Element löschen (Entf)" disabled>✕ Element</button>
@@ -849,7 +861,7 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '1.19';
+const APP_VERSION = '1.22';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
@@ -1145,9 +1157,11 @@ function annotSvg(svg, a, vp, scale, idx){
     el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round'}, g);
     el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:'transparent', 'stroke-width':Math.max(10, a.w*scale)}, g);
   } else if (a.t === 'ink'){
-    const pts = a.p.map(pt => V(vp,pt).join(',')).join(' ');
-    el('polyline', {points:pts, fill:'none', stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
-    el('polyline', {points:pts, fill:'none', stroke:'transparent', 'stroke-width':Math.max(10, a.w*scale)}, g);
+    const pts = a.p.map(pt => V(vp,pt).join(',')).join(' '), tag = a.closed ? 'polygon' : 'polyline';
+    const at = {points:pts, fill:'none', stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+    if (a.op){ at['stroke-opacity'] = a.op; at.style = 'mix-blend-mode:multiply'; }   // Textmarker
+    el(tag, at, g);
+    el(tag, {points:pts, fill:'none', stroke:'transparent', 'stroke-width':Math.max(10, a.w*scale)}, g);
   } else if (a.t === 'text' && a.math){
     const b = V(vp, a.p[0]), F = layFormula(a.text, a.size, screenMeas(a));
     el('rect', {x:b[0]-2, y:b[1] + F.top*scale - 2, width:Math.max(F.w*scale, 20) + 4, height:(F.bottom - F.top)*scale + 4, fill:'transparent', class:'txt'}, g);
@@ -1420,6 +1434,261 @@ function annBox(a, vp, g){
   return {x:0,y:0,w:0,h:0};
 }
 
+/* ---------- Stift-Menü: Stift / Textmarker / Radierer, Glättung, Formerkennung (v1.20) ---------- */
+const penCfg = Object.assign({mode:'pen', shapes:true, smooth:1, hold:2},(() => { try { return JSON.parse(localStorage.getItem('pw-pen')) || {}; } catch(e){ return {}; } })());
+function savePen(){ try { localStorage.setItem('pw-pen', JSON.stringify(penCfg)); } catch(e){} }
+function penMsg(){
+  return penCfg.mode === 'eraser' ? 'Radierer: Mit gedrückter Maustaste über Freihand-Striche fahren – sie werden gelöscht. Strg+Z = rückgängig.'
+    : (penCfg.mode === 'marker' ? 'Textmarker: ' : 'Stift: ') + 'Mit Stift oder Maus zeichnen – Finger/Handballen zeichnen nicht (ein Finger scrollt, zwei Finger zoomen).'
+      + (penCfg.shapes ? ` Form gewünscht? Am Strichende ${String(penCfg.hold).replace('.', ',')} s still halten, dann loslassen.` : '');
+}
+function penUi(){
+  $$('#inkProps [data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === penCfg.mode));
+  $('#penShapes').checked = !!penCfg.shapes; $('#penSmooth').value = String(penCfg.smooth);
+  $('#penHold').value = String(penCfg.hold); $('#penHold').disabled = !penCfg.shapes || penCfg.mode === 'eraser';
+  $('#penShapes').disabled = $('#penSmooth').disabled = penCfg.mode === 'eraser';
+  document.body.classList.toggle('pen-eraser', penCfg.mode === 'eraser');
+}
+$$('#inkProps [data-pen]').forEach(b => b.onclick = () => { penCfg.mode = b.dataset.pen; savePen(); penUi(); msg(penMsg()); });
+$('#penShapes').onchange = e => { penCfg.shapes = e.target.checked; savePen(); penUi(); msg(penMsg()); };
+$('#penHold').onchange = e => { penCfg.hold = +e.target.value; savePen(); msg(penMsg()); };
+$('#penSmooth').onchange = e => { penCfg.smooth = +e.target.value; savePen(); };
+
+// Geometrie-Helfer (Punkte als [x, y])
+const pDist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+function segDist(p, a, b){ const dx = b[0]-a[0], dy = b[1]-a[1], l = dx*dx + dy*dy; let t = l ? ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy); }
+function pathLen(ps){ let L = 0; for (let i = 1; i < ps.length; i++) L += pDist(ps[i-1], ps[i]); return L; }
+function resamplePts(ps, n){
+  const L = pathLen(ps); if (!L) return ps.slice();
+  const step = L/(n-1), out = [ps[0]]; let acc = 0;
+  for (let i = 1; i < ps.length; i++){
+    let a = ps[i-1]; const b = ps[i]; let d = pDist(a, b);
+    while (d > 0 && acc + d >= step && out.length < n){ const t = (step-acc)/d, q = [a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])]; out.push(q); a = q; d = pDist(a, b); acc = 0; }
+    acc += d;
+  }
+  while (out.length < n) out.push(ps[ps.length-1]);
+  return out;
+}
+function rdp(ps, eps){
+  if (ps.length < 3) return ps.slice();
+  let mi = 0, md = 0; for (let i = 1; i < ps.length-1; i++){ const d = segDist(ps[i], ps[0], ps[ps.length-1]); if (d > md){ md = d; mi = i; } }
+  if (md <= eps) return [ps[0], ps[ps.length-1]];
+  return rdp(ps.slice(0, mi+1), eps).slice(0, -1).concat(rdp(ps.slice(mi), eps));
+}
+function cornerAngle(a, b, c){ const u = [a[0]-b[0], a[1]-b[1]], v = [c[0]-b[0], c[1]-b[1]], l = Math.hypot(...u) * Math.hypot(...v); return l ? Math.acos(Math.max(-1, Math.min(1, (u[0]*v[0] + u[1]*v[1]) / l))) * 180/Math.PI : 180; }
+function polyDist(q, poly){ let m = Infinity; for (let i = 0; i < poly.length; i++) m = Math.min(m, segDist(q, poly[i], poly[(i+1) % poly.length])); return m; }
+const DEG = Math.PI/180;
+function snapDir(th, step, tol){ const s = Math.round(th/step)*step; return Math.abs(th - s) < tol ? s : th; }
+
+// Formerkennung: liefert {kind, p, closed} oder null (dann bleibt der Freihand-Strich)
+function recognizeShape(raw){
+  if (raw.length < 5) return null;
+  const L = pathLen(raw); if (L < 12) return null;            // zu klein (PDF-Punkte, ca. 4 mm)
+  const s = raw[0], e = raw[raw.length-1], d = pDist(s, e);
+  // 1) gerade Linie
+  if (d > 0.8*L){
+    let md = 0; for (const q of raw) md = Math.max(md, segDist(q, s, e));
+    if (md < Math.max(1.5, 0.07*d)){
+      const th = snapDir(Math.atan2(e[1]-s[1], e[0]-s[0]), 45*DEG, 6*DEG);
+      const c = [(s[0]+e[0])/2, (s[1]+e[1])/2], h = d/2;
+      return {kind:'Linie', closed:false, p:[[c[0]-h*Math.cos(th), c[1]-h*Math.sin(th)], [c[0]+h*Math.cos(th), c[1]+h*Math.sin(th)]]};
+    }
+  }
+  // 2) v1.22: offener Winkel / Linienzug (2–5 gerade Schenkel), bleibt offen
+  if (d > 0.12*L){ const o = recognizeOpenPolyline(raw, L); if (o || d > 0.22*L) return o; }
+  // 3) geschlossene Formen: Anfang und Ende müssen nah beieinander liegen
+  if (d > 0.22*L) return null;
+  const R = resamplePts(raw, 120);
+  let cx = 0, cy = 0; R.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= R.length; cy /= R.length;
+  let sxx = 0, syy = 0, sxy = 0; R.forEach(q => { const x = q[0]-cx, y = q[1]-cy; sxx += x*x; syy += y*y; sxy += x*y; });
+  // Ellipse: Hauptachsen aus der Streuung, Größe aus der Ausdehnung
+  let th = 0.5*Math.atan2(2*sxy, sxx-syy);
+  const rot = (q, t) => { const x = q[0]-cx, y = q[1]-cy; return [x*Math.cos(t) + y*Math.sin(t), -x*Math.sin(t) + y*Math.cos(t)]; };
+  let us = R.map(q => rot(q, th)), u0 = Math.min(...us.map(q=>q[0])), u1 = Math.max(...us.map(q=>q[0])), v0 = Math.min(...us.map(q=>q[1])), v1 = Math.max(...us.map(q=>q[1]));
+  let ea = (u1-u0)/2, eb = (v1-v0)/2; const du = (u0+u1)/2, dv = (v0+v1)/2;
+  const ecx = cx + du*Math.cos(th) - dv*Math.sin(th), ecy = cy + du*Math.sin(th) + dv*Math.cos(th);
+  let eErr = Infinity;
+  if (ea > 1 && eb > 1){ eErr = 0; R.forEach(q => { const x = q[0]-ecx, y = q[1]-ecy, u = x*Math.cos(th) + y*Math.sin(th), v = -x*Math.sin(th) + y*Math.cos(th); eErr += Math.abs(Math.hypot(u/ea, v/eb) - 1); }); eErr = eErr / R.length * (ea+eb)/2; }
+  // Vieleck: Ecken suchen (Start am weitesten vom Mittelpunkt entfernten Punkt = sicher eine Ecke)
+  let k = 0, mx = 0; R.forEach((q, i) => { const dd = Math.hypot(q[0]-cx, q[1]-cy); if (dd > mx){ mx = dd; k = i; } });
+  const loop = R.slice(k).concat(R.slice(0, k)); loop.push(loop[0]);
+  let poly = rdp(loop, 0.035*L).slice(0, -1);
+  for (let ch = true; ch && poly.length > 3;){ ch = false;
+    for (let i = 0; i < poly.length; i++){ const a = poly[(i-1+poly.length) % poly.length], b = poly[i], c = poly[(i+1) % poly.length];
+      if (cornerAngle(a, b, c) > 150 || pDist(a, b) < 0.07*L){ poly.splice(i, 1); ch = true; break; } } }
+  let pErr = Infinity;
+  if (poly.length === 3 || poly.length === 4){ pErr = 0; R.forEach(q => pErr += polyDist(q, poly)); pErr /= R.length; }
+  const best = Math.min(eErr, pErr);
+  if (!(best < 0.03*L)) return null;
+  if (pErr <= eErr){
+    if (poly.length === 3) return {kind:'Dreieck', closed:true, p:poly};
+    const angs = poly.map((b, i) => cornerAngle(poly[(i+3)%4], b, poly[(i+1)%4]));
+    if (angs.every(x => Math.abs(x-90) < 22)){
+      // Rechteck: Ausrichtung aus den Kanten (modulo 90°), fast waagerecht = genau waagerecht
+      let ax = 0, ay = 0; for (let i = 0; i < 4; i++){ const a = poly[i], b = poly[(i+1)%4], t = Math.atan2(b[1]-a[1], b[0]-a[0])*4, w = pDist(a, b); ax += Math.cos(t)*w; ay += Math.sin(t)*w; }
+      const t = snapDir(Math.atan2(ay, ax)/4, 90*DEG, 8*DEG), c = Math.cos(t), sn = Math.sin(t);
+      const rp = poly.map(q => [q[0]*c + q[1]*sn, -q[0]*sn + q[1]*c]);
+      const xs = rp.map(q=>q[0]).sort((a,b)=>a-b), ys = rp.map(q=>q[1]).sort((a,b)=>a-b);
+      const x0 = (xs[0]+xs[1])/2, x1 = (xs[2]+xs[3])/2, y0 = (ys[0]+ys[1])/2, y1 = (ys[2]+ys[3])/2;
+      const sq = Math.abs((x1-x0) - (y1-y0)) < 0.08*Math.max(x1-x0, y1-y0);
+      return {kind: sq ? 'Quadrat' : 'Rechteck', closed:true, p:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(q => [q[0]*c - q[1]*sn, q[0]*sn + q[1]*c])};
+    }
+    return {kind:'Viereck', closed:true, p:poly};
+  }
+  // Ellipse / Kreis
+  let kind = 'Ellipse';
+  if (Math.max(ea, eb) / Math.min(ea, eb) < 1.15){ ea = eb = (ea+eb)/2; th = 0; kind = 'Kreis'; }
+  else th = snapDir(th, 90*DEG, 10*DEG);
+  const pts = []; for (let i = 0; i < 72; i++){ const t = i/72*2*Math.PI, u = ea*Math.cos(t), v = eb*Math.sin(t); pts.push([ecx + u*Math.cos(th) - v*Math.sin(th), ecy + u*Math.sin(th) + v*Math.cos(th)]); }
+  return {kind, closed:true, p:pts};
+}
+// v1.22: offener Linienzug. Schenkel per Ausgleichsgerade begradigen, Richtungen wie beim Linien-Werkzeug auf 45° einrasten,
+// sonst den Winkel zum vorigen Schenkel auf 15°-Schritte (z. B. 90°, 60°, 30°). Ecken = Schnittpunkte benachbarter Schenkel.
+function fitDir(g){ let cx = 0, cy = 0; g.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= g.length; cy /= g.length;
+  let sxx = 0, syy = 0, sxy = 0; g.forEach(q => { const x = q[0]-cx, y = q[1]-cy; sxx += x*x; syy += y*y; sxy += x*y; }); return 0.5*Math.atan2(2*sxy, sxx-syy); }
+function recognizeOpenPolyline(raw, L){
+  const R = resamplePts(raw, 120);
+  let poly = rdp(R, 0.03*L);
+  for (let ch = true; ch && poly.length > 2;){ ch = false;
+    for (let i = 1; i < poly.length-1; i++) if (cornerAngle(poly[i-1], poly[i], poly[i+1]) > 155){ poly.splice(i, 1); ch = true; break; }
+    if (ch) continue;
+    for (let i = 0; i < poly.length-1; i++) if (pDist(poly[i], poly[i+1]) < 0.08*L){ poly.splice(i === 0 ? 1 : i, 1); ch = true; break; }
+  }
+  const n = poly.length-1; if (n < 2 || n > 5) return null;
+  // Punkte den Schenkeln zuordnen (eckennahe Punkte auslassen) und je Schenkel eine Gerade anpassen
+  const groups = poly.slice(1).map(() => []);
+  R.forEach(q => { let bj = 0, bd = Infinity; for (let j = 0; j < n; j++){ const dd = segDist(q, poly[j], poly[j+1]); if (dd < bd){ bd = dd; bj = j; } }
+    for (let j = 1; j < n; j++) if (pDist(q, poly[j]) < 0.04*L) return; groups[bj].push(q); });
+  const lines = []; let prev = null;
+  for (let j = 0; j < n; j++){
+    const a = poly[j], b = poly[j+1], g = groups[j].length >= 3 ? groups[j] : [a, b];
+    let cx = 0, cy = 0; g.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= g.length; cy /= g.length;
+    let sxx = 0, syy = 0, sxy = 0; g.forEach(q => { const x = q[0]-cx, y = q[1]-cy; sxx += x*x; syy += y*y; sxy += x*y; });
+    let th = 0.5*Math.atan2(2*sxy, sxx-syy);
+    if (Math.cos(th)*(b[0]-a[0]) + Math.sin(th)*(b[1]-a[1]) < 0) th += Math.PI;   // Richtung wie gezeichnet
+    const s = snapDir(th, 45*DEG, 6*DEG);
+    if (s !== th) th = s;
+    else if (prev !== null){ let rel = th - prev; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); th = prev + snapDir(rel, 15*DEG, 5*DEG); }
+    lines.push({c:[cx, cy], u:[Math.cos(th), Math.sin(th)]}); prev = th;
+  }
+  const proj = (q, l) => { const t = (q[0]-l.c[0])*l.u[0] + (q[1]-l.c[1])*l.u[1]; return [l.c[0]+t*l.u[0], l.c[1]+t*l.u[1]]; };
+  const out = [proj(raw[0], lines[0])];
+  for (let j = 0; j < n-1; j++){ const A = lines[j], B = lines[j+1], cr = A.u[0]*B.u[1] - A.u[1]*B.u[0];
+    if (Math.abs(cr) < Math.sin(12*DEG)) return null;
+    const t = ((B.c[0]-A.c[0])*B.u[1] - (B.c[1]-A.c[1])*B.u[0]) / cr; out.push([A.c[0]+t*A.u[0], A.c[1]+t*A.u[1]]); }
+  out.push(proj(raw[raw.length-1], lines[n-1]));
+  // Prüfen: Schenkel zeigen in Zeichenrichtung, sind nicht zu kurz, und der Strich liegt nah am Linienzug
+  for (let j = 0; j < n; j++){ const v = [out[j+1][0]-out[j][0], out[j+1][1]-out[j][1]];
+    const len = v[0]*lines[j].u[0] + v[1]*lines[j].u[1]; if (len < 0.05*L) return null;
+    // jeder Schenkel muss für sich gerade sein (sonst ist es ein Bogen, der bleibt Freihand)
+    for (const q of groups[j]) if (segDist(q, out[j], out[j+1]) > Math.max(1.5, 0.07*len)) return null;
+    // … und darf sich nicht gleichmäßig krümmen: Richtung der ersten und zweiten Hälfte vergleichen
+    const g = groups[j]; if (g.length >= 8){ const h = g.length >> 1, d1 = fitDir(g.slice(0, h)), d2 = fitDir(g.slice(h));
+      if (Math.abs(Math.sin(d1 - d2)) > Math.sin(12*DEG)) return null; } }
+  let err = 0, mx = 0; R.forEach(q => { let m = Infinity; for (let j = 0; j < n; j++) m = Math.min(m, segDist(q, out[j], out[j+1])); err += m; mx = Math.max(mx, m); });
+  if (err/R.length > 0.025*L || mx > Math.max(2.5, 0.08*L)) return null;
+  return {kind: n === 2 ? `Winkel (${Math.round(cornerAngle(out[0], out[1], out[2]))}°)` : `Linienzug (${n} Schenkel)`, closed:false, p:out};
+}
+function smoothPts(ps, lvl){
+  if (!lvl || ps.length < 4) return ps;
+  const r = lvl === 2 ? 3 : 1; let cur = ps;
+  for (let it = 0; it < 2; it++) cur = cur.map((q, i) => { if (i === 0 || i === cur.length-1) return q; let x = 0, y = 0, n = 0;
+    for (let j = Math.max(0, i-r); j <= Math.min(cur.length-1, i+r); j++){ x += cur[j][0]; y += cur[j][1]; n++; } return [x/n, y/n]; });
+  return rdp(cur, lvl === 2 ? 0.2 : 0.1);
+}
+// v1.21: Form wird nur erkannt, wenn am Strichende still gehalten wurde (held = {raw, shape} aus der Halte-Erkennung).
+// Beim Loslassen: erkannte Form übernehmen (Freihand-Strich bleibt als Rückgängig-Schritt) oder nur glätten.
+function finishInk(a, alt, held){
+  if (held && held.shape){ a.p = held.raw; delete a.closed; }
+  const raw = a.p.slice(), r = held && held.shape && !alt ? held.shape : null;
+  if (r){ undoStack.push(JSON.stringify(pages)); a.p = r.p; if (r.closed) a.closed = true;
+    msg(`${r.kind} übernommen. Strg+Z holt den Freihand-Strich zurück.`); }
+  else { if (penCfg.smooth) a.p = smoothPts(raw, penCfg.smooth); if (held && held.shape) msg('Freihand behalten (Alt beim Loslassen).'); }
+  a.p = a.p.map(q => [Math.round(q[0]*100)/100, Math.round(q[1]*100)/100]);
+}
+// Halte-Erkennung während des Zeichnens: Stift/Maus bleibt hold-Sekunden fast still → Form als Vorschau zeigen
+function inkHoldWatch(a, id, v0){
+  const h = {anchor: v0, timer: 0, shape: null, raw: null, done: false};
+  const fire = () => { if (h.done || h.shape) return;
+    const r = recognizeShape(a.p);
+    if (!r){ msg('Keine Form erkannt – einfach loslassen (bleibt Freihand) oder weiterzeichnen.'); return; }
+    h.raw = a.p.slice(); h.shape = r; a.p = r.p; if (r.closed) a.closed = true; drawAnnots(id);
+    msg(`${r.kind} erkannt – loslassen übernimmt die Form, Alt beim Loslassen = doch Freihand.`); };
+  const arm = () => { clearTimeout(h.timer); h.timer = setTimeout(fire, penCfg.hold*1000); };
+  h.move = v => { if (h.shape) return false;              // nach der Erkennung bleibt die Form stehen
+    if (pDist(v, h.anchor) > 5){ h.anchor = v; arm(); } return true; };
+  h.stop = () => { h.done = true; clearTimeout(h.timer); };
+  arm(); return h;
+}
+// Radierer: löscht ganze Freihand-Striche, die der Mauszeiger berührt
+function startErase(ev, id){
+  const p = pageById(id), e = pageEls.get(id); let snapped = false, n = 0, last = null;
+  const hitAt = v => { let hit = false;
+    for (let i = p.annots.length-1; i >= 0; i--){ const a = p.annots[i]; if (a.t !== 'ink') continue;
+      const pts = a.p.map(q => V(e.vp, q)); if (a.closed) pts.push(pts[0]);
+      const tol = 7 + a.w*zoom/2; let h = pts.length === 1 && pDist(v, pts[0]) <= tol;
+      for (let k = 1; k < pts.length && !h; k++) if (segDist(v, pts[k-1], pts[k]) <= tol) h = true;
+      if (h){ if (!snapped){ snap(); snapped = true; } p.annots.splice(i, 1); n++; hit = true; } }
+    return hit; };
+  const sweep = v => { let hit = false; const steps = last ? Math.max(1, Math.ceil(pDist(last, v)/4)) : 1;
+    for (let s = 1; s <= steps; s++){ const t = s/steps; if (hitAt(last ? [last[0]+(v[0]-last[0])*t, last[1]+(v[1]-last[1])*t] : v)) hit = true; }
+    last = v; if (hit){ selAnn = null; drawAnnots(id); } };
+  sweep(vpt(ev, id)); e.svg.setPointerCapture(ev.pointerId);
+  const pid = ev.pointerId;
+  e.svg.onpointermove = me => { if (me.pointerId === pid) sweep(vpt(me, id)); };
+  e.svg.onpointerup = e.svg.onpointercancel = ue => { if (ue.pointerId !== pid) return; e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; updateButtons();
+    msg(n ? `${n} Strich${n > 1 ? 'e' : ''} radiert. Strg+Z = rückgängig.` : penMsg()); };
+}
+
+/* ---------- v1.21 Handballen-Schutz: Finger im Freihand-Modus selbst auswerten ----------
+   Im Freihand-Modus ist das Browser-Scrollen per Finger aus (touch-action:none), damit der Handballen nichts verschiebt.
+   Stattdessen: 1 Finger = scrollen, 2 Finger = scrollen + zoomen. Ist der Stift in der Nähe (Hover) oder auf dem Display,
+   werden Berührungen ignoriert; setzt der Stift während einer Finger-Geste auf, springt die Ansicht zurück. */
+const touchNav = (() => {
+  const view = $('#view'), pts = new Map(); let penSeen = 0, penDown = false, g = null;
+  const now = () => performance.now();
+  const penNear = () => penDown || now() - penSeen < 700;
+  const center = () => { const a = [...pts.values()]; return [a.reduce((s, q) => s + q[0], 0)/a.length, a.reduce((s, q) => s + q[1], 0)/a.length]; };
+  const spread = () => { const a = [...pts.values()]; return a.length > 1 ? Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]) : 0; };
+  const begin = () => { g = {c: center(), d: spread(), sl: view.scrollLeft, st: view.scrollTop, sl0: g ? g.sl0 : view.scrollLeft, st0: g ? g.st0 : view.scrollTop, scale: g ? g.scale : 1, z: g ? g.z : null}; };
+  const endZoom = () => { if (g && g.z && Math.abs(g.scale - 1) > 0.05){ const c = g.z; $('#pages').style.transform = ''; setZoom(zoom*g.scale, c); } else $('#pages').style.transform = ''; };
+  const abort = () => { if (!g) return; $('#pages').style.transform = ''; view.scrollLeft = g.sl0; view.scrollTop = g.st0; g = null; pts.clear(); };
+  // Stift beobachten (auch Hover, also bevor die Spitze das Display berührt)
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'pen') penSeen = now(); }, true);
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'pen') penSeen = now(); }, true);
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen'){ penSeen = now(); penDown = true; if (g) abort(); } }, true);
+  const penUp = e => { if (e.pointerType === 'pen'){ penSeen = now(); penDown = false; } };
+  document.addEventListener('pointerup', penUp, true); document.addEventListener('pointercancel', penUp, true);
+  // Finger
+  view.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || tool !== 'ink') return;
+    if (penNear()){ abort(); return; }                  // Handballen beim Schreiben: ignorieren
+    if (pts.size >= 2) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]); try { view.setPointerCapture(e.pointerId); } catch(_){}
+    begin();
+  });
+  view.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'touch' || !pts.has(e.pointerId) || !g) return;
+    if (penNear()){ abort(); return; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const c = center();
+    view.scrollLeft = g.sl - (c[0] - g.c[0]); view.scrollTop = g.st - (c[1] - g.c[1]);
+    if (pts.size === 2 && g.d > 20){            // Zoom: nur als Vorschau (CSS), echtes Neuzeichnen beim Loslassen
+      const s = Math.max(ZMIN/zoom, Math.min(ZMAX/zoom, spread()/g.d * g.scale));
+      g.z = c; g.cur = s; const r = view.getBoundingClientRect(), pg = $('#pages');
+      pg.style.transformOrigin = `${c[0]-r.left+view.scrollLeft-pg.offsetLeft}px ${c[1]-r.top+view.scrollTop-pg.offsetTop}px`; pg.style.transform = `scale(${s})`;
+    }
+  });
+  const up = e => {
+    if (e.pointerType !== 'touch' || !pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (g && g.cur) g.scale = g.cur;
+    if (pts.size === 0){ endZoom(); g = null; } else begin();   // ein Finger bleibt: ab hier normal weiterscrollen
+  };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  return {penNear};
+})();
+
 /* ---------- Interaktion auf der Seite ---------- */
 function vpt(ev, id){ const r = pageEls.get(id).svg.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
 let prevTool = 'select';
@@ -1431,6 +1700,7 @@ function setTool(t){
   if (t === 'formula' && window.__dbUnlockSoon) window.__dbUnlockSoon();
   if (t !== 'formula'){ pendingFormula = null; $$('#fpList button').forEach(x => x.classList.remove('on')); } if (t !== 'measure') calibrating = false;
   $('#measureProps').style.display = (t === 'measure' || t === 'angle' || t === 'line') ? 'inline-flex' : 'none';
+  $('#inkProps').style.display = t === 'ink' ? 'inline-flex' : 'none'; penUi();
   ['#mScale','#mUnit','#mCal'].forEach(q => { $(q).style.display = t === 'measure' ? '' : 'none'; $(q).previousElementSibling?.classList?.contains('lbl') && ($(q).previousElementSibling.style.display = t === 'measure' ? '' : 'none'); });
   if (t !== 'angle') cancelAngleDraft();
   $('#mModeDist').classList.toggle('on', t === 'measure'); $('#mModeAng').classList.toggle('on', t === 'angle');
@@ -1441,7 +1711,7 @@ function setTool(t){
        edit:'Text bearbeiten: Fahre über eine Textzeile und klicke sie an. Strg+Enter oder Klick daneben = fertig.',
        text:'Text hinzufügen: Auf die Seite klicken und schreiben.',
        formula:'Formel: Auf die Seite klicken und tippen. a/b oder (Zähler)/(Nenner) wird zum Bruch, √(x) bzw. \\sqrt( zur Wurzel mit Strich. Esc = fertig.', hl:'Markieren: Rahmen über den Text ziehen.',
-       ink:'Freihand: Mit gedrückter Maustaste zeichnen.', rect:'Rechteck: Rahmen aufziehen.', line:'Linie: Von Start zu Ende ziehen. Magnet rastet ein, Umschalt = immer einrasten.',
+       ink:penMsg(), rect:'Rechteck: Rahmen aufziehen.', line:'Linie: Von Start zu Ende ziehen. Magnet rastet ein, Umschalt = immer einrasten.',
        white:'Abdecken: Bereich aufziehen, er wird weiß überdeckt. Achtung: nur optisch – Text darunter bleibt in der Datei (kopier-/suchbar).',
        table:'Tabelle: Rahmen aufziehen (oder klicken), dann Zeilen/Spalten wählen. Zellen anklicken zum Beschriften, Tab = nächste Zelle.',
        angle:'Winkel: Vom Scheitelpunkt aus den ersten Schenkel ziehen, loslassen, dann das Ende des zweiten Schenkels klicken. Esc = abbrechen.',
@@ -1452,6 +1722,9 @@ function hitAnn(ev){ const g = ev.target.closest && ev.target.closest('g.an'); r
 
 let drag = null, lastDown = null;
 function onPointerDown(ev, id){
+  // v1.21 Handballen-Schutz: im Freihand-Modus zeichnen nur Stift und Maus, Finger scrollen/zoomen (siehe touchNav)
+  if (tool === 'ink' && ev.pointerType === 'touch') return;
+  if (tool === 'ink' && ev.pointerType === 'pen' && ev.button === 5){ startErase(ev, id); return; }  // Radierer-Ende des Stifts
   if (ev.button !== 0) return;
   const p = pageById(id), e = pageEls.get(id), v = vpt(ev, id);
   curId = id; updateInfo();
@@ -1494,10 +1767,12 @@ function onPointerDown(ev, id){
     p.annots.push(a); selAnn = {pid:id, i:p.annots.length-1}; pendingImg = null; setTool('select'); drawAnnots(id); return;
   }
   if (tool === 'angle' && angleDraft){ finishAngle(); return; }
+  if (tool === 'ink' && penCfg.mode === 'eraser'){ startErase(ev, id); return; }
   if (['hl','rect','white','line','ink','table','measure','angle'].includes(tool)){
     snap();
     const pt = P(e.vp, v);
-    const a = tool === 'ink' ? {t:'ink', p:[pt], color:state.color, w:state.width}
+    const a = tool === 'ink' ? (penCfg.mode === 'marker' ? {t:'ink', p:[pt], color: state.color === '#000000' ? '#ffd400' : state.color, w:Math.max(6, state.width*4), op:0.4}
+                                                         : {t:'ink', p:[pt], color:state.color, w:state.width})
             : tool === 'table' ? {t:'rect', p:[pt, pt], color:'#2563eb', w:1, tmp:true}
             : tool === 'measure' ? {t:'measure', p:[pt, pt], color: state.color === '#000000' ? '#d6336c' : state.color, w:1, sc: measureCfg.scale, un: measureCfg.unit}
             : tool === 'angle' ? {t:'angle', p:[pt, pt, pt], color: state.color === '#000000' ? '#0c8599' : state.color, w:1}
@@ -1505,10 +1780,14 @@ function onPointerDown(ev, id){
     p.annots.push(a); const i = p.annots.length-1;
     drag = {id, mode:'create', i, v0:v};
     e.svg.setPointerCapture(ev.pointerId);
-    e.svg.onpointermove = me => { const vv = vpt(me, id); if (a.t==='ink') a.p.push(P(e.vp, vv)); else a.p[1] = P(e.vp, (a.t==='line'||a.t==='measure'||a.t==='angle') ? snapAngle(v, vv, me.shiftKey) : vv); drawAnnots(id); };
-    e.svg.onpointerup = () => { e.svg.onpointermove = e.svg.onpointerup = null; drag = null;
+    const pid = ev.pointerId, hold = a.t === 'ink' && penCfg.shapes ? inkHoldWatch(a, id, v) : null;
+    e.svg.onpointermove = me => { if (me.pointerId !== pid) return; const vv = vpt(me, id);
+      if (a.t==='ink'){ if (hold && !hold.move(vv)) return; const q = P(e.vp, vv), l = a.p[a.p.length-1]; if (Math.hypot(q[0]-l[0], q[1]-l[1])*zoom < 0.75) return; a.p.push(q); } else a.p[1] = P(e.vp, (a.t==='line'||a.t==='measure'||a.t==='angle') ? snapAngle(v, vv, me.shiftKey) : vv); drawAnnots(id); };
+    e.svg.onpointerup = e.svg.onpointercancel = ue => { if (ue.pointerId !== pid) return; e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; drag = null;
+      if (hold) hold.stop();
       const bb = annBox(a, e.vp, e.svg.querySelector(`g[data-i="${i}"]`));
       const tiny = bb.w < 3 && bb.h < 3;
+      if (a.t === 'ink' && !tiny) finishInk(a, ue && ue.altKey, hold);
       if (tool === 'table'){ p.annots.splice(i,1); drawAnnots(id); createTable(id, tiny ? null : [a.p[0], a.p[1]], v); return; }
       if (a.t === 'angle'){ if (tiny){ p.annots.splice(i,1); undoStack.pop(); } else { a.p[2] = a.p[1]; angleDraft = {pid:id, i}; msg('Jetzt das Ende des zweiten Schenkels klicken (Esc = abbrechen).'); } drawAnnots(id); return; }
       if (tiny){ p.annots.splice(i,1); undoStack.pop(); }
@@ -2290,7 +2569,7 @@ function syncPropsFrom(a){
   $('#pMath').classList.toggle('on', !!(a.t === 'text' && a.math));
   if (a.t === 'text' || a.t === 'table'){ $('#pFam').value = state.fam = a.fam||'sans'; $('#pSize').value = state.size = a.size; state.bold = !!a.bold; state.ital = !!a.ital; setTog('#pBold', a.bold); setTog('#pItal', a.ital); }
   if (a.color && a.t !== 'white' && a.t !== 'measure' && a.t !== 'angle' && a.t !== 'hl') $('#pColor').value = state.color = a.color;
-  if (a.w && a.t !== 'measure' && a.t !== 'angle'){ const sel = $('#pWidth'), v = String(a.w); if (![...sel.options].some(o => o.value === v)){ const o = document.createElement('option'); o.textContent = v; sel.append(o); } sel.value = v; state.width = a.w; }
+  if (a.w && a.t !== 'measure' && a.t !== 'angle'){ const w0 = a.op ? Math.max(0.5, a.w/4) : a.w, sel = $('#pWidth'), v = String(w0); if (![...sel.options].some(o => o.value === v)){ const o = document.createElement('option'); o.textContent = v; sel.append(o); } sel.value = v; state.width = w0; }
   if (a.t === 'measure') showMeasureCfg(a.sc ?? measureCfg.scale, a.un ?? measureCfg.unit);
   markSwatch();
 }
@@ -2311,7 +2590,7 @@ function applyProp(k, v, typing){
     normColors(a); fillEditBack();
     state.color = v;
   } else if (k === 'color' && a.t !== 'white'){ a.color = v; if (a.colors) delete a.colors; if (editing) fillEditBack(); }
-  if (k === 'width' && a.w !== undefined) a.w = v;
+  if (k === 'width' && a.w !== undefined) a.w = a.op ? Math.max(6, v*4) : v;   // Textmarker bleibt breit
   if (a.t === 'text'){ if (k==='fam') a.fam = v; if (k==='size') a.size = v; if (k==='bold') a.bold = v; if (k==='ital') a.ital = v; }
   if (a.t === 'table'){ if (k==='fam') a.fam = v; if (k==='size') a.size = v; if (k==='width') a.w = v; }
   drawAnnots(tgt.pid); if (editing){ editing.cell ? styleCellEditor() : styleEditor(); if (!typing) editing.ta.focus(); }
@@ -2709,8 +2988,10 @@ async function buildPdf(list){
         page.drawLine({start:{x:a.p[0][0], y:a.p[0][1]}, end:{x:a.p[1][0], y:a.p[1][1]}, thickness:a.w, color:hex2rgb(a.color), lineCap:LineCapStyle.Round});
       } else if (a.t === 'ink'){
         const pts = a.p; if (pts.length === 1) pts.push([pts[0][0]+0.1, pts[0][1]]);
-        const path = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ');
-        page.drawSvgPath(path, {x:0, y:0, borderColor:hex2rgb(a.color), borderWidth:a.w, borderLineCap:LineCapStyle.Round});
+        const path = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ') + (a.closed ? ' Z' : '');
+        const o = {x:0, y:0, borderColor:hex2rgb(a.color), borderWidth:a.w, borderLineCap:LineCapStyle.Round};
+        if (a.op){ o.borderOpacity = a.op; o.blendMode = BlendMode.Multiply; }
+        page.drawSvgPath(path, o);
       } else if (a.t === 'text' && a.math){
         const f = await font(stdFontName(a)), u = await uniFont(), col = hex2rgb(a.color);
         const meas = (t, size) => { let w = 0; for (const ch of t){ let ff = f; try { f.encodeText(ch); } catch(e){ ff = u.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0)) ? u : f; if (ff === f) ch = '?'; } try { w += ff.widthOfTextAtSize(ch, size); } catch(e){ w += size*0.5; } } return w; };
