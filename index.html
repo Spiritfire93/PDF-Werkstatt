@@ -88,11 +88,16 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #formPanel .forms{display:flex;flex-direction:column;gap:3px}
 #formPanel .forms button{text-align:left;font-size:14px;font-family:"Segoe UI","Cambria Math",Arial,sans-serif;white-space:normal}
 #formPanel .forms button.on{background:var(--accbg);border-color:var(--acc)}
+#formPanel .forms button small{display:block;color:var(--mut);font-size:11.5px}  /* v1.25: Name der Vorlage */
+#cRes .conv{display:block;color:var(--mut);font-size:12px;margin-top:3px}  /* v1.25: Vorsilben-Umrechnung */
+#empty .newdoc{pointer-events:auto;margin-top:16px;font-size:15px;padding:8px 16px}  /* v1.25 */
 #formPanel .calc{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 #formPanel .calc h5{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 #formPanel .calc input{font:14px "Segoe UI","Cambria Math",Arial,sans-serif;padding:4px 6px;border:1px solid var(--line);border-radius:5px;box-sizing:border-box}
 #cExpr{width:100%}
-#cVars{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:6px}
+#cVars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:6px}
+#cVars .du{color:var(--mut);font-size:12px;white-space:nowrap}  /* v1.24: Standard-Einheit neben dem Feld */
+#cVars .du.off{text-decoration:line-through;opacity:.5}
 #cVars label{font:14px "Segoe UI","Cambria Math",Arial,sans-serif;text-align:right;white-space:nowrap}
 #cVars input{width:100%}
 #cRes{margin-top:8px;font:16px "Segoe UI","Cambria Math",Arial,sans-serif;background:var(--accbg);border-radius:6px;padding:6px 8px;min-height:22px}
@@ -130,6 +135,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 <header>
   <div class="row">
     <span class="brand" title="PDF-Werkstatt – läuft komplett offline">PDF-Werkstatt <small id="ver" style="color:var(--mut);font-weight:400"></small></span>
+    <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">Neu</button>
     <button id="bOpen" title="PDF öffnen (Strg+O)">Öffnen</button>
     <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">Einfügen…</button>
     <button id="bSave" class="primary" title="Speichern (Strg+S)">Speichern</button>
@@ -141,7 +147,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
     <button id="bRotL" title="Seite(n) nach links drehen">⟲</button>
     <button id="bRotR" title="Seite(n) nach rechts drehen">⟳</button>
     <button id="bDel" title="Ausgewählte Seite(n) löschen">Seite ✕</button>
-    <button id="bBlank" title="Leere A4-Seite nach der aktuellen einfügen">+ Leerseite</button>
+    <button id="bBlank" title="Leere Seite im Format der aktuellen Seite danach einfügen">+ Leerseite</button>
     <button id="bDup" title="Seite(n) duplizieren">Duplizieren</button>
     <span class="sep"></span>
     <button id="bExtract" title="Ausgewählte Seiten als eigene PDF speichern">Extrahieren</button>
@@ -211,7 +217,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <section id="vwrap">
   <div id="rulCorner" title="Lineale in cm"></div><canvas id="rulTop"></canvas><canvas id="rulLeft"></canvas>
   <section id="view">
-    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small></div></div>
+    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small></div></div>
     <div id="pages"></div>
   </section>
   </section>
@@ -253,6 +259,14 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <div class="btns"><button id="otCopy">Kopieren</button><button class="primary" onclick="this.closest('dialog').close()">Schließen</button></div>
 </dialog>
 
+<dialog id="dNew"><h3>Neues leeres Dokument</h3>
+  <div class="f"><span>Format</span><select id="newFmt"><option value="A4">A4 (210 × 297 mm)</option><option value="A3">A3 (297 × 420 mm)</option><option value="A5">A5 (148 × 210 mm)</option><option value="A2">A2 (420 × 594 mm)</option></select></div>
+  <div class="f"><span>Ausrichtung</span><label><input type="radio" name="newOri" value="p" checked> Hochformat</label> <label><input type="radio" name="newOri" value="l"> Querformat</label></div>
+  <div class="f"><span>Seitenzahl</span><input id="newN" type="number" value="1" min="1" max="200" style="width:70px"></div>
+  <p style="color:var(--mut);max-width:400px">Danach stehen alle Werkzeuge zur Verfügung (Text, Formeln, Tabelle, Linien, Bild …). Weitere Seiten im gleichen Format: „+ Leerseite“. Speichern erzeugt eine normale PDF.</p>
+  <div class="btns"><button onclick="this.closest('dialog').close()">Abbrechen</button><button class="primary" id="newOk">Anlegen</button></div>
+</dialog>
+
 <dialog id="dSign"><h3>Unterschrift zeichnen</h3>
   <canvas id="sigPad" width="520" height="200"></canvas>
   <div class="btns"><button id="sigClear">Leeren</button><button onclick="this.closest('dialog').close()">Abbrechen</button><button class="primary" id="sigOk">Übernehmen und platzieren</button></div>
@@ -272,7 +286,7 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <div class="calc"><h5>🧮 Rechner <button id="cTake" title="Formel aus dem markierten oder gerade bearbeiteten Formelfeld übernehmen">↧ markierte Formel</button></h5>
     <input id="cExpr" placeholder="Formel, z. B. ΔU = (2 · l · I · cos φ) / (κ · A)" title="Vorlage oben anklicken oder Formel tippen">
     <div id="cVars"></div>
-    <div class="row"><input id="cUnit" placeholder="Einheit, z. B. V" style="width:110px;flex:none" title="Wird an das Ergebnis angehängt"><span style="color:var(--mut);font-size:12px">Ergebnis auf 2 Nachkommastellen</span></div>
+    <div class="row"><input id="cUnit" placeholder="Einheit, z. B. V" style="width:110px;flex:none" title="Wird an das Ergebnis angehängt"><span style="color:var(--mut);font-size:12px">Ergebnis auf 2 Nachkommastellen, Vorsilben wie µF, kΩ, mA werden umgerechnet</span></div>
     <div id="cRes"></div>
     <div class="row"><button id="cIns" title="Nur das Ergebnis einfügen, z. B. ΔU = 3,66 V">Ergebnis einfügen</button><button id="cWay" title="Formel, eingesetzte Werte und Ergebnis einfügen">Mit Rechenweg</button><button id="cSave" title="Diese Formel (mit Einheit) als eigene Vorlage speichern – bleibt nur auf diesem PC">💾 Formel speichern</button></div>
   </div>
@@ -861,7 +875,7 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '1.22';
+const APP_VERSION = '1.26';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
@@ -952,10 +966,27 @@ async function insertFiles(files, afterId){
   if (!curId) { curId = pages[0].id; fitWidth(); }
   await rebuild(); msg(`${np.length} Seiten eingefügt.`);
 }
-let blankSrc = null;
-async function blankPage(){
-  if (!blankSrc){ const d = await PDFDocument.create(); d.addPage([595.28, 841.89]); blankSrc = await loadSource(await d.save(), 'Leerseite'); }
-  const pg = {id:nid('p'), src:blankSrc, idx:0, rot:0, annots:[]}; await pp(pg); return pg;
+// v1.25: Leerseiten in beliebigem Format (Größe in PDF-Punkten). Je Format wird eine Quelle gemerkt.
+const blankSrcs = {};
+const PAPER = {A5:[419.53, 595.28], A4:[595.28, 841.89], A3:[841.89, 1190.55], A2:[1190.55, 1683.78]};
+async function blankPage(w = 595.28, h = 841.89){
+  const key = w.toFixed(2) + 'x' + h.toFixed(2);
+  if (!blankSrcs[key] || !sources[blankSrcs[key]]){ const d = await PDFDocument.create(); d.addPage([w, h]); blankSrcs[key] = await loadSource(await d.save(), 'Leerseite'); }
+  const pg = {id:nid('p'), src:blankSrcs[key], idx:0, rot:0, annots:[]}; await pp(pg); return pg;
+}
+// v1.25: Neues leeres Dokument (ohne PDF starten und eigenes PDF erstellen)
+function openNewDialog(){ $('#dNew').showModal(); $('#newOk').focus(); }
+async function newDocument(fmt, landscape, n){
+  if (dirty && pages.length && !confirm('Ungespeicherte Änderungen verwerfen und ein neues leeres Dokument anlegen?')) return;
+  let [w, h] = PAPER[fmt] || PAPER.A4; if (landscape) [w, h] = [h, w];
+  n = Math.max(1, Math.min(200, Math.round(n) || 1));
+  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft();
+  const np = []; for (let k = 0; k < n; k++) np.push(await blankPage(w, h));
+  pages = np; srcHandle = null; quickHandle = null; updateSaveTitle();
+  undoStack = []; redoStack = []; dirty = false; selPages.clear(); selAnn = null; search.hits = []; search.cur = -1;
+  docName = 'Neues Dokument'; document.title = docName + ' – PDF-Werkstatt';
+  curId = pages[0].id; fitWidth(); await rebuild(); $('#view').scrollTop = 0;
+  msg(`Neues leeres Dokument: ${n} Seite${n === 1 ? '' : 'n'} ${fmt} ${landscape ? 'quer' : 'hoch'}. Jetzt Text, Formeln, Tabellen usw. einfügen und mit „Speichern“ als PDF sichern.`);
 }
 
 /* ---------- Rückgängig ---------- */
@@ -1138,7 +1169,8 @@ async function duplicateSel(){
   const copies = t.map(p => ({...JSON.parse(JSON.stringify(p)), id:nid('p')}));
   pages.splice(last+1, 0, ...copies); await rebuild(); msg('Seite(n) dupliziert.');
 }
-async function insertBlank(){ const pg = await blankPage(); snap(); const i = pages.findIndex(p=>p.id===curId); pages.splice(i+1, 0, pg); await rebuild(); scrollToPage(pg.id); }
+async function insertBlank(){ const cur = pageById(curId) || pages[pages.length-1]; const vp = cur ? vpOf(cur, 1) : null;
+  const pg = vp ? await blankPage(vp.width, vp.height) : await blankPage(); snap(); const i = pages.findIndex(p=>p.id===curId); pages.splice(i+1, 0, pg); await rebuild(); scrollToPage(pg.id); }
 
 /* ---------- Anmerkungen zeichnen (SVG) ---------- */
 function V(vp, pt){ return vp.convertToViewportPoint(pt[0], pt[1]); }
@@ -1215,31 +1247,71 @@ function annotSvg(svg, a, vp, scale, idx){
   return g;
 }
 /* ---------- Formeln: Bruch und Wurzel ---------- */
+// v1.26: Zahl + Einheit („230 V“, „1,5 kΩ“, „56 m/(Ω·mm²)“, „2,5 mm^2“) ist eine Größe und kommt als Ganzes
+// in Zähler bzw. Nenner – vorher wurde „230 V / 120 A“ als 230 [V/120] A gezeigt.
+const MATH_UNIT = /^[\p{L}°%‰][\p{L}\p{N}°%‰²³⁰-⁹⁻·⋅]*$/u, MATH_NOUNIT = /^(sin|cos|tan|sqrt|wurzel|ln|log|lg|exp|abs|pi|π|von|bis|und|oder|mit|für)$/i;
+const MATH_SUPS = /^[²³¹⁰⁴-⁹⁺⁻₀-₉]+$/;
 function parseMath(src){
-  const s = [...src]; let i = 0;
-  const strip = n => n && n.t === 'grp' ? n.r : (n || {t:'row', items:[]});
+  const s = [...src]; let i = 0, noQ = 0;
+  const strip = n => n && n.t === 'grp' ? n.r : n && n.t === 'multi' ? {t:'row', items:n.items} : (n || {t:'row', items:[]});
+  // nach einer Zahl: folgt „ Einheit“? Dann Zahl und Einheit zu einer Größe zusammenfassen
+  function qty(tok){
+    if (noQ) return null;
+    const m = tok.match(/^(.*?)((?:^[-−+±])?\d[\d.,]*)$/); if (!m) return null;
+    let j = i; if (s[j] !== ' ') return null; while (s[j] === ' ') j++;
+    const u0 = j; while (j < s.length && !'()/√ _^'.includes(s[j])) j++;
+    const u = s.slice(u0, j).join(''); if (!u || !MATH_UNIT.test(u) || MATH_NOUNIT.test(u)) return null;
+    i = j; const uItems = [{t:'txt', s:u}];
+    while ((s[i] === '^' || s[i] === '_') && i+1 < s.length && s[i+1] !== ' ') uItems.push(primary());   // mm^2
+    let unit = uItems.length > 1 ? {t:'row', items:uItems} : uItems[0];
+    if (s[i] === '/' && i+1 < s.length && (s[i+1] === '(' || /[\p{L}°%]/u.test(s[i+1]))){   // zusammengesetzt: m/(Ω·mm²), Ω·mm²/m
+      i++; unit = {t:'frac', num: unit.t === 'row' ? unit : {t:'row', items:[unit]}, den: strip(primary())}; }
+    const q = {t:'row', items:[{t:'txt', s:m[2]}, {t:'txt', s:' '}, unit]};
+    return m[1] ? {t:'multi', items:[{t:'txt', s:m[1]}, q]} : q;
+  }
+  // Hochzahl/Index hinter Klammer oder Größe gehört mit in Zähler/Nenner: (2 mm)² / 4
+  const isAttach = n => n && (n.t === 'sup' || n.t === 'sub' || (n.t === 'txt' && MATH_SUPS.test(n.s)));
   function primary(){
     const c = s[i];
     if (c === '('){ i++; const r = row(true); if (s[i] === ')') i++; return {t:'grp', r}; }
-    if (c === '√'){ i++; while (s[i] === ' ') i++; return {t:'sqrt', arg: i < s.length ? strip(primary()) : {t:'row', items:[]}}; }
+    if (c === '√'){ i++; while (s[i] === ' ') i++; if (i >= s.length) return {t:'sqrt', arg:{t:'row', items:[]}}; noQ++; const arg = strip(primary()); noQ--; return {t:'sqrt', arg}; }
     if (c === ' '){ const st = i; while (s[i] === ' ') i++; return {t:'txt', s: s.slice(st, i).join('')}; }
-    if ((c === '_' || c === '^') && i+1 < s.length && s[i+1] !== ' '){ i++; return {t: c === '_' ? 'sub' : 'sup', arg: strip(primary())}; }
+    if ((c === '_' || c === '^') && i+1 < s.length && s[i+1] !== ' '){ i++; noQ++; const arg = strip(primary()); noQ--; return {t: c === '_' ? 'sub' : 'sup', arg}; }
     if (c === ')' || c === '/' || c === '_' || c === '^'){ i++; return {t:'txt', s: c}; }
-    const st = i; while (i < s.length && !'()/√ _^'.includes(s[i])) i++; return {t:'txt', s: s.slice(st, i).join('')};
+    const st = i; while (i < s.length && !'()/√ _^'.includes(s[i])) i++;
+    const tok = s.slice(st, i).join(''); return qty(tok) || {t:'txt', s: tok};
   }
   function row(inGroup){
     const items = [];
+    const push = n => { if (n.t === 'multi') items.push(...n.items); else items.push(n); };
     while (i < s.length){
       const c = s[i]; if (c === ')' && inGroup) break;
       if (c === '/'){
         // Bruch: linker Ausdruck wird Zähler, rechter Nenner (Leerzeichen um / werden ignoriert)
         while (items.length && items[items.length-1].t === 'txt' && /^\s+$/.test(items[items.length-1].s)) items.pop();
         if (!items.length){ i++; items.push({t:'txt', s:'/'}); continue; }
-        const num = items.pop(); i++; while (s[i] === ' ') i++;
-        const den = i < s.length && s[i] !== ')' ? primary() : {t:'row', items:[]};
+        let num = items.pop();
+        const isSp = n => n && n.t === 'txt' && /^\s+$/.test(n.s);
+        // „10^3 V / 2 A“: Einheit hinter einer Zehnerpotenz
+        if (num.t === 'txt' && MATH_UNIT.test(num.s) && !MATH_NOUNIT.test(num.s) && items.length >= 2 && isSp(items[items.length-1]) && items[items.length-2].t === 'sup'){
+          const sp = items.pop(), ex = items.pop(), parts = [ex, sp, num];
+          if (items.length && !isSp(items[items.length-1])) parts.unshift(items.pop());
+          num = {t:'row', items:parts}; }
+        else if (isAttach(num) && items.length && !isSp(items[items.length-1])) num = {t:'row', items:[items.pop(), num]};
+        i++; while (s[i] === ' ') i++;
+        let den = i < s.length && s[i] !== ')' ? primary() : {t:'row', items:[]};
+        if (den.t === 'multi') den = {t:'row', items:den.items};
+        // Hochzahl direkt hinter dem Nenner gehört dazu: 4 / (2 mm)²
+        const extra = [];
+        for (;;){
+          if ((s[i] === '^' || s[i] === '_') && i+1 < s.length && s[i+1] !== ' ') extra.push(primary());
+          else if (i < s.length && MATH_SUPS.test(s[i])){ const st = i; while (i < s.length && MATH_SUPS.test(s[i])) i++; extra.push({t:'txt', s:s.slice(st, i).join('')}); }
+          else break;
+        }
+        if (extra.length) den = {t:'row', items:[den, ...extra]};
         items.push({t:'frac', num: strip(num), den: strip(den)}); continue;
       }
-      items.push(primary());
+      push(primary());
     }
     return {t:'row', items};
   }
@@ -1839,7 +1911,8 @@ const CHARSETS = {
 const CALC = (() => {
   const SUPD = {'⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9};
   const FUN = {sin:x=>Math.sin(x*Math.PI/180), cos:x=>Math.cos(x*Math.PI/180), tan:x=>Math.tan(x*Math.PI/180), sqrt:Math.sqrt, wurzel:Math.sqrt, ln:Math.log, log:Math.log10, lg:Math.log10, exp:Math.exp, abs:Math.abs};
-  const UNITS = new Set(['V','kV','mV','A','mA','kA','Ω','kΩ','MΩ','mΩ','W','kW','MW','VA','kVA','var','Hz','kHz','s','ms','m','mm','cm','km','mm²','m²','%','‰','°','F','µF','nF','H','mH','K','°C','h','kWh','Wh','N','Nm']);
+  const UNITS = new Set(['V','kV','mV','A','mA','kA','Ω','kΩ','MΩ','mΩ','W','kW','MW','VA','kVA','var','Hz','kHz','s','ms','m','mm','cm','km','mm²','m²','%','‰','°','F','µF','nF','H','mH','K','°C','h','kWh','Wh','N','Nm',
+    'µA','uA','µV','GΩ','mW','µs','MHz','pF','uF','µH','MVA','kvar','Ohm','kOhm']);
   const isL = c => /[\p{L}_₀-ₜ'′]/u.test(c), isD = c => c >= '0' && c <= '9';
   function lex(s){
     const t = []; let i = 0;
@@ -1881,7 +1954,8 @@ const CALC = (() => {
       for (;;){ const p = peek();
         if (p && p.k === 'sup'){ i++; a = {t:'^', a, b:{t:'num', v:p.v}}; }
         else if (p && p.k === 'op' && (p.v === '%' || p.v === '‰')){ i++; a = {t:'unit', a, u:p.v}; }
-        else if (p && p.k === 'id' && UNITS.has(p.v) && a.t === 'num' && !startsPrimary(toks[i+1])){ i++; a = {t:'unit', a, u:p.v}; }
+        else if (p && p.k === 'id' && UNITS.has(p.v) && a.t === 'num' && !startsPrimary(toks[i+1])){ i++; let u = p.v;   // v1.26: „2,5 mm²“ – die ² gehört zur Einheit, nicht zur Zahl
+          if (peek() && peek().k === 'sup' && /^(mm|cm|m|km)$/.test(u)){ u += String(peek().v).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); i++; } a = {t:'unit', a, u}; }
         else return a; } }
     function primary(){
       const p = toks[i++]; if (!p) throw new Error('Formel ist unvollständig');
@@ -1915,13 +1989,27 @@ const CALC = (() => {
       case '/': { const d = ev(n.b, env); if (d === 0) throw new Error('Division durch 0'); return ev(n.a, env) / d; }
       case '^': return Math.pow(ev(n.a, env), ev(n.b, env));
       case 'neg': return -ev(n.a, env);
-      case 'unit': return n.u === '%' && n.a.t !== 'num' ? ev(n.a, env) / 100 : ev(n.a, env);
+      case 'unit': { const v = ev(n.a, env); if (n.u === '%' && n.a.t !== 'num') return v / 100;
+        // v1.26: Vorsilbe in der Formel selbst umrechnen („230 V / 1,5 kΩ“ = 0,153 A statt 153 A). Längen (mm, cm, km) bleiben.
+        const g = unitParts(n.u); if (!g || !g.p || g.b === 'm') return v; return g.p < 0 ? v / Math.pow(10, -g.p) : v * Math.pow(10, g.p); }
       case 'fn': return FUN[n.f](ev(n.a, env));
     }
   }
-  const fmt = v => isFinite(v) ? v.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:false}) : '–';
+  // v1.25: sehr kleine Ergebnisse (unter 0,1) mit 3 gültigen Ziffern, sonst würde z. B. 0,0230 A als „0,02“ erscheinen
+  const fmt = v => !isFinite(v) ? '–' : (v !== 0 && Math.abs(v) < 0.1 ? v.toLocaleString('de-DE', {maximumSignificantDigits:3, useGrouping:false})
+    : v.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:false}));
   // Zahl aus einem Eingabefeld (darf selbst eine kleine Rechnung sein, z. B. 2·10)
-  function num(str){ str = (str || '').trim(); if (!str) return NaN; try { const n = parse(lex(str)); if (vars(n).length) return NaN; return ev(n, {}); } catch(e){ return NaN; } }
+  function plainNum(str){ str = (str || '').trim(); if (!str) return NaN; try { const n = parse(lex(str)); if (vars(n).length) return NaN; return ev(n, {}); } catch(e){ return NaN; } }
+  // Eingabe in Zahl und Einheit zerlegen: „6,69V“ -> {v:6.69, unit:'V'}, „56 m/(Ω·mm²)“ -> {v:56, unit:'m/(Ω·mm²)'}
+  function split(str){
+    str = (str || '').trim(); if (!str) return {v:NaN, unit:''};
+    const m = str.match(/^([^\p{L}°%‰]*?[0-9)²³])\s*([\p{L}°%‰][\s\S]*)$/u);
+    if (m && !/^(π|pi\b)/i.test(m[2]) && !/^[a-z]+\s*\(/i.test(m[2]) && !(m[2].split(/[\s(]/)[0].toLowerCase() in FUN)){
+      const v = plainNum(m[1]); if (isFinite(v)) return {v, unit: m[2].trim()};
+    }
+    return {v: plainNum(str), unit:''};
+  }
+  const num = str => split(str).v;
   // Formel in Seiten zerlegen
   function analyse(text){
     const toks = lex(text), sides = [], rels = []; let cur = [];
@@ -1929,7 +2017,8 @@ const CALC = (() => {
     sides.push(cur);
     if (sides.some(s => !s.length)) throw new Error('Vor oder nach einem =, ≤ oder ≥ fehlt etwas');
     const trees = sides.map(parse);
-    const s0 = sides[0], name = rels[0] === '=' && s0.length === 1 && s0[0].k === 'id' ? s0[0].v : null;   // „ΔU = …“
+    const s0 = sides[0], name = rels[0] !== '=' ? null : s0.length === 1 && s0[0].k === 'id' ? s0[0].v   // „ΔU = …“
+      : s0.length === 2 && s0[0].k === 'id' && s0[1].k === 'sup' ? text.slice(s0[0].s, s0[1].e) : null;   // v1.26: „c² = a² + b²“ rechnet c² aus
     const calcTrees = name ? trees.slice(1) : trees;
     const all = []; calcTrees.forEach(t => vars(t, all));
     return {text, toks, sides, rels, trees, name, vars: all};
@@ -1943,29 +2032,72 @@ const CALC = (() => {
     return {res, check};
   }
   // Formel mit eingesetzten Werten, z. B. „ΔU = (2 · 20 · 16 · 0,8) / (56 · 2,5)“
-  function substituted(A, env){
+  // units: optional {Größe: 'V'} – die beim Wert eingetragene Einheit erscheint mit im Rechenweg („230 V · 16 A“)
+  function substituted(A, env, units = {}){
     const t = A.text, nodes = []; A.trees.forEach((tr, k) => { if (!(A.name && k === 0)) varNodes(tr, nodes); });
     nodes.sort((x, y) => y.s - x.s); let s = t;
-    for (const n of nodes){ const v = env[n.n]; if (v === undefined || isNaN(v)) continue; const prev = s[n.s-1] || ' ', next = s[n.e] || ' ';
-      const wrap = v < 0 || /[0-9\p{L})]/u.test(prev) || /[0-9\p{L}(²³⁰-⁹^]/u.test(next) && v < 0; s = s.slice(0, n.s) + (wrap ? '(' + fmtVal(v) + ')' : fmtVal(v)) + s.slice(n.e); }
+    for (const n of nodes){ const v = env[n.n]; if (v === undefined || isNaN(v)) continue; const prev = s[n.s-1] || ' ', next = s[n.e] || ' ', u = units[n.n] || '';
+      const txt = fmtVal(v) + (u ? ' ' + u : '');
+      const wrap = v < 0 || /[0-9\p{L})]/u.test(prev) || /[0-9\p{L}(²³⁰-⁹^]/u.test(next) && (v < 0 || u); s = s.slice(0, n.s) + (wrap ? '(' + txt + ')' : txt) + s.slice(n.e); }
     return s;
   }
-  const fmtVal = v => String(+v.toPrecision(10)).replace('.', ',');
-  return {analyse, compute, substituted, fmt, num, fmtVal};
+  // v1.25: ohne Exponent-Schreibweise („0,00001“ statt „1e-5“)
+  const fmtVal = v => { const r = +(+v).toPrecision(10); return !isFinite(r) || Math.abs(r) >= 1e21 ? String(r).replace('.', ',') : r.toLocaleString('de-DE', {useGrouping:false, maximumFractionDigits:20}); };
+  /* v1.25: Vorsilben umrechnen (p n µ/u m c k M G). „10 µF“ -> 0,00001 F.
+     Umgerechnet wird nur bei bekannten Grundeinheiten. Meter (mm, cm, km) nur, wenn die Größe eine Längen-Einheit hat
+     (l in m, d/r in mm) – so bleibt z. B. „mm²“ beim Querschnitt unangetastet. */
+  const PFX = {p:-12, n:-9, 'µ':-6, 'μ':-6, u:-6, m:-3, c:-2, k:3, M:6, G:9};
+  const PBASE = ['V','A','Ω','W','VA','var','Hz','F','H','s','Wh','J','N','S','m'];
+  function unitParts(u){
+    if (!u) return null; u = u.replace(/Ohm$/i, 'Ω');
+    if (PBASE.includes(u)) return {p:0, b:u, u};
+    const c = u[0], r = u.slice(1);
+    if (c in PFX && PBASE.includes(r) && (c !== 'c' || r === 'm')) return {p:PFX[c], b:r, u};
+    return null;
+  }
+  const SUPX = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  function value(str, defU){
+    const s = split(str), out = {v:s.v, unit:s.unit, conv:null};
+    if (!isFinite(s.v) || !s.unit) return out;
+    const g = unitParts(s.unit); if (!g) return out;
+    const d = unitParts(defU);
+    const tgt = d && d.b === g.b ? d : (g.b === 'm' ? null : {p:0, b:g.b, u:g.b});
+    if (!tgt || tgt.p === g.p) return out;
+    const e = g.p - tgt.p, v = e < 0 ? s.v / Math.pow(10, -e) : s.v * Math.pow(10, e);
+    out.v = v; out.unit = tgt.u;
+    out.conv = {from: s.unit, to: tgt.u, e, text: `${fmtVal(s.v)} ${s.unit} = ${fmtVal(s.v)} · 10${String(e).replace(/./g, ch => SUPX[ch])} ${tgt.u} = ${fmtVal(v)} ${tgt.u}`};
+    return out;
+  }
+  return {analyse, compute, substituted, fmt, num, split, fmtVal, value};
 })();
 
+// v1.24: Standard-Einheiten bekannter Größen. Wird nur eine Zahl eingetragen, erscheint diese Einheit im Rechenweg.
+// „A“ als Größe ist immer die Fläche (Ampere steht nur als Einheit hinter einer Zahl). „K“ wird wie κ behandelt.
+const DEF_UNITS = {U:'V', 'ΔU':'V', 'Δu':'%', I:'A', R:'Ω', Z:'Ω', X:'Ω', Xc:'Ω', 'Xₗ':'Ω', XL:'Ω', XC:'Ω', P:'W', S:'VA', Q:'var',
+  f:'Hz', T:'s', t:'s', C:'F', L:'H', l:'m', A:'mm²', q:'mm²', r:'mm', d:'mm', 'κ':'m/(Ω·mm²)', K:'m/(Ω·mm²)', kappa:'m/(Ω·mm²)',
+  'ρ':'Ω·mm²/m', rho:'Ω·mm²/m', 'φ':'°', 'cos φ':''};
+// Formeln, in denen die Größen keine feste Einheit haben (Pythagoras, Platzhalter)
+const NO_UNITS = ['c² = a² + b²', 'c = √(a² + b²)', '(Zähler)/(Nenner)', '√(x)'];
+function defUnit(name, formula){
+  if (!name || (formula && NO_UNITS.includes(formula.trim()))) return '';
+  if (name in DEF_UNITS) return DEF_UNITS[name];
+  const base = name.replace(/[_₀-ₜ0-9'′]+$/u, '');   // Uₙ, U₀, Iₐ, Zₛ, R1 -> U, I, Z, R
+  return base !== name && base in DEF_UNITS ? DEF_UNITS[base] : '';
+}
 const CALC_ENV = {};
 // Formeltext live ausrechnen. Ein früher angehängtes Ergebnis („… = 3,66 V“) wird erkannt und ersetzt.
 function liveCalc(text){
   text = (text || '').split('\n')[0].trim(); if (!text) return null;
+  if (/[→✓✗]/.test(text)) return null;   // v1.26: fertiger Rechenweg – nichts mehr zu rechnen (sonst Fehlermeldung „Zeichen → …“)
   let base = text, unit = '', hadRes = false, eqEnd = false;
   if (/=\s*$/.test(text)){ base = text.replace(/\s*=\s*$/, ''); eqEnd = true; if (!base) return null; }
   const m = text.match(/^(.*\S)\s*=\s*-?[\d.,]+\s*([^=\d()·*/+\-−^√≤≥<>]*)$/);
   if (m){ try { const B = CALC.analyse(m[1]); if (B.trees.some(t => t.t !== 'num' && t.t !== 'var')){ base = m[1]; unit = m[2].trim(); hadRes = true; } } catch(e){} }
   let A; try { A = CALC.analyse(base); } catch(e){ return {kind:'err', msg:e.message}; }
+  if (!hadRes && !unit && A.name) unit = defUnit(A.name, base);   // v1.24: „ΔU = …“ bekommt automatisch V
   const target = A.trees[A.trees.length-1];
   if (!A.rels.some(r => r !== '=') && (target.t === 'num' || target.t === 'var')) return null;   // nichts zu rechnen
-  const env = {}; A.vars.forEach(v => env[v] = CALC.num(CALC_ENV[v]));
+  const env = {}; A.vars.forEach(v => env[v] = CALC.value(CALC_ENV[v], defUnit(v, base)).v);   // v1.25: mit Vorsilben-Umrechnung
   const missing = A.vars.filter(v => isNaN(env[v]));
   const r = missing.length ? null : CALC.compute(A, env);
   const bad = r && r.res.find(x => x && x.err);
@@ -2000,7 +2132,7 @@ function updateCalcChip(){
     if (L.A && L.A.vars.length){
       const box = document.createElement('div'); box.className = 'vars';
       for (const v of L.A.vars){ const lab = document.createElement('label'); lab.textContent = v + ' ='; const inp = document.createElement('input');
-        inp.value = CALC_ENV[v] ?? ''; inp.placeholder = 'Wert';
+        const du = defUnit(v, L.base); inp.value = CALC_ENV[v] ?? ''; inp.placeholder = du ? 'Wert in ' + du : 'Wert';
         inp.oninput = () => { CALC_ENV[v] = inp.value; updateCalcChip(); };
         inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const all = [...box.querySelectorAll('input')], k = all.indexOf(inp); (all[k+1] || editing.ta).focus(); } if (e.key === 'Escape'){ e.preventDefault(); commitEdit(); } };
         lab.append(inp); box.append(lab); }
@@ -2010,7 +2142,12 @@ function updateCalcChip(){
   chip.querySelector('.head').innerHTML = head;
   const ta = editing.ta; chip.style.left = ta.style.left; chip.style.top = (parseFloat(ta.style.top) + ta.offsetHeight + 4) + 'px';
 }
-const FORMULAS = ['(Zähler)/(Nenner)', '√(x)', 'U = R · I', 'P = U · I', 'P = U · I · cos φ', 'P = √3 · U · I · cos φ', 'I = U / R', 'R = ρ · l / A', 'ΔU = (2 · l · I · cos φ) / (κ · A)', 'Δu = ΔU / Uₙ · 100 %', 'Zₛ ≤ U₀ / Iₐ', 'Rₐ · Iₐ ≤ 50 V', 'A = π · r²', 'A = π · d² / 4', 'c² = a² + b²', 'c = √(a² + b²)', 'Xc = 1 / (2π · f · C)', 'Xₗ = 2π · f · L', 'Z = √(R² + X²)', 'f = 1 / T'];
+const FORMULAS = ['(Zähler)/(Nenner)', '√(x)', 'U = R · I', 'P = U · I', 'P = U · I · cos φ', 'P = √3 · U · I · cos φ', 'I = U / R', 'R = ρ · l / A',
+  // v1.25: Spannungsfall getrennt nach Netzart. pre = Vorbelegung leerer Rechner-Felder.
+  {name:'Spannungsfall DC/Wechselstrom', f:'ΔU = (2 · l · I · cos φ) / (κ · A)'},
+  {name:'Spannungsfall Drehstrom', f:'ΔU = (√3 · l · I · cos φ) / (κ · A)'},
+  {name:'Spannungsfall Drehstrom in %', f:'Δu = (√3 · l · I · cos φ) / (κ · A · Uₙ) · 100 %', pre:{'Uₙ':'400'}},
+  {name:'Spannungsfall in %', f:'Δu = ΔU / Uₙ · 100 %'},'Zₛ ≤ U₀ / Iₐ', 'Rₐ · Iₐ ≤ 50 V', 'A = π · r²', 'A = π · d² / 4', 'c² = a² + b²', 'c = √(a² + b²)', 'Xc = 1 / (2π · f · C)', 'Xₗ = 2π · f · L', 'Z = √(R² + X²)', 'f = 1 / T'];
 function insertText(str){
   const ta = editing && editing.ta;
   if (!ta){ msg('Bitte zuerst in ein Textfeld klicken (Text bearbeiten, Text hinzufügen oder Tabellenzelle), dann das Zeichen wählen.'); return false; }
@@ -2070,8 +2207,10 @@ function enhanceEditor(ta){
   $('#cpClose').onclick = () => { $('#charPanel').classList.remove('open'); $('#pChars').classList.remove('on'); };
   $('#pSup').onclick = () => convertSel(SUP, UNSUP, 'Hochstellen');
   const fl = $('#fpList');
-  for (const f of FORMULAS){ const b = document.createElement('button'); b.textContent = f; keep(b);
+  for (const item of FORMULAS){ const f = typeof item === 'string' ? item : item.f, b = document.createElement('button'); b.textContent = f; keep(b);
+    if (item.name){ const sm = document.createElement('small'); sm.textContent = item.name; b.prepend(sm); b.title = item.name + (item.pre ? ' – vorbelegt: ' + Object.entries(item.pre).map(([k, v]) => `${k} = ${v} ${defUnit(k, f)}`.trim()).join(', ') : ''); }
     b.onclick = () => {
+      if (item.pre) for (const [k, v] of Object.entries(item.pre)) if (!String(calcEnv[k] ?? '').trim()) calcEnv[k] = v;
       cE.value = f; calcBuild();
       if (editing && !editing.cell){ insertText(f); return; }
       pendingFormula = f; fl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -2087,16 +2226,29 @@ function enhanceEditor(ta){
     try { calcA = CALC.analyse(t); } catch(e){ cR.innerHTML = `<span class="err">${esc(e.message)}</span>`; calcOut = null; return; }
     for (const v of calcA.vars){
       const lab = document.createElement('label'); lab.textContent = v + ' ='; const inp = document.createElement('input');
-      inp.value = calcEnv[v] !== undefined ? calcEnv[v] : ''; inp.placeholder = 'Wert'; inp.dataset.v = v;
-      inp.oninput = () => { calcEnv[v] = inp.value; calcShow(); };
+      const du = defUnit(v, t), us = document.createElement('span'); us.className = 'du'; us.textContent = du;
+      us.title = du ? `Standard-Einheit für ${v}. Nur die Zahl eintragen – „${du}“ wird im Rechenweg ergänzt. Andere Einheit? Einfach mit eintippen.` : '';
+      const mark = () => { const p = CALC.value(inp.value, du);   // v1.25: umgerechneten Wert neben dem Feld zeigen
+        us.textContent = p.conv ? '= ' + CALC.fmtVal(p.v) + ' ' + p.unit : du;
+        us.title = p.conv ? `Vorsilbe umgerechnet: ${p.conv.text}. Gerechnet wird mit ${CALC.fmtVal(p.v)} ${p.unit}.` : (du ? `Standard-Einheit für ${v}. Nur die Zahl eintragen – „${du}“ wird im Rechenweg ergänzt. Andere Einheit oder Vorsilbe (z. B. µF, kΩ, mA)? Einfach mit eintippen.` : '');
+        us.classList.toggle('off', !p.conv && !!(du && p.unit)); };
+      inp.value = calcEnv[v] !== undefined ? calcEnv[v] : ''; inp.placeholder = du ? 'Wert in ' + du : 'Wert'; inp.dataset.v = v; mark();
+      inp.oninput = () => { calcEnv[v] = inp.value; mark(); calcShow(); };
       inp.onkeydown = e => { if (e.key === 'Enter'){ const all = [...cV.querySelectorAll('input')], k = all.indexOf(inp); (all[k+1] || $('#cUnit')).focus(); } };
-      lab.onclick = () => inp.focus(); cV.append(lab, inp);
+      lab.onclick = () => inp.focus(); cV.append(lab, inp, us);
     }
+    // v1.24: Ergebnis-Einheit vorbelegen. Eine von Hand eingetragene Einheit bleibt, bis die Formel eine andere Größe ausrechnet.
+    const cU = $('#cUnit'), nm = calcA.name || '';
+    if (cU.dataset.for === '__keep__') cU.dataset.for = nm;   // eigene Formel mit gespeicherter Einheit
+    if (!cU.value.trim() || cU.dataset.auto === '1' || cU.dataset.for !== nm){ cU.value = defUnit(calcA.name, t); cU.dataset.auto = '1'; }
+    cU.dataset.for = nm;
     calcShow();
   }
   function calcShow(){
     calcOut = null; if (!calcA){ cR.innerHTML = '<span style="color:var(--mut);font-size:13px">Vorlage oben anklicken oder Formel eintippen, dann Werte eintragen.</span>'; return; }
-    const env = {}; calcA.vars.forEach(v => env[v] = CALC.num(calcEnv[v]));
+    // v1.25: Vorsilben (µF, kΩ, mA …) werden umgerechnet; gerechnet wird mit dem umgerechneten Wert
+    const env = {}, units = {}, convs = []; calcA.vars.forEach(v => { const du = defUnit(v, calcA.text), p = CALC.value(calcEnv[v], du); env[v] = p.v; units[v] = p.unit || du; if (p.conv) convs.push(`${v} = ${p.conv.text}`); });
+    const convHtml = convs.length ? `<span class="conv">mit ${esc(convs.join('; '))}</span>` : '', convWay = convs.length ? '\nmit ' + convs.join('; ') : '';
     const missing = calcA.vars.filter(v => isNaN(env[v]));
     if (missing.length){ cR.innerHTML = `<span class="err">Noch eintragen: ${esc(missing.join(', '))}</span>`; return; }
     const {res, check} = CALC.compute(calcA, env), unit = $('#cUnit').value.trim(), u = unit ? ' ' + unit : '';
@@ -2104,16 +2256,16 @@ function enhanceEditor(ta){
     const last = [...res].reverse().find(r => r);
     const val = CALC.fmt(last.v);
     if (check){
-      cR.innerHTML = `${esc(check.text)} → <span class="${check.ok ? 'ok' : 'no'}">${check.ok ? '✓ erfüllt' : '✗ nicht erfüllt'}</span>`;
-      calcOut = {short: `${check.text} ${check.ok ? '✓' : '✗'}`, way: `${calcA.text} → ${CALC.substituted(calcA, env)} → ${check.text} ${check.ok ? '✓' : '✗'}`, add: ` → ${check.text} ${check.ok ? '✓' : '✗'}`};
+      cR.innerHTML = `${esc(check.text)} → <span class="${check.ok ? 'ok' : 'no'}">${check.ok ? '✓ erfüllt' : '✗ nicht erfüllt'}</span>${convHtml}`;
+      calcOut = {short: `${check.text} ${check.ok ? '✓' : '✗'}`, way: `${calcA.text} → ${CALC.substituted(calcA, env, units)} → ${check.text} ${check.ok ? '✓' : '✗'}${convWay}`, add: ` → ${check.text} ${check.ok ? '✓' : '✗'}`};
     } else {
       const first = calcA.toks.find(t => t.k === 'rel'), lhs = calcA.name || '', rhs = calcA.name ? calcA.text.slice(first.e).trim() : calcA.text;
-      const sub = CALC.substituted(calcA, env), subR = calcA.name ? sub.slice(sub.search(/=/) + 1).trim() : sub;
-      cR.innerHTML = `<b>${esc(lhs ? lhs + ' = ' : '')}${esc(val + u)}</b>`;
-      calcOut = {short: (lhs ? lhs + ' = ' : '') + val + u, way: (lhs ? lhs + ' = ' : '') + rhs + (subR !== rhs ? ' = ' + subR : '') + ' = ' + val + u, add: ' = ' + val + u};
+      const sub = CALC.substituted(calcA, env, units), subR = calcA.name ? sub.slice(sub.search(/=/) + 1).trim() : sub;
+      cR.innerHTML = `<b>${esc(lhs ? lhs + ' = ' : '')}${esc(val + u)}</b>${convHtml}`;
+      calcOut = {short: (lhs ? lhs + ' = ' : '') + val + u, way: (lhs ? lhs + ' = ' : '') + rhs + (subR !== rhs ? ' = ' + subR : '') + ' = ' + val + u + convWay, add: ' = ' + val + u};
     }
   }
-  cE.oninput = calcBuild; $('#cUnit').oninput = calcShow;
+  cE.oninput = calcBuild; $('#cUnit').oninput = () => { $('#cUnit').dataset.auto = $('#cUnit').value.trim() ? '' : '1'; calcShow(); };
   const calcInsert = way => {
     if (!calcOut){ msg('Rechner: erst alle Werte eintragen.'); return; }
     if (editing && !editing.cell){ insertText(way ? ' = ' + calcOut.way.replace(/^.*?=\s*/, '') : calcOut.add); return; }
@@ -2196,7 +2348,7 @@ function enhanceEditor(ta){
       if (m.name && m.name !== m.f){ const sm = document.createElement('small'); sm.textContent = m.name; b.prepend(sm); }
       b.title = 'Eigene Formel: in den Rechner übernehmen und zum Einfügen auf die Seite klicken';
       b.onclick = () => {
-        cE.value = m.f; $('#cUnit').value = m.unit || ''; calcBuild();
+        cE.value = m.f; $('#cUnit').value = m.unit || ''; $('#cUnit').dataset.auto = m.unit ? '' : '1'; if (m.unit) $('#cUnit').dataset.for = '__keep__'; calcBuild();
         if (editing && !editing.cell){ insertText(m.f); return; }
         pendingFormula = m.f; $$('#fpList button').forEach(x => x.classList.remove('on'));
         if (tool !== 'formula') setTool('formula'); msg(`Formel „${m.name || m.f}“: jetzt auf die Seite klicken – oder unten im Rechner Werte eintragen.`); };
@@ -2335,7 +2487,7 @@ async function ocrTextContent(p){
     const vo = sources[p.src].pp[p.idx].getViewport({scale:1, rotation: p.ocrR});
     const kx = vo.width / ov.width, ky = vo.height / ov.height, f = (x, y) => P(vo, [x*kx, vo.height - y*ky]);
     const o0 = f(0,0), ox = f(1,0), oy = f(0,1);
-    doc.destroy();
+    await doc.destroy();   // v1.26: abwarten, sonst scheitert ein direkt folgendes Öffnen („worker is being destroyed“)
     return {tc, M: [ox[0]-o0[0], ox[1]-o0[1], oy[0]-o0[0], oy[1]-o0[1], o0[0], o0[1]]};
   })();
   return o.tc;
@@ -2975,6 +3127,7 @@ async function buildPdf(list){
       const pdfPage = sources[pg.src].pp[pg.idx];
       const vo = pdfPage.getViewport({scale:1, rotation: pg.ocrR});
       const [ep] = await out.embedPdf(ocrBytes);
+      await ep.embed();   // v1.26: sofort einbetten – sonst scheiterte das Speichern nach OCR + „Text bearbeiten“ (alte Inhaltsströme werden unten gelöscht)
       const bl = P(vo, [0, vo.height]);
       page.drawPage(ep, {x: bl[0], y: bl[1], width: vo.width, height: vo.height, rotate: degrees(pg.ocrR)});
     }
@@ -2994,7 +3147,7 @@ async function buildPdf(list){
         page.drawSvgPath(path, o);
       } else if (a.t === 'text' && a.math){
         const f = await font(stdFontName(a)), u = await uniFont(), col = hex2rgb(a.color);
-        const meas = (t, size) => { let w = 0; for (const ch of t){ let ff = f; try { f.encodeText(ch); } catch(e){ ff = u.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0)) ? u : f; if (ff === f) ch = '?'; } try { w += ff.widthOfTextAtSize(ch, size); } catch(e){ w += size*0.5; } } return w; };
+        const meas = (t, size) => { let w = 0; for (let ch of t){ let ff = f; try { f.encodeText(ch); } catch(e){ ff = u.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0)) ? u : f; if (ff === f) ch = '?'; } try { w += ff.widthOfTextAtSize(ch, size); } catch(e){ w += size*0.5; } } return w; };
         const b = V(v1, a.p[0]), F = layFormula(a.text, a.size, meas);
         for (const o of F.ops){
           if (o.k === 't'){ if (o.s.trim()) await drawRuns(page, o.s, v1, b[0] + o.x, b[1] + o.y, o.size, f, col, R); }
@@ -3100,7 +3253,7 @@ async function busy(label, fn){ msg(label); document.body.style.cursor = 'progre
 async function save(asNew){
   if (!pages.length) return; if (editing) commitEdit();
   const quick = !asNew && !!quickHandle;
-  await busy('Speichere …', async () => { const r = await saveWith(docName.replace(/_bearbeitet$/i, '') + '_bearbeitet.pdf', 'application/pdf', () => buildPdf(pages), {quick, remember:true});
+  await busy('Speichere …', async () => { const r = await saveWith(docName === 'Neues Dokument' ? 'Neues Dokument.pdf' : docName.replace(/_bearbeitet$/i, '') + '_bearbeitet.pdf', 'application/pdf', () => buildPdf(pages), {quick, remember:true});
     if (r){ dirty = false; const t = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
       msg(`Gespeichert ${quick ? '(Schnellspeichern) ' : ''}um ${t}: ${r.name} (${(r.bytes.length/1024/1024).toFixed(2)} MB)` + (quick ? '' : ' – ab jetzt speichert Strg+S ohne Nachfrage in diese Datei.')); } });
 }
@@ -3343,6 +3496,8 @@ async function pickAndOpen(){
   } catch(e){ if (e.name !== 'AbortError'){ console.warn(e); $('#fOpen').click(); } }
 }
 $('#bOpen').onclick = pickAndOpen;
+$('#bNew').onclick = openNewDialog; $('#bNewEmpty').onclick = openNewDialog;
+$('#newOk').onclick = () => { $('#dNew').close(); newDocument($('#newFmt').value, document.querySelector('input[name=newOri]:checked').value === 'l', +$('#newN').value); };
 $('#bAdd').onclick = () => $('#fAdd').click();
 $('#fOpen').onchange = e => { const f = [...e.target.files]; e.target.value=''; openFiles(f); };
 $('#fAdd').onchange = e => { const f = [...e.target.files]; e.target.value=''; insertFiles(f, curId); };
