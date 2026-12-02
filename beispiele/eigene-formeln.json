@@ -1,0 +1,13 @@
+{
+  "programm": "PDF-Werkstatt",
+  "inhalt": "eigene Formeln",
+  "version": 1,
+  "gespeichert": "2026-12-02T10:30:50.725Z",
+  "formeln": [
+    {
+      "f": "(ΔU)/(Uₙ)·100%",
+      "unit": "",
+      "name": "Spannungsfall in %"
+    }
+  ]
+}
