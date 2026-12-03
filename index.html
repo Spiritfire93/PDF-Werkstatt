@@ -129,78 +129,121 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #ocrText{width:560px;max-width:80vw;height:300px;font:12px Consolas,monospace}
 .progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:10px}
 .progress>div{height:100%;width:0;background:var(--acc);transition:width .2s}
+/* v1.27: Menüband in beschrifteten Gruppen */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;padding:4px 8px}
+header .row{display:contents}   /* alle Gruppen fließen gemeinsam: auf schmalen Bildschirmen weniger Zeilen */
+header button{padding:4px 6px}
+.grp{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 4px;border:1px solid #e6e8ec;border-radius:8px;background:#fafbfc;flex-wrap:nowrap}
+.gcap{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#8a93a3;margin:0 3px 0 2px;writing-mode:horizontal-tb;user-select:none}
+#proprow .grp{background:#f6f8fb}
+#tableProps{border-color:#bcd0f7;background:#eef4ff}
+button sup,button sub{font-size:70%;line-height:0}
+#bHelp{margin-left:4px}
+#ctxMenu{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:4px;min-width:220px;display:none}
+#ctxMenu.open{display:block}
+#ctxMenu h6{margin:2px 8px 4px;font-size:11px;color:var(--mut);font-weight:600}
+#ctxMenu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:5px 10px;background:transparent}
+#ctxMenu button:hover{background:var(--accbg)}
+#ctxMenu hr{border:0;border-top:1px solid #eef0f3;margin:3px 4px}
+.editback .scr{display:inline-block;position:relative;line-height:0;white-space:pre}
+#dHelp table{border-collapse:collapse;max-width:640px}
+#dHelp td{padding:5px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}
+#dHelp td:first-child{font-weight:600;white-space:nowrap;color:var(--acc)}
+/* v2.0: Seitenleiste ausblendbar, verschiebbare Fenster, Zeichenleiste im Formel-Fenster */
+main.nothumbs #thumbs{display:none}
+#charPanel{right:372px}
+#charPanel.front,#formPanel.front{z-index:51}
+#charPanel>h4,#formPanel>h4{cursor:move;user-select:none;margin:-10px -12px 8px;padding:8px 12px 6px;border-bottom:1px solid #eef0f3;background:#f7f8fa;border-radius:10px 10px 0 0;position:sticky;top:-10px;z-index:1}
+#charPanel>h4 button,#formPanel>h4 button{cursor:pointer}
+.dragging{opacity:.92;box-shadow:0 14px 40px rgba(0,0,0,.35) !important}
+#fpChars{margin:0 0 6px}
+#fpChars .quick{display:flex;flex-wrap:wrap;gap:2px}
+#fpChars button{min-width:26px;padding:2px 4px;font-size:15px;font-family:"Segoe UI","Cambria Math","DejaVu Sans",Arial,sans-serif;line-height:1.2}
+#fpChars button.more{font-size:12px;font-family:inherit;margin-left:auto}
+#fpChars .tabs{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 4px}
+#fpChars .tabs button{font-size:12px;font-family:inherit;padding:2px 6px}
+#fpChars .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+#fpChars .grid button{padding:3px 0;min-width:0}
 </style>
 </head>
 <body>
 <header>
+  <!-- v1.27: Menüband in beschriftete Gruppen geordnet (alle bisherigen Knöpfe sind noch da, nur sortiert) -->
   <div class="row">
     <span class="brand" title="PDF-Werkstatt – läuft komplett offline">PDF-Werkstatt <small id="ver" style="color:var(--mut);font-weight:400"></small></span>
-    <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">Neu</button>
-    <button id="bOpen" title="PDF öffnen (Strg+O)">Öffnen</button>
-    <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">Einfügen…</button>
-    <button id="bSave" class="primary" title="Speichern (Strg+S)">Speichern</button>
-    <button id="bSaveAs" title="Speichern unter … (Strg+Umschalt+S): neue Datei bzw. anderen Namen wählen">Speichern unter…</button>
-    <span class="sep"></span>
-    <button id="bUndo" title="Rückgängig (Strg+Z)">↶</button>
-    <button id="bRedo" title="Wiederholen (Strg+Y)">↷</button>
-    <span class="sep"></span>
-    <button id="bRotL" title="Seite(n) nach links drehen">⟲</button>
-    <button id="bRotR" title="Seite(n) nach rechts drehen">⟳</button>
-    <button id="bDel" title="Ausgewählte Seite(n) löschen">Seite ✕</button>
-    <button id="bBlank" title="Leere Seite im Format der aktuellen Seite danach einfügen">+ Leerseite</button>
-    <button id="bDup" title="Seite(n) duplizieren">Duplizieren</button>
-    <span class="sep"></span>
-    <button id="bExtract" title="Ausgewählte Seiten als eigene PDF speichern">Extrahieren</button>
-    <button id="bSplit" title="Dokument in mehrere Dateien aufteilen">Teilen</button>
-    <button id="bNum" title="Seitenzahlen einfügen">Seitenzahlen</button>
-    <button id="bOcr" title="Text in Scans erkennen (OCR)">OCR</button>
-    <span class="grow"></span>
-    <input id="q" type="text" placeholder="Suchen (Strg+F)" style="width:140px" title="Text im Dokument suchen. Enter = nächster Treffer, Umschalt+Enter = vorheriger">
-    <button id="qPrev" title="Vorheriger Treffer">▲</button><button id="qNext" title="Nächster Treffer">▼</button>
-    <span id="qInfo" style="min-width:60px;color:var(--mut)"></span>
-    <span class="sep"></span>
-    <button id="bZoomOut" title="Verkleinern">−</button>
-    <span id="zoomLbl" style="min-width:44px;text-align:center;cursor:pointer" title="Klicken = 100 % (Originalgröße)">100%</span>
-    <button id="bZoomIn" title="Vergrößern">+</button>
-    <button id="bFit" title="An Breite anpassen">Breite</button>
-    <button id="bRul" class="on" title="Lineale ein-/ausblenden">Lineal</button>
+    <span class="grp"><span class="gcap">Datei</span>
+      <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">📄 Neu</button>
+      <button id="bOpen" title="PDF öffnen (Strg+O)">📂 Öffnen</button>
+      <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">➕ PDF einfügen…</button>
+      <button id="bSave" class="primary" title="Speichern (Strg+S)">💾 Speichern</button>
+      <button id="bSaveAs" title="Speichern unter … (Strg+Umschalt+S): neue Datei bzw. anderen Namen wählen">Speichern unter…</button>
+    </span>
+    <span class="grp"><span class="gcap">Bearbeiten</span>
+      <button id="bUndo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
+      <button id="bRedo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button>
+      <button id="bDelAnn" title="Ausgewähltes Element (Text, Linie, Tabelle …) löschen (Entf)" disabled>✕ Element löschen</button>
+    </span>
+    <span class="grp"><span class="gcap">Seiten</span>
+      <button id="bRotL" title="Ausgewählte Seite(n) nach links drehen">⟲ Links</button>
+      <button id="bRotR" title="Ausgewählte Seite(n) nach rechts drehen">⟳ Rechts</button>
+      <button id="bDel" title="Ausgewählte Seite(n) löschen">🗑 Seite löschen</button>
+      <button id="bBlank" title="Leere Seite im Format der aktuellen Seite danach einfügen">＋ Leerseite</button>
+      <button id="bDup" title="Ausgewählte Seite(n) duplizieren">⧉ Duplizieren</button>
+      <button id="bExtract" title="Ausgewählte Seiten als eigene PDF speichern">⇪ Extrahieren</button>
+      <button id="bSplit" title="Dokument in mehrere Dateien aufteilen">✂ Teilen</button>
+      <button id="bNum" title="Seitenzahlen einfügen"># Seitenzahlen</button>
+      <button id="bOcr" title="Text in Scans erkennen (OCR), damit die PDF durchsuchbar wird">🔍 OCR</button>
+    </span>
   </div>
   <div class="row" id="toolrow">
-    <button data-tool="select" title="Auswählen und verschieben (Esc)">Auswahl</button>
-    <button data-tool="edit" title="Vorhandenen Text bearbeiten (Zeile anklicken)"><b>Text bearbeiten</b></button>
-    <button data-tool="text" title="Neuen Text einfügen">Text hinzufügen</button>
-    <button data-tool="hl" title="Bereich markieren">Markieren</button>
-    <button data-tool="ink" title="Stift: frei zeichnen, Textmarker oder Radierer (Menü rechts)">✏️ Stift</button>
-    <button data-tool="rect" title="Rechteck">Rechteck</button>
-    <button data-tool="line" title="Linie">Linie</button>
-    <button data-tool="white" title="Bereich weiß abdecken (nur optisch: darunterliegender Text bleibt in der Datei)">Abdecken</button>
-    <button data-tool="table" title="Tabelle einfügen: Rahmen aufziehen">Tabelle</button>
-    <button data-tool="measure" title="Strecke messen">Messen</button>
-    <button data-tool="angle" title="Winkel messen: vom Scheitelpunkt den ersten Schenkel ziehen, dann den zweiten Schenkel klicken">∠ Winkel</button>
-    <button data-tool="formula" title="Formeln: Vorlage wählen oder eigene Formel tippen. a/b wird als Bruch, √(x) als Wurzel mit Strich dargestellt">½ Formeln</button>
-    <button id="bImg" title="Bild einfügen">Bild</button>
-    <button id="bSign" title="Unterschrift zeichnen und einfügen">Unterschrift</button>
-    <span class="sep"></span>
-    <select id="pFam" title="Schriftart"><option value="sans">Arial / Helvetica</option><option value="serif">Times</option><option value="mono">Courier</option></select>
-    <input id="pSize" type="number" min="4" max="200" step="0.5" value="12" style="width:62px" title="Schriftgröße (pt)">
-    <button id="pBold" title="Fett"><b>F</b></button>
-    <button id="pItal" title="Kursiv"><i>K</i></button>
-    <button id="pSup" title="Hochstellen (Strg+Umschalt+Plus): markierte Zeichen hochstellen, z. B. mm²">x²</button>
-    <button id="pSub" title="Tiefstellen (Strg+#): markierte Zeichen tiefstellen, z. B. U₁">x₂</button>
-    <button id="pChars" title="Sonderzeichen und Formeln einfügen">Ω Zeichen</button>
-    <button id="pMath" title="Formel-Darstellung für den ausgewählten Text: a/b als Bruch, √(x) als Wurzel mit Strich">a/b → Bruch</button>
-    <label class="lbl">Farbe</label><input id="pColor" type="color" value="#000000"><span id="pSwatches"><button data-c="#000000" title="Schwarz"></button><button data-c="#d92d20" title="Rot"></button><button data-c="#1d4ed8" title="Blau"></button><button data-c="#16a34a" title="Grün"></button><button data-c="#f5b800" title="Gelb (gut zum Markieren)"></button></span>
-    <label class="lbl">Strich</label><select id="pWidth"><option>0.5</option><option>0.75</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select>
-    <span id="measureProps" style="display:none;align-items:center;gap:4px">
-      <span class="sep"></span>
+    <span class="grp"><span class="gcap">Text</span>
+      <button data-tool="select" title="Auswählen und verschieben (Esc). Doppelklick auf Text oder Tabellenzelle = bearbeiten">🖱 Auswahl</button>
+      <button data-tool="edit" title="Vorhandenen Text der PDF bearbeiten (Zeile anklicken)"><b>✎ Text bearbeiten</b></button>
+      <button data-tool="text" title="Neuen Text auf die Seite schreiben">𝐓 Text hinzufügen</button>
+    </span>
+    <span class="grp"><span class="gcap">Formeln</span>
+      <button data-tool="formula" title="Formeln: Vorlage wählen oder eigene Formel tippen, mit Rechner. a/b wird als Bruch, √(x) als Wurzel mit Strich dargestellt">½ Formeln</button>
+      <button id="pChars" title="Sonderzeichen (Ω, µ, Δ, ≤ …) und Formeln einfügen">Ω Zeichen</button>
+      <button id="pMath" title="Formel-Darstellung für den ausgewählten Text: a/b als Bruch, √(x) als Wurzel mit Strich">a/b → Bruch</button>
+    </span>
+    <span class="grp"><span class="gcap">Stift &amp; Zeichnen</span>
+      <button data-tool="ink" title="Stift: frei zeichnen, Textmarker oder Radierer (Optionen erscheinen in der Zeile darunter)">✏️ Stift</button>
+      <button data-tool="hl" title="Bereich farbig markieren (Rahmen aufziehen)">🖍 Markieren</button>
+      <button data-tool="rect" title="Rechteck zeichnen">▭ Rechteck</button>
+      <button data-tool="line" title="Gerade Linie zeichnen">╱ Linie</button>
+      <button data-tool="white" title="Bereich weiß abdecken (nur optisch: darunterliegender Text bleibt in der Datei)">⬜ Abdecken</button>
+    </span>
+    <span class="grp"><span class="gcap">Einfügen</span>
+      <button data-tool="table" title="Tabelle einfügen: Rahmen aufziehen. Danach: Rechtsklick auf die Tabelle = Zeilen/Spalten hinzufügen oder löschen">▦ Tabelle</button>
+      <button id="bImg" title="Bild (PNG/JPG) einfügen">🖼 Bild</button>
+      <button id="bSign" title="Unterschrift zeichnen und einfügen">✍ Unterschrift</button>
+    </span>
+    <span class="grp"><span class="gcap">Messen</span>
+      <button data-tool="measure" title="Strecke messen (mit Maßstab)">📏 Messen</button>
+      <button data-tool="angle" title="Winkel messen: vom Scheitelpunkt den ersten Schenkel ziehen, dann den zweiten Schenkel klicken">∠ Winkel</button>
+    </span>
+  </div>
+  <div class="row" id="proprow">
+    <span class="grp"><span class="gcap">Schrift</span>
+      <select id="pFam" title="Schriftart"><option value="sans">Arial / Helvetica</option><option value="serif">Times</option><option value="mono">Courier</option></select>
+      <input id="pSize" type="number" min="4" max="200" step="0.5" value="12" style="width:62px" title="Schriftgröße (pt)">
+      <button id="pBold" title="Fett"><b>F</b></button>
+      <button id="pItal" title="Kursiv"><i>K</i></button>
+      <button id="pSup" title="Hochstellen (Strg+Umschalt+Plus oder ^ tippen, z. B. m^2): markierte Zeichen hochstellen. Ohne Markierung: ab jetzt hochgestellt tippen (nochmal klicken = aus). Geht mit allen Buchstaben und Ziffern.">x<sup>2</sup> Hoch</button>
+      <button id="pSub" title="Tiefstellen (Strg+# oder _ tippen, z. B. U_b): markierte Zeichen tiefstellen. Ohne Markierung: ab jetzt tiefgestellt tippen (nochmal klicken = aus). Geht mit allen Buchstaben und Ziffern.">x<sub>2</sub> Tief</button>
+    </span>
+    <span class="grp"><span class="gcap">Farbe &amp; Strich</span>
+      <input id="pColor" type="color" value="#000000" title="Farbe (bei markiertem Text: nur für die Markierung)"><span id="pSwatches"><button data-c="#000000" title="Schwarz"></button><button data-c="#d92d20" title="Rot"></button><button data-c="#1d4ed8" title="Blau"></button><button data-c="#16a34a" title="Grün"></button><button data-c="#f5b800" title="Gelb (gut zum Markieren)"></button></span>
+      <label class="lbl">Strich</label><select id="pWidth" title="Strichstärke (pt)"><option>0.5</option><option>0.75</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select>
+    </span>
+    <span id="measureProps" class="grp" style="display:none"><span class="gcap">Messen</span>
       <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button>
       <label class="lbl">Maßstab</label><select id="mScale" title="Maßstab der Zeichnung"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
       <select id="mUnit" title="Einheit"><option>mm</option><option selected>cm</option><option>m</option></select>
       <button id="mCal" title="Bekannte Strecke im Plan nachmessen und echten Wert eingeben">Kalibrieren</button>
       <label class="lbl">Magnet</label><select id="mSnap" title="Linien rasten in diesen Winkelschritten ein (Umschalt = immer einrasten)"><option value="0">aus</option><option value="90" selected>90° / 180°</option><option value="45">45°</option><option value="15">15°</option></select>
     </span>
-    <span id="inkProps" style="display:none;align-items:center;gap:4px">
-      <span class="sep"></span>
+    <span id="inkProps" class="grp" style="display:none"><span class="gcap">Stift</span>
       <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
       <button data-pen="marker" title="Textmarker: breiter, durchscheinender Strich (Schwarz wird automatisch Gelb)">🖍 Textmarker</button>
       <button data-pen="eraser" title="Radierer: mit gedrückter Maustaste über Freihand-Striche fahren, um sie zu löschen">🧽 Radierer</button>
@@ -208,8 +251,32 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
       <select id="penHold" title="So lange am Strichende still halten, bis die Form erkannt wird"><option value="0.7">0,7 s</option><option value="1">1 s</option><option value="1.5">1,5 s</option><option value="2">2 s</option><option value="3">3 s</option></select>
       <label class="lbl">Glättung</label><select id="penSmooth" title="Zittern im Freihand-Strich glätten"><option value="0">aus</option><option value="1">leicht</option><option value="2">stark</option></select>
     </span>
-    <span class="sep"></span>
-    <button id="bDelAnn" title="Ausgewähltes Element löschen (Entf)" disabled>✕ Element</button>
+    <span id="tableProps" class="grp" style="display:none"><span class="gcap">Tabelle</span>
+      <button data-tbl="rowAbove" title="Neue Zeile oberhalb der gewählten Zelle einfügen">＋ Zeile oben</button>
+      <button data-tbl="rowBelow" title="Neue Zeile unterhalb der gewählten Zelle einfügen (ohne gewählte Zelle: am Ende)">＋ Zeile unten</button>
+      <button data-tbl="rowDel" title="Zeile der gewählten Zelle löschen">− Zeile</button>
+      <button data-tbl="colLeft" title="Neue Spalte links der gewählten Zelle einfügen">＋ Spalte links</button>
+      <button data-tbl="colRight" title="Neue Spalte rechts der gewählten Zelle einfügen (ohne gewählte Zelle: am Ende)">＋ Spalte rechts</button>
+      <button data-tbl="colDel" title="Spalte der gewählten Zelle löschen">− Spalte</button>
+      <button data-tbl="head" title="Erste Zeile als Kopfzeile (fett, grau) ein/aus">Kopfzeile</button>
+      <button data-tbl="even" title="Alle Spalten gleich breit und alle Zeilen gleich hoch machen">⇔ Gleich verteilen</button>
+      <button data-tbl="size" title="Breite und Höhe der ganzen Tabelle in mm einstellen (oder in „Auswahl“ an der Ecke unten rechts ziehen)">⤢ Größe…</button>
+    </span>
+    <span class="grow"></span>
+    <span class="grp"><span class="gcap">Suchen</span>
+      <input id="q" type="text" placeholder="Suchen (Strg+F)" style="width:140px" title="Text im Dokument suchen. Enter = nächster Treffer, Umschalt+Enter = vorheriger">
+      <button id="qPrev" title="Vorheriger Treffer">▲</button><button id="qNext" title="Nächster Treffer">▼</button>
+      <span id="qInfo" style="min-width:60px;color:var(--mut)"></span>
+    </span>
+    <span class="grp"><span class="gcap">Ansicht</span>
+      <button id="bThumbs" class="on" title="Seiten-Miniaturen links ein-/ausblenden (mehr Platz für die Seite). Die Einstellung bleibt beim nächsten Start erhalten.">▤ Seitenleiste</button>
+      <button id="bZoomOut" title="Verkleinern (Strg+Mausrad)">−</button>
+      <span id="zoomLbl" style="min-width:44px;text-align:center;cursor:pointer" title="Klicken = 100 % (Originalgröße)">100%</span>
+      <button id="bZoomIn" title="Vergrößern (Strg+Mausrad)">+</button>
+      <button id="bFit" title="Seite an die Fensterbreite anpassen">↔ Breite</button>
+      <button id="bRul" class="on" title="Lineale ein-/ausblenden">📐 Lineal</button>
+    </span>
+    <button id="bHelp" title="Kurze Übersicht: Wo finde ich was?">❓ Hilfe</button>
   </div>
 </header>
 <main>
@@ -276,14 +343,42 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   <div class="f"><span>Zeilen</span><input id="tRows" type="number" value="4" min="1" max="60" style="width:70px"></div>
   <div class="f"><span>Spalten</span><input id="tCols" type="number" value="3" min="1" max="20" style="width:70px"></div>
   <div class="f"><label><input type="checkbox" id="tHead" checked> Erste Zeile als Kopfzeile (fett, grau hinterlegt)</label></div>
-  <p style="color:var(--mut);max-width:380px">Zellen beschriften: Zelle anklicken (Werkzeug „Tabelle“ oder „Text bearbeiten“) oder in „Auswahl“ doppelklicken. Tab = nächste Zelle. Spalten- und Zeilengrenzen lassen sich bei ausgewählter Tabelle mit der Maus verschieben.</p>
+  <p style="color:var(--mut);max-width:380px">Zellen beschriften: Zelle anklicken (Werkzeug „Tabelle“ oder „Text bearbeiten“) oder in „Auswahl“ doppelklicken. Tab = nächste Zelle. Spalten- und Zeilengrenzen lassen sich bei ausgewählter Tabelle mit der Maus verschieben. <b>Später ändern:</b> Rechtsklick auf die Tabelle = Zeilen/Spalten einfügen oder löschen, Größe ändern.</p>
   <div class="btns"><button id="tCancel">Abbrechen</button><button class="primary" id="tOk">Einfügen</button></div>
 </dialog>
 
-<div id="formPanel"><h4>Formeln <button id="fpClose" title="Schließen">✕</button></h4>
+<!-- v1.27: Tabellengröße, Kontextmenü, Hilfe -->
+<dialog id="dTblSize"><h3>Tabellengröße</h3>
+  <div class="f"><span>Breite (mm)</span><input id="tsW" type="number" min="5" max="2000" step="1" style="width:90px"></div>
+  <div class="f"><span>Höhe (mm)</span><input id="tsH" type="number" min="3" max="2000" step="1" style="width:90px"></div>
+  <p style="color:var(--mut);max-width:380px">Die linke obere Ecke bleibt stehen. Spalten und Zeilen behalten ihr Verhältnis, die Texte bleiben erhalten.</p>
+  <div class="btns"><button id="tsCancel">Abbrechen</button><button class="primary" id="tsOk">Übernehmen</button></div>
+</dialog>
+<div id="ctxMenu"></div>
+<dialog id="dHelp"><h3>Wo finde ich was?</h3>
+  <table>
+    <tr><td>Datei</td><td>Neu, Öffnen, weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
+    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf).</td></tr>
+    <tr><td>Seiten</td><td>Drehen, löschen, Leerseite, duplizieren, extrahieren, teilen, Seitenzahlen, OCR. Gilt für die links markierten Seiten (sonst die aktuelle).</td></tr>
+    <tr><td>Suchen / Ansicht</td><td>Text suchen (Strg+F), Seitenleiste links ein-/ausblenden, Zoom (auch Strg+Mausrad), an Breite anpassen, Lineale.</td></tr>
+    <tr><td>Fenster</td><td>Die Fenster „Formeln“ und „Sonderzeichen“ lassen sich an der Titelleiste verschieben. Der Platz wird gemerkt, Doppelklick auf die Titelleiste = zurück an den Standardplatz.</td></tr>
+    <tr><td>Text</td><td>Auswahl (verschieben, Doppelklick = bearbeiten), vorhandenen PDF-Text bearbeiten, neuen Text schreiben.</td></tr>
+    <tr><td>Formeln</td><td>Formel-Vorlagen mit Rechner, Sonderzeichen (Ω, µ, Δ …), Bruch-Darstellung. Im Rechner gibt es eine eigene Zeichenleiste: das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld (Formel, Wert oder Einheit).</td></tr>
+    <tr><td>Stift &amp; Zeichnen</td><td>Stift/Textmarker/Radierer, Markieren, Rechteck, Linie, Abdecken.</td></tr>
+    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift.</td></tr>
+    <tr><td>Messen</td><td>Strecke und Winkel mit Maßstab und Kalibrieren.</td></tr>
+    <tr><td>Schrift / Farbe</td><td>Schriftart, Größe, Fett, Kursiv, <b>Hoch-/Tiefstellen</b>, Farbe, Strichstärke. Je nach Werkzeug erscheinen gleich daneben die Optionen für Messen, Stift oder Tabelle (blau hinterlegt).</td></tr>
+    <tr><td>Hoch/Tief</td><td>Zeichen markieren und „x² Hoch“ bzw. „x₂ Tief“ klicken – geht mit jedem Buchstaben. Beim Tippen: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Ohne Markierung klicken = ab jetzt hoch/tief tippen.</td></tr>
+    <tr><td>Tabellen</td><td>Rechtsklick auf eine Tabelle = Zeile/Spalte einfügen oder löschen, Kopfzeile, Größe. Dieselben Knöpfe erscheinen unten, sobald eine Tabelle gewählt ist. Ecke unten rechts ziehen = Größe, Linien ziehen = Spaltenbreite.</td></tr>
+  </table>
+  <div class="btns"><button class="primary" onclick="this.closest('dialog').close()">Schließen</button></div>
+</dialog>
+
+<div id="formPanel"><h4 title="Fenster hier anfassen und verschieben. Doppelklick = zurück an den Standardplatz">Formeln <button id="fpClose" title="Schließen">✕</button></h4>
   <div id="fpMine"></div>
   <div class="forms" id="fpList"></div>
   <div class="calc"><h5>🧮 Rechner <button id="cTake" title="Formel aus dem markierten oder gerade bearbeiteten Formelfeld übernehmen">↧ markierte Formel</button></h5>
+    <div id="fpChars" title="Sonderzeichen: wird an der Cursorstelle eingefügt – in die Formel, ein Wertfeld oder die Einheit, je nachdem, wo zuletzt geklickt wurde"><div class="quick"></div><div class="morebox" hidden><div class="tabs"></div><div class="grid"></div></div></div>
     <input id="cExpr" placeholder="Formel, z. B. ΔU = (2 · l · I · cos φ) / (κ · A)" title="Vorlage oben anklicken oder Formel tippen">
     <div id="cVars"></div>
     <div class="row"><input id="cUnit" placeholder="Einheit, z. B. V" style="width:110px;flex:none" title="Wird an das Ergebnis angehängt"><span style="color:var(--mut);font-size:12px">Ergebnis auf 2 Nachkommastellen, Vorsilben wie µF, kΩ, mA werden umgerechnet</span></div>
@@ -292,9 +387,9 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
   </div>
   <div class="hint">Vorlage anklicken, dann auf die Seite klicken. Oder direkt auf die Seite klicken und eine eigene Formel tippen.<br><b>a/b</b> oder <b>(Zähler)/(Nenner)</b> = Bruch, <b>√(x)</b> oder <b>\sqrt(</b> = Wurzel mit Strich, <b>^2</b> → ², <b>_1</b> → ₁. Beim Bearbeiten wird die Vorlage an der Cursorstelle eingefügt.</div>
 </div>
-<div id="charPanel"><h4>Sonderzeichen &amp; Formeln <button id="cpClose" title="Schließen">✕</button></h4>
+<div id="charPanel"><h4 title="Fenster hier anfassen und verschieben. Doppelklick = zurück an den Standardplatz">Sonderzeichen &amp; Formeln <button id="cpClose" title="Schließen">✕</button></h4>
   <div class="tabs" id="cpTabs"></div><div id="cpBody"></div>
-  <div class="hint">Erst in ein Textfeld klicken, dann Zeichen anklicken. Formeln mit Bruch: Knopf „½ Formeln“ oben. Kürzel beim Tippen: <b>^2</b> → ², <b>_1</b> → ₁, <b>\sqrt</b> → √, <b>\Omega</b> → Ω, <b>\phi</b> → φ, <b>&lt;=</b> → ≤, <b>&gt;=</b> → ≥, <b>!=</b> → ≠, <b>~=</b> → ≈, <b>+-</b> → ±, <b>-&gt;</b> → →, <b>*</b> zwischen Zahlen → ·</div>
+  <div class="hint">Erst in ein Textfeld klicken (auf der Seite oder im Rechner), dann Zeichen anklicken. Formeln mit Bruch: Knopf „½ Formeln“ oben. Kürzel beim Tippen: <b>^2</b> → hoch, <b>_b</b> → tief (geht mit jedem Buchstaben, z. B. U_b), <b>\sqrt</b> → √, <b>\Omega</b> → Ω, <b>\phi</b> → φ, <b>&lt;=</b> → ≤, <b>&gt;=</b> → ≥, <b>!=</b> → ≠, <b>~=</b> → ≈, <b>+-</b> → ±, <b>-&gt;</b> → →, <b>*</b> zwischen Zahlen → ·</div>
 </div>
 
 <dialog id="dPw"><h3>Passwort</h3><p id="pwMsg"></p><input id="pwIn" type="password" style="width:100%">
@@ -875,7 +970,7 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '1.26';
+const APP_VERSION = '2.0';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
@@ -990,7 +1085,8 @@ async function newDocument(fmt, landscape, n){
 }
 
 /* ---------- Rückgängig ---------- */
-function snap(){ undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true; }
+function snap(){ undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true;
+  queueMicrotask(() => updateButtons()); }   // v2.0: „Rückgängig“-Knopf sofort freigeben (blieb z. B. nach dem ersten Rechteck grau)
 async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
 async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }
 async function afterHistory(){ for (const k in linesCache) delete linesCache[k]; for (const p of pages) await pp(p); if (!pageById(curId)) curId = pages[0]?.id; selPages = new Set([...selPages].filter(id=>pageById(id))); dirty = true; await rebuild(); }
@@ -1092,6 +1188,9 @@ function updateButtons(){
   ['bSave','bSaveAs','bAdd','bRotL','bRotR','bDel','bDup','bExtract','bSplit','bNum','bOcr','bBlank','bImg','bSign'].forEach(id => $('#'+id).disabled = !has);
   $('#bUndo').disabled = !undoStack.length; $('#bRedo').disabled = !redoStack.length;
   $('#bDelAnn').disabled = !selAnn;
+  const tg = typeof tableTarget === 'function' ? tableTarget() : null;   // v1.27: Tabellen-Knöpfe nur bei gewählter Tabelle
+  $('#tableProps').style.display = tg ? 'inline-flex' : 'none';
+  if (tg){ const a = pageById(tg.pid)?.annots[tg.i]; $('#tableProps [data-tbl="head"]').classList.toggle('on', !!(a && a.head)); }
 }
 $('#view').addEventListener('scroll', () => {
   const v = $('#view'), mid = v.scrollTop + v.clientHeight/3;
@@ -1135,9 +1234,21 @@ function refreshThumb(id){
 }
 let thumbsActive = false;   // zuletzt in die Miniaturen geklickt? (nur dann löscht Entf ganze Seiten)
 $('#thumbs').addEventListener('pointerdown', () => thumbsActive = true);
+// v2.0: Seitenleiste ein-/ausblenden (Zustand im Browser gemerkt)
+function setThumbsVisible(on, quiet){
+  $('main').classList.toggle('nothumbs', !on); $('#bThumbs').classList.toggle('on', on);
+  try { localStorage.setItem('pw-thumbs', on ? '1' : '0'); } catch(e){}
+  if (!on){ thumbsActive = false;   // Entf darf dann keine (unsichtbar) markierten Seiten löschen
+    if (selPages.size){ selPages.clear(); $$('.thumb').forEach(t => t.classList.remove('sel')); updateInfo(); } }
+  if (quiet) return;   // beim Start: Lineale usw. sind noch nicht bereit
+  rulersSoon(); detailSoon();
+  msg(on ? 'Seitenleiste eingeblendet.' : 'Seitenleiste ausgeblendet – mit „▤ Seitenleiste“ wieder einblenden.');
+}
+$('#bThumbs').onclick = () => setThumbsVisible($('main').classList.contains('nothumbs'));
+setThumbsVisible((() => { try { return localStorage.getItem('pw-thumbs') !== '0'; } catch(e){ return true; } })(), true);
 $('#view').addEventListener('pointerdown', () => thumbsActive = false);
 function thumbClick(ev, id){
-  if (ev.shiftKey && lastClickId){
+  if (ev.shiftKey && lastClickId && pageById(lastClickId)){   // v2.0: Bezugsseite könnte inzwischen gelöscht sein
     const a = pages.findIndex(p=>p.id===lastClickId), b = pages.findIndex(p=>p.id===id);
     selPages = new Set(pages.slice(Math.min(a,b), Math.max(a,b)+1).map(p=>p.id));
   } else if (ev.ctrlKey || ev.metaKey){ selPages.has(id) ? selPages.delete(id) : selPages.add(id); lastClickId = id; }
@@ -1207,9 +1318,9 @@ function annotSvg(svg, a, vp, scale, idx){
     const tx = el('text', {x:b[0], y:b[1], fill:a.color, 'font-size':fs, 'font-family':CSSFAM[a.fam||'sans'], 'font-weight':a.bold?'bold':'normal', 'font-style':a.ital?'italic':'normal', 'xml:space':'preserve', class:'txt'}, g);
     tx.style.whiteSpace = 'pre';
     const st0 = lineStarts(a.text||'');
-    (a.text||'').split('\n').forEach((ln, i) => { const ts = el('tspan', {x:b[0], y:b[1] + i*LH*fs}, tx);
-      if (!a.colors || !ln){ ts.textContent = ln || ' '; return; }
-      for (const sg of colorSegs(a, st0[i], ln)){ const t2 = el('tspan', {fill: sg.c}, ts); t2.textContent = sg.t; } });
+    (a.text||'').split('\n').forEach((ln, i) => { const y = b[1] + i*LH*fs, ts = el('tspan', {x:b[0], y}, tx);
+      if ((!a.colors && !a.scr) || !ln){ ts.textContent = ln || ' '; return; }
+      svgSegs(ts, richSegs(ln, st0[i], a.colors, a.scr, a.color), y, fs); });   // v1.27: Farben + Hoch-/Tiefstellung
     // unsichtbare Klickfläche, damit auch Klicks zwischen den Buchstaben den Text treffen
     try { const bb = tx.getBBox(); if (bb.width || bb.height) g.insertBefore(el('rect', {x:bb.x-2, y:bb.y-2, width:bb.width+4, height:bb.height+4, fill:'transparent'}), g.firstChild); } catch(e){}
   } else if (a.t === 'table'){
@@ -1223,7 +1334,9 @@ function annotSvg(svg, a, vp, scale, idx){
       if (!txt || (editing && editing.cell && editing.cell[0]===r && editing.cell[1]===c && idx!==undefined && editing.i===idx)) return;
       const tx = el('text', {fill:a.color, 'font-size':fs, 'font-family':CSSFAM[a.fam||'sans'], 'font-weight': a.head && r===0 ? 'bold':'normal', 'xml:space':'preserve'}, g);
       tx.style.whiteSpace = 'pre';
-      const lines = txt.split('\n'), top = cellTextTop(T, r, lines.length, fs); lines.forEach((ln, i) => { const ts = el('tspan', {x:T.xs[c] + T.pad, y:top + ASC*fs + i*LH*fs}, tx); ts.textContent = ln || ' '; });
+      const lines = txt.split('\n'), top = cellTextTop(T, r, lines.length, fs), sc = cellScr(a, r, c), st = sc ? lineStarts(txt) : null;
+      lines.forEach((ln, i) => { const y = top + ASC*fs + i*LH*fs, ts = el('tspan', {x:T.xs[c] + T.pad, y}, tx);
+        if (sc && ln) svgSegs(ts, richSegs(ln, st[i], null, sc, a.color), y, fs); else ts.textContent = ln || ' '; });
     }));
   } else if (a.t === 'measure'){
     const M = measureGeom(a, vp, scale);
@@ -1464,16 +1577,62 @@ function remapColors(a, oldT, newT){
   const ins = n1 - p0 - s0, fill = p0 > 0 ? a.colors[p0-1] : a.colors[0];
   a.colors = a.colors.slice(0, p0).concat(new Array(ins).fill(fill ?? null), a.colors.slice(n0 - s0));
 }
+/* ---------- v1.27: Echtes Hoch-/Tiefstellen ----------
+   a.scr (Text) bzw. a.cscr[r][c] (Tabellenzelle): je Zeichen 'b' = tiefgestellt, 'p' = hochgestellt, null = normal.
+   Funktioniert für jeden Buchstaben und jede Ziffer – auch wo Unicode kein eigenes Hoch-/Tiefzeichen hat (z. B. „b“). */
+const SCR_K = 0.68, SCR_DY = {b: 0.24, p: -0.36};   // Schriftgröße und senkrechter Versatz (in Schriftgröße, y nach unten)
+function richSegs(line, line0, colors, scr, defColor){   // Stücke gleicher Farbe und gleicher Stellung einer Zeile
+  const out = []; for (let k = 0; k < line.length; k++){ const c = (colors && colors[line0 + k]) || defColor, s = (scr && scr[line0 + k]) || null, L = out[out.length-1];
+    if (L && L.c === c && L.s === s) L.t += line[k]; else out.push({t: line[k], c, s}); }
+  return out;
+}
+function remapArr(arr, oldT, newT, fill){   // Zeichen-Eigenschaften an geänderten Text anpassen (Eingefügtes bekommt fill)
+  const n0 = oldT.length, n1 = newT.length, A = Array.from({length: n0}, (_, k) => (arr && arr[k]) || null); let p0 = 0;
+  while (p0 < n0 && p0 < n1 && oldT[p0] === newT[p0]) p0++;
+  let s0 = 0; while (s0 < n0 - p0 && s0 < n1 - p0 && oldT[n0-1-s0] === newT[n1-1-s0]) s0++;
+  return A.slice(0, p0).concat(new Array(n1 - p0 - s0).fill(fill || null), A.slice(n0 - s0));
+}
+function normScr(arr, len){ if (!arr) return null; const o = Array.from({length: len}, (_, k) => arr[k] === 'b' || arr[k] === 'p' ? arr[k] : null); return o.some(Boolean) ? o : null; }
+function cellScr(a, r, c){ return (a.cscr && a.cscr[r] && a.cscr[r][c]) || null; }
+function setCellScr(a, r, c, arr){
+  arr = normScr(arr, (a.cells[r][c] || '').length);
+  if (!arr && !a.cscr) return;
+  if (!a.cscr) a.cscr = a.cells.map(row => row.map(() => null));
+  a.cscr[r][c] = arr;
+  if (!a.cscr.some(row => row.some(Boolean))) delete a.cscr;
+}
+// Text-Stücke als SVG-tspans (hoch/tief kleiner und versetzt)
+function svgSegs(ts, segs, y, fs){
+  for (const sg of segs){ const t2 = el('tspan', {fill: sg.c, y: y + (sg.s ? SCR_DY[sg.s]*fs : 0)}, ts);
+    if (sg.s) t2.setAttribute('font-size', fs*SCR_K); t2.textContent = sg.t; }
+}
+// Breite von text[0..n) einer Zeile mit Hoch-/Tiefstellung (Schrift muss in mctx gesetzt sein, Größe fs)
+function richWidth(ln, line0, scr, n, fs, fontOf){
+  if (!scr) { mctx.font = fontOf(fs); return mctx.measureText(ln.slice(0, n)).width; }
+  let w = 0; for (const sg of richSegs(ln.slice(0, n), line0, null, scr, '')){ mctx.font = fontOf(sg.s ? fs*SCR_K : fs); w += mctx.measureText(sg.t).width; }
+  return w;
+}
+const fontStr = a => s => `${a.ital?'italic ':''}${a.bold?'bold ':''}${s}px ${CSSFAM[a.fam||'sans']}`;
 function fillEditBack(){
-  if (!editing || editing.cell) return; const a = pageById(editing.pid)?.annots[editing.i]; if (!a) return;
-  const ta = editing.ta; let bk = editing.back;
-  if (!a.colors || a.math){ if (bk){ bk.remove(); editing.back = null; } ta.classList.remove('multi'); return; }
+  if (!editing) return; const a = pageById(editing.pid)?.annots[editing.i]; if (!a) return;
+  const ta = editing.ta, cell = editing.cell; let bk = editing.back;
+  // v1.27: auch f\u00fcr Hoch-/Tiefstellung (Text und Tabellenzellen). Hinter dem durchsichtigen Eingabefeld wird der Text
+  // formatiert gezeigt; hoch/tief gestellte Zeichen behalten dabei ihre volle Breite, damit der Cursor genau passt.
+  const colors = cell ? null : a.colors, scr = cell ? cellScr(a, cell[0], cell[1]) : a.scr;
+  if ((!colors && !scr) || (!cell && a.math)){ if (bk){ bk.remove(); editing.back = null; } ta.classList.remove('multi'); return; }
   if (!bk){ bk = editing.back = document.createElement('div'); bk.className = 'editback'; ta.before(bk); }
-  const bg = ta.style.background; ta.classList.add('multi'); ta.style.caretColor = a.color;
-  bk.style.cssText = ta.style.cssText; bk.style.background = a.cover ? a.cover.color : 'rgba(255,255,255,.6)'; bk.style.color = a.color;
-  bk.style.width = ta.clientWidth + 'px'; bk.style.height = ta.clientHeight + 'px';
+  ta.classList.add('multi'); ta.style.caretColor = a.color;
+  bk.style.cssText = ta.style.cssText; bk.style.background = cell ? (a.head && cell[0] === 0 ? '#e9ecef' : '#ffffff') : (a.cover ? a.cover.color : 'rgba(255,255,255,.6)'); bk.style.color = a.color;
+  const cs = getComputedStyle(ta), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  bk.style.width = (ta.clientWidth - padX) + 'px'; bk.style.height = (ta.clientHeight - padY) + 'px';
+  if (cell) bk.style.whiteSpace = 'pre-wrap';
+  const fs = parseFloat(ta.style.fontSize) || 12; mctx.font = `${ta.style.fontStyle || 'normal'} ${ta.style.fontWeight || 'normal'} ${fs}px ${ta.style.fontFamily}`;
   bk.innerHTML = ''; const text = ta.value, st = lineStarts(text);
-  text.split('\n').forEach((ln, i) => { if (i) bk.append('\n'); for (const sg of colorSegs(a, st[i], ln)){ const sp = document.createElement('span'); sp.style.color = sg.c; sp.textContent = sg.t; bk.append(sp); } });
+  text.split('\n').forEach((ln, i) => { if (i) bk.append('\n');
+    for (const sg of richSegs(ln, st[i], colors, scr, a.color)){
+      if (!sg.s){ const sp = document.createElement('span'); sp.style.color = sg.c; sp.textContent = sg.t; bk.append(sp); continue; }
+      for (const ch of sg.t){ const sp = document.createElement('span'); sp.className = 'scr'; sp.style.color = sg.c; sp.textContent = ch;
+        sp.style.width = mctx.measureText(ch).width + 'px'; sp.style.fontSize = (fs*SCR_K) + 'px'; sp.style.top = (SCR_DY[sg.s]*fs) + 'px'; bk.append(sp); } } });
   bk.append('\u200b');
 }
 function drawAnnots(id){
@@ -1813,6 +1972,7 @@ function onPointerDown(ev, id){
       if (p.annots[i].t === 'text'){ lastDown = null; ev.preventDefault(); startEdit(id, i, false, v); return; }
       if (p.annots[i].t === 'table'){ const c = cellAt(p.annots[i], e.vp, v); if (c){ lastDown = null; ev.preventDefault(); startCellEdit(id, i, c); return; } } }
     lastDown = {pid:id, i, t:now};
+    if (p.annots[i].t === 'table') tblRef = {pid:id, i, cell: cellAt(p.annots[i], e.vp, v)};   // v1.27: Bezugszelle für Zeile/Spalte einfügen
     selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); syncPropsFrom(p.annots[i]);
     startDrag(ev, id, 'move'); return;
   }
@@ -1889,8 +2049,95 @@ function startBorderDrag(ev, id, kind, k){
     if (!moved){ snap(); moved = true; }
     const min = 0.02, s = orig[k-1] + orig[k]; let f = Math.max(min, Math.min(s - min, orig[k-1] + d));
     a[key][k-1] = f; a[key][k] = s - f; drawAnnots(id); };
-  e.svg.onpointerup = () => { e.svg.onpointermove = e.svg.onpointerup = null; };
+  e.svg.onpointerup = e.svg.onpointercancel = () => { e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; };
 }
+/* ---------- v1.27: Tabellen nachträglich bearbeiten ----------
+   Zeilen/Spalten einfügen und löschen, Kopfzeile, gleich verteilen, Gesamtgröße. Inhalte bleiben erhalten.
+   Neue Zeile: Tabelle wird um eine Zeilenhöhe höher. Neue Spalte: Gesamtbreite bleibt, die Spalten werden anteilig schmaler. */
+let tblRef = null;   // zuletzt angeklickte Tabellenzelle {pid, i, cell}
+function tableTarget(){
+  if (editing && editing.cell) return {pid:editing.pid, i:editing.i, cell:editing.cell};
+  if (selAnn){ const a = pageById(selAnn.pid)?.annots[selAnn.i];
+    if (a && a.t === 'table') return {pid:selAnn.pid, i:selAnn.i, cell: tblRef && tblRef.pid === selAnn.pid && tblRef.i === selAnn.i ? tblRef.cell : null}; }
+  return null;
+}
+function tableOp(op, tg){
+  tg = tg || tableTarget(); if (!tg){ msg('Tabelle: Erst eine Tabelle anklicken (Auswahl) oder in eine Zelle klicken.'); return; }
+  if (editing) commitEdit();
+  const p = pageById(tg.pid), a = p?.annots[tg.i]; if (!a || a.t !== 'table') return;
+  const v1 = vpOf(p, 1), R0 = vRect(v1, a.p[0], a.p[1]);
+  const setRect = (x, y, w, h) => { a.p = [P(v1, [x, y]), P(v1, [x + w, y + h])]; };
+  if (!a.colW) a.colW = Array(a.cols).fill(1/a.cols); if (!a.rowH) a.rowH = Array(a.rows).fill(1/a.rows);
+  const cell = tg.cell && tg.cell[0] < a.rows && tg.cell[1] < a.cols ? tg.cell : null;
+  const r = cell ? cell[0] : a.rows - 1, c = cell ? cell[1] : a.cols - 1;
+  const grid = a.cscr;   // Hoch-/Tiefstellung je Zelle mitführen
+  if (op === 'size'){ askTableSize(tg, a, R0, v1); return; }
+  if ((op === 'rowDel' && a.rows <= 1) || (op === 'colDel' && a.cols <= 1)){ msg('Tabelle: Die letzte Zeile/Spalte kann nicht gelöscht werden – dafür die ganze Tabelle löschen (Entf).'); return; }
+  if (op === 'rowDel' && a.cells[r].some(Boolean) && !confirm(`Zeile ${r+1} enthält Text. Trotzdem löschen?`)) return;
+  if (op === 'colDel' && a.cells.some(row => row[c]) && !confirm(`Spalte ${c+1} enthält Text. Trotzdem löschen?`)) return;
+  snap(); let txt = '', nc = cell;
+  if (op === 'rowAbove' || op === 'rowBelow'){
+    const k = op === 'rowAbove' ? r : r + 1, hAbs = a.rowH[r]*R0.h, H = R0.h + hAbs;
+    a.rowH = a.rowH.map(f => f*R0.h/H); a.rowH.splice(k, 0, hAbs/H);
+    a.cells.splice(k, 0, Array(a.cols).fill('')); if (grid) grid.splice(k, 0, Array(a.cols).fill(null));
+    a.rows++; setRect(R0.x, R0.y, R0.w, H); nc = [k, c];
+    txt = `Zeile ${op === 'rowAbove' ? 'oberhalb' : 'unterhalb'} eingefügt (${a.rows} Zeilen).`;
+  } else if (op === 'rowDel'){
+    const hAbs = a.rowH[r]*R0.h, H = R0.h - hAbs;
+    a.rowH.splice(r, 1); a.rowH = a.rowH.map(f => f*R0.h/H);
+    a.cells.splice(r, 1); if (grid) grid.splice(r, 1);
+    a.rows--; setRect(R0.x, R0.y, R0.w, H); nc = [Math.min(r, a.rows-1), c];
+    txt = `Zeile ${r+1} gelöscht (${a.rows} Zeilen).`;
+  } else if (op === 'colLeft' || op === 'colRight'){
+    const k = op === 'colLeft' ? c : c + 1, fNew = a.colW[c], S = 1 + fNew;
+    a.colW.splice(k, 0, fNew); a.colW = a.colW.map(f => f/S);
+    a.cells.forEach(row => row.splice(k, 0, '')); if (grid) grid.forEach(row => row.splice(k, 0, null));
+    a.cols++; nc = [r, k];
+    txt = `Spalte ${op === 'colLeft' ? 'links' : 'rechts'} eingefügt (${a.cols} Spalten). Breite der Tabelle bleibt – ggf. an der Ecke unten rechts größer ziehen.`;
+  } else if (op === 'colDel'){
+    const S = 1 - a.colW[c]; a.colW.splice(c, 1); a.colW = a.colW.map(f => f/S);
+    a.cells.forEach(row => row.splice(c, 1)); if (grid) grid.forEach(row => row.splice(c, 1));
+    a.cols--; nc = [r, Math.min(c, a.cols-1)];
+    txt = `Spalte ${c+1} gelöscht (${a.cols} Spalten).`;
+  } else if (op === 'head'){ a.head = !a.head; txt = a.head ? 'Kopfzeile an (erste Zeile fett, grau).' : 'Kopfzeile aus.'; }
+  else if (op === 'even'){ a.colW = Array(a.cols).fill(1/a.cols); a.rowH = Array(a.rows).fill(1/a.rows); txt = 'Spalten und Zeilen gleichmäßig verteilt.'; }
+  if (a.cscr && !a.cscr.some(row => row.some(Boolean))) delete a.cscr;
+  selAnn = {pid:tg.pid, i:tg.i}; tblRef = nc ? {pid:tg.pid, i:tg.i, cell:nc} : null;
+  drawAnnots(tg.pid); updateButtons(); msg('Tabelle: ' + txt + ' Strg+Z = rückgängig.');
+}
+function askTableSize(tg, a, R0, v1){
+  const d = $('#dTblSize'), mm = pt => Math.round(pt*25.4/72*10)/10;
+  $('#tsW').value = mm(R0.w); $('#tsH').value = mm(R0.h);
+  $('#tsOk').onclick = () => {
+    const w = parseFloat(String($('#tsW').value).replace(',', '.')), h = parseFloat(String($('#tsH').value).replace(',', '.'));
+    if (!(w >= 5) || !(h >= 3)){ alert('Bitte Breite (ab 5 mm) und Höhe (ab 3 mm) eingeben.'); return; }
+    d.close(); snap(); const W = w*72/25.4, H = h*72/25.4;
+    a.p = [P(v1, [R0.x, R0.y]), P(v1, [R0.x + W, R0.y + H])];
+    selAnn = {pid:tg.pid, i:tg.i}; drawAnnots(tg.pid); updateButtons(); msg(`Tabelle: Größe ${String(mm(W)).replace('.', ',')} × ${String(mm(H)).replace('.', ',')} mm. Strg+Z = rückgängig.`);
+  };
+  $('#tsCancel').onclick = () => d.close();
+  $('#tsW').onkeydown = $('#tsH').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('#tsOk').click(); } };
+  d.showModal(); $('#tsW').focus(); $('#tsW').select();
+}
+$$('#tableProps [data-tbl]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => tableOp(b.dataset.tbl); });
+// Kontextmenü (Rechtsklick auf eine Tabelle)
+function closeCtx(){ $('#ctxMenu').classList.remove('open'); }
+function openTableMenu(ev, pid, i, cell){
+  const m = $('#ctxMenu'), a = pageById(pid).annots[i]; tblRef = {pid, i, cell}; selAnn = {pid, i}; drawAnnots(pid); updateButtons();
+  const tg = {pid, i, cell}, where = cell ? ` (Zeile ${cell[0]+1}, Spalte ${cell[1]+1})` : '';
+  const items = [['rowAbove','＋ Zeile oberhalb einfügen'], ['rowBelow','＋ Zeile unterhalb einfügen'], ['rowDel','− Diese Zeile löschen'], '-',
+    ['colLeft','＋ Spalte links einfügen'], ['colRight','＋ Spalte rechts einfügen'], ['colDel','− Diese Spalte löschen'], '-',
+    ['head', a.head ? 'Kopfzeile ausschalten' : 'Kopfzeile einschalten'], ['even','⇔ Spalten/Zeilen gleich verteilen'], ['size','⤢ Größe der Tabelle…'], '-', ['del','✕ Ganze Tabelle löschen']];
+  m.innerHTML = `<h6>Tabelle${where}</h6>`;
+  for (const it of items){ if (it === '-'){ m.append(document.createElement('hr')); continue; }
+    const b = document.createElement('button'); b.textContent = it[1];
+    b.onclick = () => { closeCtx(); if (it[0] === 'del'){ selAnn = {pid, i}; deleteAnn(); } else tableOp(it[0], tg); }; m.append(b); }
+  m.classList.add('open');
+  const r = m.getBoundingClientRect(); m.style.left = Math.min(ev.clientX, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - r.height - 8) + 'px';
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctxMenu')) closeCtx(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCtx(); }, true);
+$('#view').addEventListener('scroll', closeCtx);
 /* ---------- Sonderzeichen, Hoch-/Tiefstellen, Formel-Kürzel ---------- */
 const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ','a':'ᵃ','b':'ᵇ','c':'ᶜ','d':'ᵈ','e':'ᵉ','f':'ᶠ','g':'ᵍ','h':'ʰ','j':'ʲ','k':'ᵏ','l':'ˡ','m':'ᵐ','o':'ᵒ','p':'ᵖ','r':'ʳ','s':'ˢ','t':'ᵗ','u':'ᵘ','v':'ᵛ','w':'ʷ','x':'ˣ','y':'ʸ','z':'ᶻ','A':'ᴬ','B':'ᴮ','D':'ᴰ','E':'ᴱ','G':'ᴳ','H':'ᴴ','I':'ᴵ','J':'ᴶ','K':'ᴷ','L':'ᴸ','M':'ᴹ','N':'ᴺ','O':'ᴼ','P':'ᴾ','R':'ᴿ','T':'ᵀ','U':'ᵁ','V':'ⱽ','W':'ᵂ'};
 const SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','−':'₋','=':'₌','(':'₍',')':'₎','a':'ₐ','e':'ₑ','o':'ₒ','x':'ₓ','h':'ₕ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','p':'ₚ','s':'ₛ','t':'ₜ','i':'ᵢ','j':'ⱼ','r':'ᵣ','u':'ᵤ','v':'ᵥ'};
@@ -1925,6 +2172,8 @@ const CALC = (() => {
         if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(txt)) v = parseFloat(txt.replace(/\./g, '').replace(',', '.'));   // 1.234,5
         else v = parseFloat(txt.replace(',', '.'));
         t.push({k:'num', v, s:st, e:i}); continue; }
+      // v2.0: Grad-Zeichen („cos(30°)“, „φ = 36,87°“, „20 °C“) – vorher Fehlermeldung „Zeichen ° verstehe ich nicht“
+      if (c === '°'){ const st = i; i++; if (s[i] === 'C') i++; t.push({k:'id', v:s.slice(st, i), s:st, e:i}); continue; }
       if (c in SUPD){ let n = ''; const st = i; while (i < s.length && s[i] in SUPD) n += SUPD[s[i++]]; t.push({k:'sup', v:+n, s:st, e:i}); continue; }
       if (isL(c) && c !== "'" && c !== '′'){
         const st = i; while (i < s.length && (isL(s[i]) || (isD(s[i]) && /[_₀-ₜ]/.test(s[i-1])))) i++;
@@ -1954,6 +2203,7 @@ const CALC = (() => {
       for (;;){ const p = peek();
         if (p && p.k === 'sup'){ i++; a = {t:'^', a, b:{t:'num', v:p.v}}; }
         else if (p && p.k === 'op' && (p.v === '%' || p.v === '‰')){ i++; a = {t:'unit', a, u:p.v}; }
+        else if (p && p.k === 'id' && p.v === '°'){ i++; a = {t:'unit', a, u:'°'}; }   // v2.0: Grad gilt auch hinter Größen/Klammern
         else if (p && p.k === 'id' && UNITS.has(p.v) && a.t === 'num' && !startsPrimary(toks[i+1])){ i++; let u = p.v;   // v1.26: „2,5 mm²“ – die ² gehört zur Einheit, nicht zur Zahl
           if (peek() && peek().k === 'sup' && /^(mm|cm|m|km)$/.test(u)){ u += String(peek().v).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); i++; } a = {t:'unit', a, u}; }
         else return a; } }
@@ -2161,15 +2411,50 @@ function convertSel(map, unmap, label){
   const src = ta.value.slice(a, b), chars = [...src];
   const allConverted = chars.every(c => unmap[c] || c === ' ');
   let missing = new Set();
-  const out = chars.map(c => allConverted ? (unmap[c] || c) : (map[c] || (unmap[c] || UNSUP[c] || UNSUB[c] ? map[UNSUP[c] || UNSUB[c]] || c : (c === ' ' ? c : (missing.add(c), c))))).join('');
+  let out = chars.map(c => allConverted ? (unmap[c] || c) : (map[c] || (unmap[c] || UNSUP[c] || UNSUB[c] ? map[UNSUP[c] || UNSUB[c]] || c : (c === ' ' ? c : (missing.add(c), c))))).join('');
+  // v1.27: Formelfeld – gibt es kein Unicode-Zeichen (z. B. „b“), dann Formel-Schreibweise U_b bzw. x^(ab): wird echt tief/hoch gesetzt
+  if (missing.size && !allConverted){ const raw = chars.map(c => UNSUP[c] || UNSUB[c] || c).join(''), op = map === SUP ? '^' : '_';
+    out = op + (/^[\p{L}\p{N}]+$/u.test(raw) ? raw : '(' + raw + ')'); missing = new Set(); }
   ta.setRangeText(out, a, b, 'select'); ta.dispatchEvent(new Event('input')); ta.focus();
   if (missing.size) msg(`${label}: Für „${[...missing].join(' ')}“ gibt es kein ${label === 'Hochstellen' ? 'hochgestelltes' : 'tiefgestelltes'} Zeichen, sie bleiben normal.`);
   else msg(allConverted ? `${label} aufgehoben.` : `${label}: fertig.`);
 }
+// v1.27: Hoch-/Tiefstellen als echte Formatierung (Text und Tabellenzellen). kind: 'p' = hoch, 'b' = tief.
+// Mit Markierung: Markierung umschalten. Ohne Markierung: ab jetzt hoch/tief tippen (nochmal = aus).
+function scriptSel(kind){
+  const label = kind === 'p' ? 'Hochstellen' : 'Tiefstellen', ta = editing && editing.ta;
+  if (!ta){ msg(`${label}: Bitte zuerst in ein Textfeld oder eine Tabellenzelle klicken und Zeichen markieren.`); return; }
+  const a = pageById(editing.pid)?.annots[editing.i]; if (!a) return;
+  if (!editing.cell && a.math) return convertSel(kind === 'p' ? SUP : SUB, kind === 'p' ? UNSUP : UNSUB, label);
+  const s0 = ta.selectionStart, s1 = ta.selectionEnd;
+  if (s0 === s1){
+    editing.typeScr = editing.typeScr === kind ? null : kind; scrUi(); ta.focus();
+    msg(editing.typeScr ? `${label} an: Was du jetzt tippst, wird ${kind === 'p' ? 'hochgestellt' : 'tiefgestellt'}. Nochmal klicken = wieder normal.` : `${label} aus: wieder normal tippen.`);
+    return;
+  }
+  const old = ta.value, cur = editing.cell ? cellScr(a, editing.cell[0], editing.cell[1]) : a.scr;
+  const A = Array.from({length: old.length}, (_, k) => (cur && cur[k]) || null);
+  // Unicode-Hoch/Tiefzeichen (₁, ², ⁿ …) in der Markierung werden zu normalen Zeichen mit Formatierung
+  let out = '', os = [];
+  for (let k = s0; k < s1; k++){ const c = old[k];
+    if (UNSUB[c]){ out += UNSUB[c]; os.push('b'); } else if (UNSUP[c]){ out += UNSUP[c]; os.push('p'); } else { out += c; os.push(A[k]); } }
+  const all = os.every((s, k) => s === kind || /\s/.test(out[k])), nv = all ? null : kind;
+  os = os.map((s, k) => out[k] === '\n' ? null : nv);
+  ta.setRangeText(out, s0, s1, 'select');
+  const ns = A.slice(0, s0).concat(os, A.slice(s1));
+  if (editing.cell){ a.cells[editing.cell[0]][editing.cell[1]] = ta.value; setCellScr(a, editing.cell[0], editing.cell[1], ns); }
+  else { a.text = ta.value; a.scr = normScr(ns, ta.value.length); if (!a.scr) delete a.scr; }
+  ta.dispatchEvent(new Event('input')); ta.focus();   // Text ist schon übernommen -> nur neu zeichnen
+  msg(all ? `${label} aufgehoben.` : `${label}: fertig (echte Formatierung, auch in der gespeicherten PDF).`);
+}
+function scrUi(){ const k = editing && editing.typeScr; $('#pSup').classList.toggle('on', k === 'p'); $('#pSub').classList.toggle('on', k === 'b'); }
 // Formel-Kürzel beim Tippen (nur unmittelbar vor dem Cursor)
 function autoFormula(ta){
   const pos = ta.selectionStart; if (pos !== ta.selectionEnd) return;
   const before = ta.value.slice(0, pos); let m, rep = null, len = 0;
+  // v1.27: In Text und Tabellen setzen _x und ^x das Zeichen echt tief/hoch – für JEDEN Buchstaben und jede Ziffer (U_b → U mit tiefem b)
+  if (ta._rich && (m = before.match(/(\S)([_^])([\p{L}\p{N}+\-−=()'*,.])$/u)) && (m[2] === '^' || /[\p{L}\p{N})\]]/u.test(m[1]))){
+    ta.setRangeText(m[3], pos - 2, pos, 'end'); ta._mark = {at: pos - 2, s: m[2] === '^' ? 'p' : 'b'}; return; }
   if ((m = before.match(/\^([0-9+\-=()ni])$/))) { rep = SUP[m[1]]; len = 2; }
   else if ((m = before.match(/_([0-9+\-=()aeoxnkmpst])$/)) && /[A-Za-zΑ-ωµ0-9)₀-₉]_.$/.test(before)) { rep = SUB[m[1]]; len = 2; }
   else if ((m = before.match(/\\([A-Za-z]+)[ \u00a0(]$/)) && GREEK[m[1]]) { rep = GREEK[m[1]] + before.slice(-1); len = m[0].length; }
@@ -2187,8 +2472,8 @@ function autoFormula(ta){
 function enhanceEditor(ta){
   ta.addEventListener('input', ev => { if (ev.isTrusted && ev.inputType && ev.inputType.startsWith('insert')) autoFormula(ta); });
   ta.addEventListener('keydown', ev => {
-    if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === '+' || ev.key === '*' || ev.code === 'BracketRight' || ev.code === 'NumpadAdd')){ ev.preventDefault(); convertSel(SUP, UNSUP, 'Hochstellen'); }
-    else if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === '#' || ev.key === '=')){ ev.preventDefault(); convertSel(SUB, UNSUB, 'Tiefstellen'); }
+    if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === '+' || ev.key === '*' || ev.code === 'BracketRight' || ev.code === 'NumpadAdd')){ ev.preventDefault(); scriptSel('p'); }
+    else if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === '#' || ev.key === '=')){ ev.preventDefault(); scriptSel('b'); }
   });
 }
 (function charPanel(){
@@ -2198,14 +2483,51 @@ function enhanceEditor(ta){
     cur = name; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === name));
     body.innerHTML = '';
     const box = document.createElement('div'); box.className = 'grid'; body.append(box);
-    for (const c of CHARSETS[name]){ const b = document.createElement('button'); b.textContent = c; b.title = `„${c}“ einfügen (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')})`; keep(b); b.onclick = () => insertText(c); box.append(b); }
+    for (const c of CHARSETS[name]){ const b = document.createElement('button'); b.textContent = c; b.title = `„${c}“ einfügen (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')})`; keep(b); b.onclick = () => insertChar(c); box.append(b); }
   }
+  /* v2.0: Sonderzeichen auch in die Felder des Rechners (Formel, Werte, Einheit) und die Rechenfelder auf der Seite.
+     Ziel = Feld mit dem Cursor; sonst das zuletzt benutzte Feld; sonst das Textfeld auf der Seite; sonst (Zeichenleiste im Rechner) die Formel. */
+  let lastField = null;
+  function isCharField(el){
+    if (!el || !el.isConnected || !el.matches) return false;
+    if (el.matches('textarea.editor')) return !!(editing && editing.ta === el);
+    return el.matches('#formPanel .calc input, .calcChip input') && el.getClientRects().length > 0;   // nur sichtbare Felder
+  }
+  ['focusin', 'pointerdown', 'input', 'keyup'].forEach(t => document.addEventListener(t, e => { if (isCharField(e.target)) lastField = e.target; }, true));
+  function insertInField(el, str){
+    if (el.matches('textarea.editor')) return insertText(str);
+    const len = el.value.length, s = Math.min(el.selectionStart ?? len, len), en = Math.min(el.selectionEnd ?? s, len);
+    el.focus(); el.setRangeText(str, s, en, 'end'); el.dispatchEvent(new Event('input', {bubbles:true})); return true;
+  }
+  function insertChar(str, fallback){
+    const act = document.activeElement;
+    if (isCharField(act)) return insertInField(act, str);
+    if (isCharField(lastField)) return insertInField(lastField, str);
+    if (editing && editing.ta) return insertText(str);
+    if (fallback && isCharField(fallback)) return insertInField(fallback, str);
+    return insertText(str);   // zeigt den Hinweis „Bitte zuerst in ein Textfeld klicken …“
+  }
+  // Zeichenleiste im Formel-Fenster: häufige Zeichen + „mehr“ (alle Gruppen des Sonderzeichen-Fensters)
+  (function fpChars(){
+    const box = $('#fpChars'), quick = box.querySelector('.quick'), more = box.querySelector('.morebox'), mTabs = more.querySelector('.tabs'), mGrid = more.querySelector('.grid');
+    const mk = (c, cls) => { const b = document.createElement('button'); b.textContent = c; if (cls) b.className = cls; keep(b); return b; };
+    for (const c of 'Ω µ · × ÷ √ π ² ³ Δ φ κ ρ η ≤ ≥ ≈ ₀ ₙ °'.split(' ')){ const b = mk(c); b.title = `„${c}“ an der Cursorstelle einfügen`; b.onclick = () => insertChar(c, $('#cExpr')); quick.append(b); }
+    const tog = mk('mehr ▾', 'more'); tog.title = 'Alle Sonderzeichen (Elektro, Hoch/Tief, Griechisch, Mathe, Pfeile) ein-/ausklappen'; quick.append(tog);
+    let curSet = 'Elektro';
+    const showSet = n => { curSet = n; mTabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === n)); mGrid.innerHTML = '';
+      for (const c of CHARSETS[n]){ const b = mk(c); b.title = `„${c}“ einfügen`; b.onclick = () => insertChar(c, $('#cExpr')); mGrid.append(b); } };
+    for (const n of Object.keys(CHARSETS)){ const b = mk(n); b.onclick = () => { showSet(n); try { localStorage.setItem('pw-fpchars-set', n); } catch(e){} }; mTabs.append(b); }
+    const setOpen = o => { more.hidden = !o; tog.textContent = o ? 'weniger ▴' : 'mehr ▾'; try { localStorage.setItem('pw-fpchars', o ? '1' : '0'); } catch(e){} };
+    tog.onclick = () => setOpen(more.hidden);
+    try { const n = localStorage.getItem('pw-fpchars-set'); if (n && CHARSETS[n]) curSet = n; setOpen(localStorage.getItem('pw-fpchars') === '1'); } catch(e){ setOpen(false); }
+    showSet(curSet);
+  })();
   for (const n of Object.keys(CHARSETS)){ const b = document.createElement('button'); b.textContent = n; keep(b); b.onclick = () => show(n); tabs.append(b); }
   show(cur);
   keep($('#pChars')); keep($('#pSup')); keep($('#pSub')); keep($('#cpClose'));
   $('#pChars').onclick = () => { const o = $('#charPanel').classList.toggle('open'); $('#pChars').classList.toggle('on', o); };
   $('#cpClose').onclick = () => { $('#charPanel').classList.remove('open'); $('#pChars').classList.remove('on'); };
-  $('#pSup').onclick = () => convertSel(SUP, UNSUP, 'Hochstellen');
+  $('#pSup').onclick = () => scriptSel('p');
   const fl = $('#fpList');
   for (const item of FORMULAS){ const f = typeof item === 'string' ? item : item.f, b = document.createElement('button'); b.textContent = f; keep(b);
     if (item.name){ const sm = document.createElement('small'); sm.textContent = item.name; b.prepend(sm); b.title = item.name + (item.pre ? ' – vorbelegt: ' + Object.entries(item.pre).map(([k, v]) => `${k} = ${v} ${defUnit(k, f)}`.trim()).join(', ') : ''); }
@@ -2386,7 +2708,52 @@ function enhanceEditor(ta){
     drawAnnots(tgt.pid); if (editing){ styleEditor(); editing.ta.focus(); }
     msg(a.math ? 'Formel-Darstellung an: a/b wird als Bruch, √(x) als Wurzel gezeigt.' : 'Formel-Darstellung aus: normaler Text.');
   };
-  $('#pSub').onclick = () => convertSel(SUB, UNSUB, 'Tiefstellen');
+  $('#pSub').onclick = () => scriptSel('b');
+})();
+/* ---------- v2.0: Fenster „Formeln“ und „Sonderzeichen“ an der Titelleiste verschieben ----------
+   Platz wird im Browser gemerkt und beim Öffnen sowie bei Größenänderung im sichtbaren Bereich gehalten.
+   Doppelklick auf die Titelleiste = zurück an den Standardplatz. */
+(function floatingPanels(){
+  const KEY = id => 'pw-win-' + id, panels = [$('#formPanel'), $('#charPanel')];
+  const load = id => { try { const v = JSON.parse(localStorage.getItem(KEY(id)) || 'null'); return v && isFinite(v.x) && isFinite(v.y) ? v : null; } catch(e){ return null; } };
+  // x/y: gewünschter Platz (beim Ziehen); sonst der gemerkte Platz – so springt das Fenster nach einem kleinen Fenster wieder zurück
+  function clamp(pn, x, y){
+    if (!pn.classList.contains('open') || !pn.style.left || !innerWidth) return;
+    const w = pn.offsetWidth, natural = pn.scrollHeight, s = load(pn.id);
+    if (x === undefined){ x = s ? s.x : parseFloat(pn.style.left) || 0; y = s ? s.y : parseFloat(pn.style.top) || 0; }
+    x = Math.max(0, Math.min(x, innerWidth - w));
+    y = Math.max(0, Math.min(y, innerHeight - Math.min(natural, 220)));
+    pn.style.left = x + 'px'; pn.style.top = y + 'px'; pn.style.maxHeight = Math.max(120, innerHeight - y - 8) + 'px';
+  }
+  function place(pn){
+    const s = load(pn.id);
+    if (s){ pn.style.right = 'auto'; pn.style.left = s.x + 'px'; pn.style.top = s.y + 'px'; clamp(pn, s.x, s.y); }
+    else pn.style.left = pn.style.top = pn.style.right = pn.style.maxHeight = '';
+  }
+  const front = pn => panels.forEach(q => { if (q.classList.contains('front') !== (q === pn)) q.classList.toggle('front', q === pn); });
+  for (const pn of panels){
+    const h = pn.querySelector('h4'); h.style.touchAction = 'none';
+    pn._wasOpen = pn.classList.contains('open');
+    new MutationObserver(() => { const o = pn.classList.contains('open'); if (o && !pn._wasOpen){ place(pn); front(pn); } pn._wasOpen = o; })
+      .observe(pn, {attributes:true, attributeFilter:['class']});
+    pn.addEventListener('pointerdown', () => front(pn), true);
+    h.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); });   // Fokus im Textfeld auf der Seite behalten
+    h.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      const r = pn.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      pn.style.right = 'auto'; pn.style.left = r.left + 'px'; pn.style.top = r.top + 'px';
+      try { h.setPointerCapture(e.pointerId); } catch(_){}
+      pn.classList.add('dragging');
+      const mv = m => { if (m.pointerId !== e.pointerId) return; clamp(pn, m.clientX - dx, m.clientY - dy); };
+      const up = u => { if (u.pointerId !== e.pointerId) return; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+        pn.classList.remove('dragging');
+        try { localStorage.setItem(KEY(pn.id), JSON.stringify({x: Math.round(parseFloat(pn.style.left)), y: Math.round(parseFloat(pn.style.top))})); } catch(_){} };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('dblclick', e => { if (e.target.closest('button')) return; try { localStorage.removeItem(KEY(pn.id)); } catch(_){} place(pn); msg('Fenster wieder am Standardplatz.'); });
+  }
+  let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => panels.forEach(clamp), 100); });
+  window.__panels = {place, clamp};
 })();
 
 function startCellEdit(id, i, cell){
@@ -2397,7 +2764,12 @@ function startCellEdit(id, i, cell){
   const ta = document.createElement('textarea'); ta.className = 'editor'; ta.spellcheck = false; ta.value = a.cells[cell[0]][cell[1]] || '';
   editing.ta = ta; e.div.append(ta); styleCellEditor(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); enhanceEditor(ta);
   const t0 = Date.now(); setTimeout(() => { if (editing && editing.ta === ta) ta.focus(); }, 0);
-  ta.addEventListener('input', () => { a.cells[cell[0]][cell[1]] = ta.value; styleCellEditor(); });
+  ta._rich = true; tblRef = {pid:id, i, cell};
+  ta.addEventListener('input', () => { const old = a.cells[cell[0]][cell[1]] || '', sc = cellScr(a, cell[0], cell[1]);
+    a.cells[cell[0]][cell[1]] = ta.value;
+    if (sc || editing?.typeScr || ta._mark){ const ns = remapArr(sc, old, ta.value, editing?.typeScr); if (ta._mark){ ns[ta._mark.at] = ta._mark.s; ta._mark = null; } setCellScr(a, cell[0], cell[1], ns); }
+    styleCellEditor(); fillEditBack(); });
+  setTimeout(fillEditBack, 0);
   ta.addEventListener('keydown', ev => {
     if (ev.key === 'Tab'){ ev.preventDefault(); let [r, c] = cell; const n = a.rows*a.cols; let k = (r*a.cols + c + (ev.shiftKey ? -1 : 1) + n) % n; commitEdit(); startCellEdit(id, i, [Math.floor(k/a.cols), k % a.cols]); return; }
     if (ev.key === 'Escape' || (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey))){ ev.preventDefault(); commitEdit(); }
@@ -2466,10 +2838,11 @@ function startDrag(ev, id, mode){
     }
     drawAnnots(id);
   };
-  e.svg.onpointerup = () => { e.svg.onpointermove = e.svg.onpointerup = null; };
+  e.svg.onpointerup = e.svg.onpointercancel = () => { e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; };   // v2.0: auch bei Abbruch (Touch) lösen
 }
 function onDbl(ev, id){
   const i = hitAnn(ev); const p = pageById(id);
+  if (editing && editing.pid === id && editing.i === i) return;   // v2.0: schon im Bearbeiten (eigene Doppelklick-Erkennung) – sonst doppelter Rückgängig-Schritt
   if (i >= 0 && p.annots[i].t === 'text') startEdit(id, i, false, vpt(ev, id));
 }
 function deleteAnn(){
@@ -2644,7 +3017,10 @@ function startEdit(id, i, isNew, clickV){
   const caret = clickV && !a.math ? caretAt(a, e.vp, clickV) : ta.value.length;
   ta.setSelectionRange(caret, caret);
   const v0 = ta.value; setTimeout(() => { if (editing && editing.ta === ta && ta.value === v0) ta.setSelectionRange(caret, caret); }, 0);
-  ta.addEventListener('input', () => { remapColors(a, a.text || '', ta.value); a.text = ta.value; if (a.math){ drawAnnots(id); styleEditor(); } else sizeEditor(); fillEditBack(); updateCalcChip(); });
+  if (!a.math) ta._rich = true;   // v1.27: Kürzel _x / ^x stellen echt tief/hoch (nicht nur per Unicode)
+  ta.addEventListener('input', () => { const old = a.text || ''; remapColors(a, old, ta.value);
+    if (a.scr || editing?.typeScr || ta._mark){ a.scr = remapArr(a.scr, old, ta.value, editing?.typeScr); if (ta._mark){ a.scr[ta._mark.at] = ta._mark.s; ta._mark = null; } a.scr = normScr(a.scr, ta.value.length); if (!a.scr) delete a.scr; }
+    a.text = ta.value; if (a.math){ drawAnnots(id); styleEditor(); } else sizeEditor(); fillEditBack(); updateCalcChip(); });
   // Farbe an der Cursorstelle in der Leiste anzeigen
   const showCaretColor = () => { if (!a.colors || editing?.ta !== ta) return; const c = a.colors[Math.max(0, Math.min(ta.selectionStart, a.text.length-1))] || a.color; $('#pColor').value = c; markSwatch(); };
   ta.addEventListener('keyup', showCaretColor); ta.addEventListener('mouseup', showCaretColor);
@@ -2674,9 +3050,9 @@ function caretAt(a, vp, v){
   const b = V(vp, a.p[0]), fs = a.size*zoom, lines = (a.text||'').split('\n');
   const li = Math.max(0, Math.min(lines.length-1, Math.floor((v[1] - (b[1] - ASC*fs)) / (LH*fs))));
   const dx = v[0] - b[0], ln = lines[li]; let ci = ln.length;
-  mctx.font = `${a.ital?'italic ':''}${a.bold?'bold ':''}${fs}px ${CSSFAM[a.fam||'sans']}`;
-  for (let k = 0; k < ln.length; k++){ const w0 = mctx.measureText(ln.slice(0,k)).width, w1 = mctx.measureText(ln.slice(0,k+1)).width; if (dx < (w0+w1)/2){ ci = k; break; } }
   let off = 0; for (let k = 0; k < li; k++) off += lines[k].length + 1;
+  const fo = fontStr(a);   // v1.27: Breiten mit Hoch-/Tiefstellung
+  for (let k = 0; k < ln.length; k++){ const w0 = richWidth(ln, off, a.scr, k, fs, fo), w1 = richWidth(ln, off, a.scr, k+1, fs, fo); if (dx < (w0+w1)/2){ ci = k; break; } }
   return off + ci;
 }
 function undoStackTopIsCurrent(){ return false; }
@@ -2702,12 +3078,13 @@ function styleEditor(){
 function sizeEditor(){ const ta = editing.ta; ta.style.width = '10px'; ta.style.height = '10px'; ta.style.width = (ta.scrollWidth + 6) + 'px'; ta.style.height = (ta.scrollHeight + 2) + 'px'; if (editing.back) fillEditBack(); }
 function commitEdit(){
   if (!editing) return; const editing0 = editing, {pid, i, ta, cell, isNew, chip} = editing; editing = null;
-  const p = pageById(pid); ta.remove(); if (chip) chip.remove(); if (editing0.back) editing0.back.remove();
+  const p = pageById(pid); ta.remove(); if (chip) chip.remove(); if (editing0.back) editing0.back.remove(); scrUi();
   if (cell){ if (p && p.annots[i]) p.annots[i].cells[cell[0]][cell[1]] = ta.value; drawAnnots(pid); updateButtons(); if (search.q) refreshSearchSoon(); return; }
   if (p && p.annots[i]){
     const a = p.annots[i]; remapColors(a, a.text || '', ta.value); a.text = ta.value;
     if (a.math){ applyLiveCalc(a); delete a.colors; }
     normColors(a);
+    if (a.scr){ a.scr = normScr(a.scr, (a.text || '').length); if (!a.scr) delete a.scr; }
     if (!a.text.trim() && !a.cover){ p.annots.splice(i,1); selAnn = null; if (isNew) undoStack.pop(); }
   }
   drawAnnots(pid); updateButtons();
@@ -3088,6 +3465,12 @@ async function buildPdf(list){
     for (const r of runs){ const q = P(v1, [x, by]); page.drawText(r.t, {x:q[0], y:q[1], size, font:r.f, color, rotate:degrees(R)}); x += r.f.widthOfTextAtSize(r.t, size); }
     return x;
   }
+  // v1.27: Stücke mit Farbe und Hoch-/Tiefstellung (kleinere Schrift, versetzte Grundlinie) – echte Formatierung in der PDF
+  async function drawRich(page, segs, v1, bx, by, size, f, R){
+    let x = bx;
+    for (const sg of segs) x = await drawRuns(page, sg.t, v1, x, by + (sg.s ? SCR_DY[sg.s]*size : 0), sg.s ? size*SCR_K : size, f, hex2rgb(sg.c), R);
+    return x;
+  }
   for (let k=0; k<list.length; k++){
     const pg = list[k], page = copied[k];
     const R = rotOf(pg); page.setRotation(degrees(R));
@@ -3140,7 +3523,7 @@ async function buildPdf(list){
       } else if (a.t === 'line'){
         page.drawLine({start:{x:a.p[0][0], y:a.p[0][1]}, end:{x:a.p[1][0], y:a.p[1][1]}, thickness:a.w, color:hex2rgb(a.color), lineCap:LineCapStyle.Round});
       } else if (a.t === 'ink'){
-        const pts = a.p; if (pts.length === 1) pts.push([pts[0][0]+0.1, pts[0][1]]);
+        const pts = a.p.slice(); if (pts.length === 1) pts.push([pts[0][0]+0.1, pts[0][1]]);   // v2.0: Kopie – Speichern veränderte sonst den Strich im Dokument
         const path = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ') + (a.closed ? ' Z' : '');
         const o = {x:0, y:0, borderColor:hex2rgb(a.color), borderWidth:a.w, borderLineCap:LineCapStyle.Round};
         if (a.op){ o.borderOpacity = a.op; o.blendMode = BlendMode.Multiply; }
@@ -3158,16 +3541,18 @@ async function buildPdf(list){
         const f = await font(stdFontName(a)); const b = V(v1, a.p[0]), lns = (a.text||'').split('\n');
         const st0 = lineStarts(a.text||'');
         for (let i=0; i<lns.length; i++) if (lns[i]){
-          if (!a.colors){ await drawRuns(page, lns[i], v1, b[0], b[1] + i*LH*a.size, a.size, f, hex2rgb(a.color), R); continue; }
-          let x = b[0]; for (const sg of colorSegs(a, st0[i], lns[i])) x = await drawRuns(page, sg.t, v1, x, b[1] + i*LH*a.size, a.size, f, hex2rgb(sg.c), R); }
+          if (!a.colors && !a.scr){ await drawRuns(page, lns[i], v1, b[0], b[1] + i*LH*a.size, a.size, f, hex2rgb(a.color), R); continue; }
+          await drawRich(page, richSegs(lns[i], st0[i], a.colors, a.scr, a.color), v1, b[0], b[1] + i*LH*a.size, a.size, f, R); }
       } else if (a.t === 'table'){
         const T = tableGeom(a, v1, 1), col = hex2rgb(a.color), ln = (x1,y1,x2,y2) => { const q1 = P(v1,[x1,y1]), q2 = P(v1,[x2,y2]); page.drawLine({start:{x:q1[0],y:q1[1]}, end:{x:q2[0],y:q2[1]}, thickness:a.w, color:col, lineCap:LineCapStyle.Projecting}); };
         if (a.head){ const q1 = P(v1,[T.x, T.y]), q2 = P(v1,[T.x+T.w, T.y+T.rh[0]]); page.drawRectangle({x:Math.min(q1[0],q2[0]), y:Math.min(q1[1],q2[1]), width:Math.abs(q1[0]-q2[0]), height:Math.abs(q1[1]-q2[1]), color:rgb(0.914,0.925,0.937)}); }
         T.xs.forEach(x => ln(x, T.y, x, T.y+T.h)); T.ys.forEach(y => ln(T.x, y, T.x+T.w, y));
         const fN = await font(stdFontName({fam:a.fam})), fB = await font(stdFontName({fam:a.fam, bold:true}));
         for (let r=0; r<a.cells.length; r++) for (let c=0; c<a.cells[r].length; c++){ const txt = a.cells[r][c]; if (!txt) continue; const f = a.head && r===0 ? fB : fN;
-          const lines = txt.split('\n'), top = cellTextTop(T, r, lines.length, a.size);
-          for (let li=0; li<lines.length; li++) if (lines[li]) await drawRuns(page, lines[li], v1, T.xs[c] + T.pad, top + ASC*a.size + li*LH*a.size, a.size, f, col, R); }
+          const lines = txt.split('\n'), top = cellTextTop(T, r, lines.length, a.size), sc = cellScr(a, r, c), st = lineStarts(txt);
+          for (let li=0; li<lines.length; li++) if (lines[li]){ const y = top + ASC*a.size + li*LH*a.size;
+            if (sc) await drawRich(page, richSegs(lines[li], st[li], null, sc, a.color), v1, T.xs[c] + T.pad, y, a.size, f, R);
+            else await drawRuns(page, lines[li], v1, T.xs[c] + T.pad, y, a.size, f, col, R); } }
       } else if (a.t === 'measure'){
         const M = measureGeom(a, v1, 1), col = hex2rgb(a.color), th = Math.max(0.5, a.w);
         const ln = (A, B) => { const q1 = P(v1, A), q2 = P(v1, B); page.drawLine({start:{x:q1[0],y:q1[1]}, end:{x:q2[0],y:q2[1]}, thickness:th, color:col, lineCap:LineCapStyle.Round}); };
@@ -3324,7 +3709,7 @@ $('#nGo').onclick = async () => {
     const yb = pos[0]==='b' ? v1.height - m*0.8 : m + size*ASC;
     p.annots.push({t:'text', p:[P(v1, [x, yb])], text:s, size, fam:'sans', bold:false, ital:false, color:'#000000'});
   });
-  pages.forEach(p => drawAnnots(p.id)); msg('Seitenzahlen eingefügt.');
+  pages.forEach(p => drawAnnots(p.id)); updateButtons(); msg('Seitenzahlen eingefügt.');
 };
 
 /* ---------- OCR ---------- */
@@ -3450,9 +3835,10 @@ async function runSearch(quiet){
       p.annots.forEach(a => { if (a.t !== 'text' || !a.text) return;
         const b = V(v1, a.p[0]);
         mctx.font = `${a.ital?'italic ':''}${a.bold?'bold ':''}${a.size}px ${CSSFAM[a.fam||'sans']}`;
+        const st0 = lineStarts(a.text), fo = fontStr(a);
         a.text.split('\n').forEach((ln, i) => { const t = norm(ln); let k = t.indexOf(q);
           while (k >= 0){
-            const x0 = b[0] + mctx.measureText(ln.slice(0, k)).width, x1 = b[0] + mctx.measureText(ln.slice(0, k + q.length)).width;
+            const x0 = b[0] + richWidth(ln, st0[i], a.scr, k, a.size, fo), x1 = b[0] + richWidth(ln, st0[i], a.scr, k + q.length, a.size, fo);
             const yb = b[1] + i*LH*a.size, yt = yb - a.size*0.92, yd = yb + a.size*0.26;
             found.push({pid:p.id, quad: [[x0,yt],[x1,yt],[x1,yd],[x0,yd]].map(v => P(v1, v))});
             k = t.indexOf(q, k+1); } }); });
@@ -3516,6 +3902,14 @@ let wheelZ = null, wheelT = 0;
 // Rechtsklick: laufende Aktion abbrechen und zum vorherigen Werkzeug zurück
 $('#view').addEventListener('contextmenu', e => {
   e.preventDefault();
+  // v1.27: Rechtsklick auf eine Tabelle = Tabellen-Menü (Zeilen/Spalten einfügen, löschen, Größe …)
+  if (!drag && !angleDraft){
+    const g = e.target.closest && e.target.closest('g.an'), pdiv = e.target.closest && e.target.closest('.page');
+    let pid = pdiv && pdiv.dataset.id, i = g ? +g.dataset.i : -1;
+    if (pid && i < 0 && editing && editing.cell && editing.pid === pid && e.target === editing.ta) i = editing.i;   // Rechtsklick in die gerade bearbeitete Zelle
+    const a = pid && i >= 0 ? pageById(pid)?.annots[i] : null;
+    if (a && a.t === 'table'){ const ed = pageEls.get(pid); openTableMenu(e, pid, i, cellAt(a, ed.vp, vpt(e, pid))); return; }
+  }
   if (drag && drag.mode === 'create'){   // gerade aufgezogenes Element verwerfen
     const p = pageById(drag.id), el0 = pageEls.get(drag.id);
     if (el0){ el0.svg.onpointermove = el0.svg.onpointerup = null; }
@@ -3564,6 +3958,7 @@ window.addEventListener('drop', e => {
 window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => pages.length && rebuild({thumbs:false}), 200); });
 $('#ver').textContent = 'v' + APP_VERSION;
+$('#bHelp').onclick = () => $('#dHelp').showModal();   // v1.27
 setTool('select'); updateButtons();
 window.__app = {get pages(){return pages}, sources, store, buildPdf, openFiles, setTool, beginEditLine, textLines, linesCache, pageEls, get zoom(){return zoom}};
 </script>

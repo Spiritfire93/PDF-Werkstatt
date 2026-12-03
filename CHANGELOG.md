@@ -2,6 +2,32 @@
 
 Alle nennenswerten Änderungen an der PDF-Werkstatt. Neueste Version oben.
 
+## [2.0] – 2026-12-02
+
+### Neu
+- **Seitenleiste ein-/ausblenden:** Knopf „▤ Seitenleiste“ in der Gruppe *Ansicht*. Der Zustand wird gemerkt, auch nach einem Neustart.
+- **Fenster „Formeln“ und „Sonderzeichen“ verschiebbar:** an der Titelleiste ziehen. Der Platz wird gemerkt und immer im sichtbaren Bereich gehalten, auch bei kleinerem Programmfenster. Doppelklick auf die Titelleiste = zurück an den Standardplatz. Das zuletzt angeklickte Fenster liegt oben, die Standardplätze überlappen nicht mehr.
+- **Zeichenleiste im Rechner:** Ω µ · × ÷ √ π ² ³ Δ φ κ ρ η ≤ ≥ ≈ ₀ ₙ ° über dem Formelfeld, „mehr ▾“ klappt alle Gruppen auf (Elektro, Hoch/Tief, Griechisch, Mathe, Pfeile). Das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld (Formel, Wert, Einheit, Rechenfeld oder Formelfeld auf der Seite). Auch „Ω Zeichen“ schreibt jetzt in die Rechnerfelder.
+
+### Behoben
+- **Gradzeichen im Rechner:** `cos(30°)`, `φ = 36,87°` und `20 °C` ergaben „Zeichen „°“ verstehe ich nicht“. ° und °C werden jetzt als Einheit erkannt.
+- **Knopf „Rückgängig“** blieb nach manchen Aktionen grau (erstes Rechteck, Linie, Stift, Seitenzahlen, Verschieben mit Pfeiltasten), obwohl Strg+Z funktionierte.
+- **Speichern** veränderte einen einzelnen Stift-Tupfer dauerhaft im Dokument (zusätzlicher Punkt).
+- **Umschalt+Klick in der Seitenleiste** wählte falsche Seiten aus, wenn die zuvor angeklickte Seite inzwischen gelöscht war.
+- **Abgebrochene Berührung** (Touch/Stift) beim Verschieben, Größe-Ziehen oder Ziehen von Tabellenlinien ließ das Ziehen „hängen“.
+- **Doppelklick auf einen Text** in „Auswahl“ öffnete den Editor zweimal und erzeugte einen überflüssigen Rückgängig-Schritt.
+- **Ausgeblendete Seitenleiste:** „Entf“ hätte vorher markierte, nicht mehr sichtbare Seiten gelöscht. Die Auswahl wird beim Ausblenden aufgehoben.
+
+## [1.27] – 2026-12-02
+
+### Neu
+- **Hoch- und Tiefstellen für alle Zeichen:** echte Formatierung statt nur Unicode-Ziffern. Jeder Buchstabe und jede Ziffer lässt sich mit „x² Hoch“ / „x₂ Tief“ hoch- bzw. tiefstellen, auch in Tabellenzellen. Ohne Markierung wird ab dann hoch/tief getippt. Kürzel `U_b` und `m^2` beim Tippen. Formelfelder behalten ihre bisherige Schreibweise.
+- **Tabellen nachträglich ändern:** Rechtsklick-Menü und Gruppe „Tabelle“ im Menüband: Zeile/Spalte einfügen oder löschen, Kopfzeile ein/aus, Größe in mm (die linke obere Ecke bleibt stehen, Texte bleiben erhalten).
+- **❓ Hilfe:** kurze Übersicht „Wo finde ich was?“.
+
+### Geändert
+- **Menüband in beschriftete Gruppen** aufgeteilt (Datei, Bearbeiten, Seiten, Text, Formeln, Stift & Zeichnen, Einfügen, Messen, Schrift, Farbe & Strich, Suchen, Ansicht). Werkzeug-Optionen für Messen, Stift und Tabelle erscheinen blau hinterlegt daneben.
+
 ## [1.26] – 2026-12-02 · Fehlersuche und Korrekturen
 
 ### Behoben
