@@ -1,122 +1,77 @@
 # PDF-Werkstatt
 
-Ein PDF-Bearbeitungsprogramm in **einer einzigen HTML-Datei**. Es läuft komplett offline im Browser: keine Installation, kein Server, keine Cloud. Geöffnete PDFs verlassen den Computer nicht, es wird nichts hochgeladen.
+Version 3.19 · Offline-PDF-Bearbeitung als einzelne HTML-Datei für Windows (Edge oder Chrome).
 
-Aktuelle Version: **2.0** (siehe [CHANGELOG.md](CHANGELOG.md))
-
-### Neu in 2.0 (und 1.27)
-- **Hoch- und Tiefstellen für alle Zeichen:** jeden Buchstaben und jede Ziffer markieren und mit „x² Hoch“ / „x₂ Tief“ formatieren, auch in Tabellenzellen. Beim Tippen: `U_b` → U<sub>b</sub>, `m^2` → m².
-- **Tabellen nachträglich ändern:** Zeilen und Spalten einfügen oder löschen, Kopfzeile ein/aus, Größe in mm, per Rechtsklick oder über die Gruppe „Tabelle“.
-- **Menüband in beschrifteten Gruppen** (Datei, Bearbeiten, Seiten, Text, Formeln, Stift & Zeichnen, Einfügen, Messen, Schrift, Farbe & Strich, Suchen, Ansicht) und ein Fenster **❓ Hilfe** („Wo finde ich was?“).
-- **Seitenleiste ausblendbar** (Knopf „▤ Seitenleiste“, wird gemerkt).
-- **Fenster „Formeln“ und „Sonderzeichen“ verschiebbar:** an der Titelleiste ziehen, der Platz wird gemerkt, Doppelklick = Standardplatz.
-- **Zeichenleiste im Rechner:** Ω, µ, Δ, φ, √, ², ≤ … landen an der Cursorstelle im zuletzt angeklickten Feld.
-- Rechner versteht **°** und **°C**, dazu sieben Fehlerkorrekturen (Details im [CHANGELOG](CHANGELOG.md)).
-
----
+Alles läuft lokal im Browser: kein Server, kein Upload, keine Cloud, keine externen Dienste. Die PDF-Dateien
+verlassen den Rechner nie. Das Programm ist deshalb auch für vertrauliche oder lizenzierte Dokumente geeignet.
 
 ## Starten
 
-1. `index.html` herunterladen (oder das ganze Repository als ZIP über **Code → Download ZIP**).
-2. Die Datei per Doppelklick öffnen. Empfohlen sind **Microsoft Edge** oder **Google Chrome**.
-3. Eine PDF in das Fenster ziehen, auf **Öffnen** klicken oder mit **Neu** ein leeres Dokument anlegen.
+1. Ordner herunterladen (oder `git clone`).
+2. `PDF-Werkstatt.html` doppelklicken. Sie öffnet sich im Standardbrowser.
 
-Die Datei ist ca. 14 MB groß, weil alle Bibliotheken, die OCR-Sprachdaten und eine Unicode-Schrift eingebettet sind. Das erste Öffnen kann daher ein paar Sekunden dauern. Eine Internetverbindung wird nie benötigt.
+Wichtig: `PDF-Werkstatt.html` und der Ordner `lib\` gehören zusammen. Beim Kopieren immer beide mitnehmen.
 
-> **Hinweis zu Browsern:** Edge und Chrome können direkt in die geöffnete Datei speichern („Speichern“ / „Speichern unter …“) und die Formel-Datenbank auf der Festplatte führen. In Firefox und Safari wird beim Speichern stattdessen eine Datei heruntergeladen.
+Empfohlen: Microsoft Edge oder Google Chrome. Nur dort gibt es den direkten Dateizugriff
+(„Speichern“ schreibt in dieselbe Datei, eigene Formeln als Datei auf der Festplatte).
 
----
+## Funktionen (Auswahl)
 
-## Funktionen
+- **Seiten:** öffnen, zusammenfügen, drehen, löschen, duplizieren, Leerseiten, Seiten extrahieren, Dokument teilen.
+- **Text:** vorhandenen PDF-Text bearbeiten, neuen Text schreiben mit weichem Umbruch in den DIN-5008-Rändern,
+  Teilformatierung (fett, kursiv, unterstrichen, Farbe, Größe je Zeichen; ohne Markierung „ab jetzt“),
+  Hoch-/Tiefstellen, Listen mit Punkten oder Nummern und Ebenen, Text drehen, Rechtschreibprüfung.
+- **Formeln:** Vorlagen (Elektrotechnik), eigene Formeln, Brüche und Wurzeln, Rechner mit Einheiten und Vorsilben,
+  Freihand-Formel mit Handschrift-Erkennung (offline).
+- **Tabellen:** Zeilen wachsen mit dem Inhalt, Umbruch auf die Folgeseite mit wiederholter Kopfzeile, Zeilen
+  wandern zurück, wenn wieder Platz ist; Spalten einfügen/löschen wirkt in allen Teilen.
+- **Zeichnen & Markieren:** Stift, Textmarker, Formen erkennen, Radierer (eigene Elemente löschen, Original abdecken;
+  beim Speichern wird der abgedeckte Originaltext wirklich entfernt).
+- **Messen:** Strecken und Winkel mit Maßstab und Kalibrierung.
+- **OCR:** Text in Scans erkennen (Tesseract, Deutsch und Englisch), unsichtbare Textebene beim Speichern.
+- **Sprachen:** Oberfläche in Deutsch und Englisch. „🌐 Übersetzen“ (ganze PDF offline übersetzen) braucht
+  zusätzlich Sprachpakete in einem lokalen Ordner; sie sind wegen ihrer Größe nicht in diesem Repo.
+- **Autosave:** Bearbeitungsstand wird im Browser (IndexedDB) zwischengespeichert und beim nächsten Öffnen angeboten.
 
-### Dateien
-- **Neu:** leeres Dokument anlegen (A5, A4, A3, A2, Hoch- oder Querformat, beliebige Seitenzahl). Danach stehen alle Werkzeuge zur Verfügung, „Speichern“ erzeugt eine normale PDF.
-- **Öffnen** (Strg+O), auch mehrere Dateien oder per Ziehen ins Fenster.
-- **Einfügen …:** weitere PDF nach der aktuellen Seite einfügen.
-- **Speichern** (Strg+S) und **Speichern unter …** (Strg+Umschalt+S).
-- Passwortgeschützte PDFs werden nach Eingabe des Passworts geöffnet und können gespeichert werden.
-- **Rückgängig** (Strg+Z) und **Wiederholen** (Strg+Y).
+## Eigene Formeln
 
-### Bedienung
-- Das Menüband ist in beschriftete Gruppen aufgeteilt. Optionen des gerade gewählten Werkzeugs (Messen, Stift, Tabelle) erscheinen blau hinterlegt neben „Schrift“ und „Farbe & Strich“.
-- **❓ Hilfe** zeigt eine kurze Übersicht, wo welche Funktion liegt.
+Im Formel-Fenster unter „Meine Formeln“ eine Datei `eigene-formeln.json` anlegen oder öffnen (am besten neben
+`PDF-Werkstatt.html`). Ein Beispiel liegt in `beispiele\eigene-formeln.json`. Die Datei bleibt lokal.
 
-### Seiten
-- Drehen nach links/rechts, löschen, duplizieren.
-- **+ Leerseite** im Format der aktuellen Seite.
-- **Extrahieren:** ausgewählte Seiten als eigene PDF speichern.
-- **Teilen:** jede Seite einzeln, alle *n* Seiten oder nach Bereichen (z. B. `1-3, 4-10, 11`), als ZIP gespeichert.
-- **Seitenzahlen** mit frei wählbarem Format (`Seite {n} von {N}`), Position, Schriftgröße, Startnummer und Startseite.
-- Seitenvorschau (Miniaturen) am linken Rand, mit **▤ Seitenleiste** ein- und ausblendbar (wird gemerkt). Beim Ausblenden wird eine Seitenauswahl aufgehoben.
+## Ordner
 
-### Texterkennung (OCR)
-- Deutsch, Englisch oder beides, für alle, ausgewählte oder die aktuelle Seite.
-- Seiten mit vorhandenem Text können übersprungen werden.
-- Der erkannte Text liegt unsichtbar über dem Scan: Nach dem Speichern ist die PDF durchsuchbar und Text lässt sich kopieren. Der erkannte Text kann auch angezeigt und kopiert werden.
+| Pfad | Inhalt |
+|---|---|
+| `PDF-Werkstatt.html` | das Programm (gebaut aus `_build\`) |
+| `lib\` | Bibliotheken (pdf.js, pdf-lib, Tesseract, Sprachdaten, Schrift), siehe `DRITTANBIETER.md` |
+| `_build\` | Quelltext in Teildateien und Bau-Werkzeuge |
+| `beispiele\` | Beispieldatei für eigene Formeln |
 
-### Bearbeiten
-- **Text bearbeiten:** vorhandene Textzeile anklicken und ändern, der Originaltext wird entfernt.
-- **Text hinzufügen** mit Schriftart (Arial/Helvetica, Times, Courier), Größe, Fett, Kursiv, Farbe.
-- **Hoch- und Tiefstellen** mit jedem Buchstaben und jeder Ziffer: Zeichen markieren und „x² Hoch“ (Strg+Umschalt+Plus) bzw. „x₂ Tief“ (Strg+#) klicken. Ohne Markierung wird ab dann hoch/tief getippt. Kürzel beim Tippen: `m^2` → m², `U_b` → U<sub>b</sub>. Funktioniert auch in Tabellenzellen.
-- **Ω Zeichen:** Sonderzeichen und Formelzeichen per Klick einfügen. Das Fenster lässt sich an der Titelleiste verschieben.
-- **Markieren**, **Rechteck**, **Linie**, **Abdecken** (weiß überdecken, nur optisch: der Text darunter bleibt in der Datei).
-- **Tabelle:** Rahmen aufziehen, Zeilen/Spalten und Kopfzeile wählen, Zellen beschriften (Tab = nächste Zelle), Spalten- und Zeilengrenzen mit der Maus verschieben.
-- **Tabellen nachträglich ändern:** Rechtsklick auf eine Tabelle (oder Gruppe „Tabelle“, sobald eine Tabelle gewählt ist) = Zeile oder Spalte einfügen/löschen, Kopfzeile ein/aus, Größe in mm. Die Ecke unten rechts ziehen ändert die Größe ebenfalls.
-- **Bild** (PNG/JPEG) und **Unterschrift** (zeichnen und platzieren).
-- Elemente auswählen, verschieben und löschen (Entf).
+## Selbst bauen (für Entwickler)
 
-### Stift-Menü
-Das Werkzeug **✏️ Stift** öffnet rechts ein eigenes Menü:
-- **Kugelschreiber:** normaler Strich in Farbe und Strichstärke.
-- **Textmarker:** breiter, durchscheinender Strich (Schwarz wird automatisch Gelb).
-- **Radierer:** über Stift-Striche fahren, um sie zu löschen.
-- **Glättung** gegen Zittern: aus, leicht oder stark.
-- **Handballen-Schutz:** Im Stift-Modus zeichnen nur Stift und Maus. Die aufgelegte Hand wird ignoriert, ein Finger scrollt, zwei Finger zoomen. So lässt sich auf Tablets und Convertibles normal schreiben.
-- **Formerkennung per Halten** (wie in OneNote, Häkchen „Formen erkennen“): Am Ende des Strichs den Stift kurz still halten, ohne loszulassen. Die erkannte Form erscheint als Vorschau, Loslassen übernimmt sie. Erkannt werden Linie, offener Winkel, Linienzug (2 bis 5 Schenkel), Kreis, Ellipse, Rechteck, Dreieck und Viereck. Die Haltezeit ist einstellbar (0,7 s bis 3 s). Alt beim Loslassen behält den Freihand-Strich, Strg+Z holt ihn nachträglich zurück.
+Voraussetzung: [Node.js](https://nodejs.org) (keine weiteren Pakete nötig).
 
-### Messen
-- **Strecke** und **Winkel** messen.
-- **Maßstab** der Zeichnung (1:1 bis 1:1000) und Einheit (mm, cm, m).
-- **Kalibrieren:** bekannte Strecke im Plan nachmessen und den echten Wert eingeben.
-- **Magnet:** Linien rasten in 90°-, 45°- oder 15°-Schritten ein (Umschalt = immer einrasten).
-- Lineale in cm am Rand (ein-/ausblendbar).
+```powershell
+node _build\build.js
+```
 
-### Formeln
-- **½ Formeln:** Vorlagen per Klick auf die Seite setzen oder eigene Formeln tippen. Das Fenster lässt sich an der Titelleiste verschieben, der Platz wird gemerkt (Doppelklick = Standardplatz).
-- `a/b` bzw. `(Zähler)/(Nenner)` wird als Bruch, `√(x)` als Wurzel mit Strich dargestellt, auch mit Einheiten im Zähler und Nenner (z. B. `230 V / 1,5 kΩ`).
-- **Kürzel beim Tippen:** `^2` → ², `_1` → ₁, `\sqrt` → √, `\Omega` → Ω, `\phi` → φ, `<=` → ≤, `>=` → ≥, `!=` → ≠, `~=` → ≈, `+-` → ±, `->` → →, `*` zwischen Zahlen → ·
-- **Vorlagen** (Auswahl): U = R · I, P = U · I, P = U · I · cos φ, P = √3 · U · I · cos φ, R = ρ · l / A, Zₛ ≤ U₀ / Iₐ, Rₐ · Iₐ ≤ 50 V, Kreisfläche, Pythagoras, Blindwiderstände Xc und Xₗ, Scheinwiderstand Z, f = 1 / T.
-- **Spannungsfall-Vorlagen** getrennt nach Netzart:
-  - DC/Wechselstrom: ΔU = (2 · l · I · cos φ) / (κ · A)
-  - Drehstrom: ΔU = (√3 · l · I · cos φ) / (κ · A)
-  - Drehstrom in %: Δu = (√3 · l · I · cos φ) / (κ · A · Uₙ) · 100 % (Uₙ mit 400 V vorbelegt)
-  - Spannungsfall in %: Δu = ΔU / Uₙ · 100 %
+- Setzt `PDF-Werkstatt.html` aus `_build\vorlage.html` und den Teildateien (`_build\src\*.js|css|html`,
+  `handschrift.js`, `menus_patch.js`, `i18n_en.js`, `i18n_neu.js`) zusammen und legt eine Sicherung in `_archiv\` ab.
+- Version: `APP_VERSION` in `_build\src\app-1-basis.js`.
+- Vergleich zweier Stände: `node _build\vergleich.js <alt.html> <neu.html>`.
+- Browser-Tests (Edge headless, ohne Zusatzpakete): `node _build\test\cdp.js _build\test\t318.js`.
+  `t316.js` braucht zusätzlich das (hier nicht enthaltene) Zusatzprogramm „Foto zu PDF“ und `$env:PW_FILEACCESS='1'`.
 
-### Rechner
-Im Formel-Bereich steckt ein **🧮 Rechner**:
-- Vorlage anklicken oder Formel tippen, die Felder für die Größen erscheinen automatisch. Mit „↧ markierte Formel“ wird eine Formel von der Seite übernommen.
-- **Einheiten:** Bekannte Größen haben eine Standard-Einheit (U → V, I → A, R → Ω, P → W, A → mm², l → m, κ → m/(Ω·mm²), ρ → Ω·mm²/m …). Wer nur die Zahl einträgt, bekommt die Einheit automatisch in den Rechenweg. Eigene Einheiten können mit eingetippt werden. Die Ergebnis-Einheit wird passend vorbelegt.
-- **Vorsilben** p, n, µ (oder u), m, c, k, M, G werden umgerechnet (z. B. 10 µF, 1,5 kΩ, 300 mA), der umgerechnete Wert steht neben dem Feld.
-- **Grad:** `cos(30°)`, `φ = 36,87°` und `20 °C` werden verstanden.
-- **Zeichenleiste** über dem Formelfeld (Ω µ · × ÷ √ π ² ³ Δ φ κ ρ η ≤ ≥ ≈ ₀ ₙ °, „mehr ▾“ für alle Gruppen). Das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld: Formel, Wert, Einheit oder ein Formelfeld auf der Seite.
-- **Ergebnis einfügen** (z. B. „ΔU = 3,66 V“) oder **Mit Rechenweg** (Formel, eingesetzte Werte mit Einheiten und Ergebnis).
-- Ergebnisse auf 2 Nachkommastellen, sehr kleine Werte mit 3 gültigen Ziffern.
+Neue Oberflächentexte werden auf Deutsch geschrieben und in `_build\i18n_neu.js` ins Englische übersetzt.
 
-### Eigene Formeln
-- Mit **💾 Formel speichern** wird die Formel aus dem Rechner (mit Einheit) als eigene Vorlage abgelegt.
-- In Edge/Chrome landen die eigenen Formeln in einer Datei **`eigene-formeln.json`**, die man selbst anlegt oder auswählt (am besten neben der `index.html`). So bleiben sie erhalten, auch wenn Browserdaten gelöscht werden. In anderen Browsern gibt es „Sichern“ und „Einlesen“.
-- Ein Beispiel liegt unter [`beispiele/eigene-formeln.json`](beispiele/eigene-formeln.json).
+## Hinweise
 
-### Ansicht und Suche
-- **Suchen** (Strg+F): Enter = nächster Treffer, Umschalt+Enter = vorheriger.
-- Zoomen, „Breite“ (an Fensterbreite anpassen), Klick auf die Prozentzahl = 100 %.
+- Der Menüpunkt „📷 Kamera-Scan einfügen…“ öffnet das Zusatzprogramm „Foto zu PDF“ aus einem Unterordner
+  `Foto-zu-PDF\`. Es ist nicht Teil dieses Repos; ohne den Ordner bleibt der Menüpunkt ohne Funktion.
+- Die Handschrift-Erkennung enthält fest eingebaute Muster aus einer echten Handschrift und lernt Korrekturen im
+  Browser-Speicher (localStorage) dazu.
 
----
+## Lizenz
 
-## Datenschutz
-
-Alles läuft lokal im Browser. Es gibt keine Verbindungen ins Internet, auch die OCR rechnet vollständig auf dem eigenen Rechner. Die Einstellungen (Stift, Seitenleiste, Fensterplätze) und eine Zwischenkopie der eigenen Formeln liegen im Speicher des Browsers.
-
-## Bibliotheken
-
-Die PDF-Werkstatt nutzt PDF.js, pdf-lib, fontkit, Tesseract.js und die Schrift DejaVu Sans. Urheber und Lizenzen stehen in [DRITTANBIETER.md](DRITTANBIETER.md).
+Für den eigenen Code ist noch keine Lizenz festgelegt. Die enthaltenen Bibliotheken stehen unter ihren eigenen
+Lizenzen, siehe `DRITTANBIETER.md`.

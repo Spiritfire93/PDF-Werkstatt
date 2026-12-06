@@ -1,0 +1,210 @@
+:root{--bg:#f3f4f6;--panel:#fff;--line:#d9dce1;--txt:#1f2328;--mut:#667085;--acc:#2563eb;--accbg:#e8efff;--view:#8a9099}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.3 "Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:3px;padding:4px 8px;flex-wrap:wrap}
+.row+.row{border-top:1px solid #eef0f3}
+.brand{font-weight:700;margin-right:8px;color:var(--acc)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 7px;cursor:pointer;color:var(--txt);white-space:nowrap}
+button:hover{background:#f2f5fa}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.primary:hover{background:#1d4fd0}
+button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.grow{flex:1}
+select,input[type=number],input[type=text]{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 5px;background:#fff}
+input[type=color]{width:30px;height:26px;border:1px solid var(--line);border-radius:6px;padding:1px;background:#fff}
+label.lbl{color:var(--mut);margin-left:6px}
+main{flex:1;display:flex;min-height:0}
+#thumbs{width:180px;flex:none;overflow:auto;background:#eceef1;border-right:1px solid var(--line);padding:10px 8px}
+.thumb{position:relative;margin:0 auto 12px;padding:5px;border-radius:6px;border:2px solid transparent;cursor:pointer;width:max-content}
+.thumb.sel{border-color:var(--acc);background:var(--accbg)}
+.thumb.cur .tl{font-weight:700;color:var(--acc)}
+.thumb .tw{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.thumb canvas{display:block}
+.thumb svg{position:absolute;left:0;top:0;pointer-events:none}
+.thumb .tl{text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
+.thumb .badge{position:absolute;right:8px;top:8px;background:#16a34a;color:#fff;font-size:9px;padding:1px 4px;border-radius:4px}
+.thumb.dropb::before,.thumb.dropa::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--acc);border-radius:2px}
+.thumb.dropb::before{top:-8px}.thumb.dropa::after{bottom:-8px}
+#vwrap{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr}
+#vwrap.norul{grid-template-columns:0 1fr;grid-template-rows:0 1fr}
+#vwrap.norul canvas,#vwrap.norul #rulCorner{display:none}
+#rulCorner{grid-area:1/1;background:#e4e6ea;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+#rulTop{grid-area:1/2;width:100%;height:22px;background:#f7f8fa;border-bottom:1px solid var(--line)}
+#rulLeft{grid-area:2/1;width:22px;height:100%;background:#f7f8fa;border-right:1px solid var(--line)}
+#view{grid-area:2/2;overflow:auto;background:var(--view);position:relative}
+#pages{padding:20px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px;min-width:max-content}
+.page{position:relative;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);flex:none}
+.page canvas{position:absolute;left:0;top:0}
+.page .pn{pointer-events:none}
+.page svg.ov{position:absolute;left:0;top:0;overflow:visible}
+.page .pn{position:absolute;left:-46px;top:0;color:#eef;font-size:11px;width:40px;text-align:right}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:16px;pointer-events:none}
+#empty b{font-size:22px;display:block;margin-bottom:6px}
+footer{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:4px 10px;color:var(--mut);display:flex;gap:16px}
+#msg{flex:1}
+div.editback{position:absolute;z-index:4;border:1px dashed transparent;white-space:pre;padding:0;margin:0;line-height:1.2;pointer-events:none;overflow:hidden;box-sizing:content-box}
+textarea.editor.multi{color:transparent !important;background:transparent !important}
+textarea.editor{position:absolute;z-index:5;border:1px dashed var(--acc);outline:none;resize:none;overflow:hidden;white-space:pre;padding:0;margin:0;line-height:1.2;background:transparent}
+svg .hit{fill:rgba(255,170,0,.35);pointer-events:none}
+svg .hit.cur{fill:rgba(255,90,0,.45);stroke:#e05a00;stroke-width:1.5}
+svg .colb{stroke:transparent;stroke-width:8;cursor:col-resize}
+svg .rowb{stroke:transparent;stroke-width:8;cursor:row-resize}
+svg .hov{fill:rgba(37,99,235,.12);stroke:var(--acc);stroke-width:1;stroke-dasharray:3 2}
+svg .pgm{fill:none;stroke:#93c5fd;stroke-width:1;stroke-dasharray:6 4;pointer-events:none}
+svg .hole{fill:none;stroke:#93c5fd;stroke-width:1;pointer-events:none}
+svg .selbox{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+svg .handle{fill:#fff;stroke:var(--acc);stroke-width:1.5;cursor:nwse-resize}
+.tool-select svg.ov .an{cursor:move}
+.tool-edit svg.ov,.tool-text svg.ov,.tool-formula svg.ov{cursor:text}
+.calcChip{position:absolute;z-index:6;background:#fffbea;border:1px solid #e0b100;border-radius:6px;padding:4px 6px;font:13px "Segoe UI","Cambria Math",Arial,sans-serif;color:#222;box-shadow:0 2px 6px rgba(0,0,0,.12);max-width:420px}
+.calcChip .res{font-size:15px;font-weight:600}
+.calcChip .ok{color:#067647;font-weight:600} .calcChip .no{color:#b42318;font-weight:600} .calcChip .mut{color:#6b6b6b;font-size:11.5px}
+.calcChip .vars{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;align-items:center}
+.calcChip label{white-space:nowrap} .calcChip input{width:64px;font:13px "Segoe UI",Arial,sans-serif;padding:1px 4px;border:1px solid #d0c080;border-radius:4px;margin-left:3px}
+textarea.editor.math{background:#fffbea !important;border:1px solid #e0b100;border-radius:4px;padding:2px 4px;font-family:Consolas,"Segoe UI",monospace !important}
+.tool-table svg.ov,.tool-measure svg.ov,.tool-angle svg.ov,.tool-hl svg.ov,.tool-ink svg.ov,.tool-rect svg.ov,.tool-line svg.ov,.tool-place svg.ov{cursor:crosshair}
+#inkProps label.chk{display:inline-flex;align-items:center;gap:3px;color:var(--txt);margin-left:6px;cursor:pointer}
+.tool-ink #view{touch-action:none}  /* v1.21: im Freihand-Modus Finger selbst auswerten (Handballen-Schutz) */
+.tool-ink.pen-eraser svg.ov{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair}
+dialog{border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog h3{margin:0 0 12px}
+dialog .f{margin:8px 0;display:flex;gap:8px;align-items:center}
+dialog .f>span{min-width:120px;color:var(--mut)}
+dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#sigPad{border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;display:block}
+#charPanel,#formPanel{position:fixed;z-index:50;right:16px;top:120px;width:380px;max-height:calc(100vh - 140px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 12px;display:none}
+#charPanel.open,#formPanel.open{display:block}
+#formPanel{width:340px}
+#formPanel h4{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+#formPanel .forms{display:flex;flex-direction:column;gap:3px}
+#formPanel .forms button{text-align:left;font-size:14px;font-family:"Segoe UI","Cambria Math",Arial,sans-serif;white-space:normal}
+#formPanel .forms button.on{background:var(--accbg);border-color:var(--acc)}
+#formPanel .forms button small{display:block;color:var(--mut);font-size:11.5px}  /* v1.25: Name der Vorlage */
+#cRes .conv{display:block;color:var(--mut);font-size:12px;margin-top:3px}  /* v1.25: Vorsilben-Umrechnung */
+#empty .newdoc{pointer-events:auto;margin-top:16px;font-size:15px;padding:8px 16px}  /* v1.25 */
+#formPanel .calc{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+#formPanel .calc h5{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+#formPanel .calc input{font:14px "Segoe UI","Cambria Math",Arial,sans-serif;padding:4px 6px;border:1px solid var(--line);border-radius:5px;box-sizing:border-box}
+#cExpr{width:100%}
+#cVars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:6px}
+#cVars .du{color:var(--mut);font-size:12px;white-space:nowrap}  /* v1.24: Standard-Einheit neben dem Feld */
+#cVars .du.off{text-decoration:line-through;opacity:.5}
+#cVars label{font:14px "Segoe UI","Cambria Math",Arial,sans-serif;text-align:right;white-space:nowrap}
+#cVars input{width:100%}
+#cRes{margin-top:8px;font:16px "Segoe UI","Cambria Math",Arial,sans-serif;background:var(--accbg);border-radius:6px;padding:6px 8px;min-height:22px}
+#cRes .err{color:#b42318;font-size:13px}
+#cRes .ok{color:#067647;font-weight:600} #cRes .no{color:#b42318;font-weight:600}
+#formPanel .calc .row{display:flex;gap:6px;margin-top:6px;align-items:center}
+#formPanel .calc .row button{flex:1}
+#fpMine{margin-bottom:8px}
+#fpMine .dbbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px;color:var(--mut);margin:0 0 6px;padding:5px 6px;border:1px dashed var(--line);border-radius:6px}
+#fpMine .dbbar b{color:#067647} #fpMine .dbbar .warn{color:#9a6700}
+#fpMine .dbbar button{font-size:11.5px;padding:2px 6px}
+#fpMine h6{margin:0 0 4px;font-size:12px;color:var(--mut);font-weight:600}
+#fpMine .mine{display:flex;gap:3px;margin-bottom:3px}
+#fpMine .mine button.use{flex:1;text-align:left;font-size:14px;font-family:"Segoe UI","Cambria Math",Arial,sans-serif;white-space:normal;background:#fffbea;border-color:#e0c060}
+#fpMine .mine button.use small{display:block;color:var(--mut);font-size:11.5px}
+#fpMine .mine button.del{flex:none;width:30px;padding:0;color:#b42318}
+#pSwatches{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+#pSwatches button{width:18px;height:18px;min-width:0;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.25);cursor:pointer}
+#pSwatches button.on{outline:2px solid var(--acc);outline-offset:1px}
+#formPanel .hint{color:var(--mut);font-size:11.5px;margin-top:8px;line-height:1.4}
+#charPanel h4{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+#charPanel .tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+#charPanel .tabs button{padding:2px 7px;font-size:12px}
+#charPanel .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+#charPanel .grid button{padding:4px 0;font-size:16px;font-family:"Segoe UI","Cambria Math","DejaVu Sans",Arial,sans-serif}
+#charPanel .forms{display:flex;flex-direction:column;gap:3px}
+#charPanel .forms button{text-align:left;font-size:14px;font-family:"Segoe UI","Cambria Math",Arial,sans-serif;white-space:normal}
+#charPanel .hint{color:var(--mut);font-size:11.5px;margin-top:8px;line-height:1.4}
+#ocrText{width:560px;max-width:80vw;height:300px;font:12px Consolas,monospace}
+.progress{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;width:0;background:var(--acc);transition:width .2s}
+/* v1.27: Menüband in beschrifteten Gruppen */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;padding:4px 8px}
+/* v3.2: Gruppen des Menübands als Dropdown-Menüs (Klick auf den Gruppennamen) */
+.grp.dd{position:relative;padding:0;border:none;background:none}
+.dd>.gcap{font:inherit;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--txt);margin:0;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap}
+.dd>.gcap::after{content:" ▾";color:var(--mut);font-size:11px}
+.dd>.gcap:hover,.dd.open>.gcap{background:var(--accbg);border-color:var(--acc)}
+.dd.act>.gcap{border-color:var(--acc);color:var(--acc);font-weight:600}
+.dd>.ddm{display:none;position:absolute;top:calc(100% + 3px);left:0;z-index:60;flex-direction:column;align-items:stretch;gap:2px;min-width:190px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.dd.right>.ddm{left:auto;right:0}
+.dd.open>.ddm{display:flex}
+.dd>.ddm>button{text-align:left;border-color:transparent;padding:5px 9px}
+.dd>.ddm>button:hover:not(:disabled){background:var(--accbg)}
+.dd>.ddm>button.on{border-color:var(--acc)}
+.dd>.ddm>button.primary{border-color:var(--acc)}
+.dd>.ddm .ddrow{display:flex;align-items:center;gap:3px;padding:2px 4px}
+/* v3.3: zwei Zeilen – #toolrow = Menüleiste, #proprow = Schnellzugriff */
+header{display:block;padding:3px 8px}
+header .row#toolrow,header .row#proprow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 0}
+header .row#proprow{border-top:1px solid #eef0f3}
+header .row:not(#toolrow):not(#proprow){display:none}
+.dd>.ddm select,.dd>.ddm input[type=number]{width:100%;box-sizing:border-box}
+.dd>.ddm .ddrow input[type=number],.dd>.ddm .ddrow select{width:auto;flex:1}
+.dd>.ddm label.lbl{margin:0 4px 0 2px}
+#quickGrp button{padding:4px 9px}
+#qInfo:empty{min-width:0!important}
+header .row{display:contents}   /* alle Gruppen fließen gemeinsam: auf schmalen Bildschirmen weniger Zeilen */
+header button{padding:4px 6px}
+.grp{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 4px;border:1px solid #e6e8ec;border-radius:8px;background:#fafbfc;flex-wrap:nowrap}
+.gcap{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#8a93a3;margin:0 3px 0 2px;writing-mode:horizontal-tb;user-select:none}
+#proprow .grp{background:#f6f8fb}
+#tableProps{border-color:#bcd0f7;background:#eef4ff}
+button sup,button sub{font-size:70%;line-height:0}
+#bHelp{margin-left:4px}
+#ctxMenu{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:4px;min-width:220px;display:none}
+#ctxMenu.open{display:block}
+#ctxMenu h6{margin:2px 8px 4px;font-size:11px;color:var(--mut);font-weight:600}
+#ctxMenu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:5px 10px;background:transparent}
+#ctxMenu button:hover{background:var(--accbg)}
+#ctxMenu hr{border:0;border-top:1px solid #eef0f3;margin:3px 4px}
+.editback .scr{display:inline-block;position:relative;line-height:0;white-space:pre}
+#dHelp table{border-collapse:collapse;max-width:640px}
+#dHelp td{padding:5px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}
+#dHelp td:first-child{font-weight:600;white-space:nowrap;color:var(--acc)}
+/* v2.0: Seitenleiste ausblendbar, verschiebbare Fenster, Zeichenleiste im Formel-Fenster */
+main.nothumbs #thumbs{display:none}
+#charPanel{right:372px}
+#charPanel.front,#formPanel.front{z-index:51}
+#charPanel>h4,#formPanel>h4{cursor:move;user-select:none;margin:-10px -12px 8px;padding:8px 12px 6px;border-bottom:1px solid #eef0f3;background:#f7f8fa;border-radius:10px 10px 0 0;position:sticky;top:-10px;z-index:1}
+#charPanel>h4 button,#formPanel>h4 button{cursor:pointer}
+.dragging{opacity:.92;box-shadow:0 14px 40px rgba(0,0,0,.35) !important}
+#fpChars{margin:0 0 6px}
+#fpChars .quick{display:flex;flex-wrap:wrap;gap:2px}
+#fpChars button{min-width:26px;padding:2px 4px;font-size:15px;font-family:"Segoe UI","Cambria Math","DejaVu Sans",Arial,sans-serif;line-height:1.2}
+#fpChars button.more{font-size:12px;font-family:inherit;margin-left:auto}
+#fpChars .tabs{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 4px}
+#fpChars .tabs button{font-size:12px;font-family:inherit;padding:2px 6px}
+#fpChars .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+#fpChars .grid button{padding:3px 0;min-width:0}
+/* v3.0: Sprache der Oberfläche, Übersetzer */
+#uiLang{margin-left:4px;max-width:150px}
+/* v3.12: zusammengelegtes Menü, Abteil „Schrift & Farbe“ */
+.dd>.ddm .ddsep{border-top:1px solid #eef0f3;margin:3px 4px}
+#fontProps{border-color:#bcd0f7;background:#eef4ff}
+#fontProps .fpbox,#fontProps .fpre{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+#fontProps .fpre{margin-left:6px;padding-left:6px;border-left:1px solid #bcd0f7}
+#fontProps .ddrow{display:inline-flex;align-items:center;gap:3px}
+#fontProps label.lbl{margin:0 3px 0 4px}
+/* v3.14: Texteditor mit eigener Ebene (Layout wie in der PDF), eigene Schreibmarke und Markierung, Dreh-Anfasser */
+textarea.editor.lay{caret-color:transparent !important}
+textarea.editor.lay::selection{background:transparent;color:transparent}
+div.editback.lay>span{position:absolute}
+div.editback .lcaret{position:absolute;width:1.5px;animation:pwblink 1s step-end infinite}
+div.editback .lsel{position:absolute;background:rgba(37,99,235,.28)}
+@keyframes pwblink{50%{opacity:0}}
+svg .handle.rot{fill:#fff;stroke:var(--acc);stroke-width:1.5;cursor:grab}
+svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:none}
+#dTrans select{min-width:200px}
+/* v3.18: Auswahlmenü „• Liste“ */
+#listMenu{position:fixed;z-index:61;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:4px;min-width:170px;display:none}
+#listMenu.open{display:block}
+#listMenu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:5px 10px;background:transparent}
+#listMenu button:hover{background:var(--accbg)}
+#listMenu button.on{font-weight:600;background:var(--accbg)}

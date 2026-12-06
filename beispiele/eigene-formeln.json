@@ -2,22 +2,17 @@
   "programm": "PDF-Werkstatt",
   "inhalt": "eigene Formeln",
   "version": 1,
-  "gespeichert": "2026-12-02T00:00:00.000Z",
+  "gespeichert": "2026-12-06T00:00:00.000Z",
   "formeln": [
     {
-      "f": "(ΔU)/(Uₙ)·100%",
-      "unit": "%",
-      "name": "Spannungsfall in %"
-    },
-    {
-      "f": "S = √3 · U · I",
-      "unit": "VA",
-      "name": "Scheinleistung Drehstrom"
-    },
-    {
-      "f": "I = P / (√3 · U · cos φ)",
+      "f": "(U)/(R)",
       "unit": "A",
-      "name": "Strom aus Wirkleistung (Drehstrom)"
+      "name": "Strom (Ohmsches Gesetz)"
+    },
+    {
+      "f": "U · I · cos φ",
+      "unit": "W",
+      "name": "Wirkleistung einphasig"
     }
   ]
 }

@@ -1,0 +1,243 @@
+<body>
+<header>
+  <!-- v1.27: Menüband in beschriftete Gruppen geordnet (alle bisherigen Knöpfe sind noch da, nur sortiert) -->
+  <div class="row">
+    <span class="brand" title="PDF-Werkstatt – läuft komplett offline">PDF-Werkstatt <small id="ver" style="color:var(--mut);font-weight:400"></small></span>
+    <span class="grp"><span class="gcap">Datei</span>
+      <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">📄 Neu</button>
+      <button id="bOpen" title="PDF öffnen (Strg+O)">📂 Öffnen</button>
+      <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">➕ PDF einfügen…</button>
+      <button id="bCam" title="Kamerafoto zu sauberer PDF (Zusatzprogramm „Foto zu PDF“): Seiten aufnehmen und nach der aktuellen Seite einfügen">📷 Kamera-Scan einfügen…</button>
+      <button id="bSave" class="primary" title="Speichern (Strg+S)">💾 Speichern</button>
+      <button id="bSaveAs" title="Speichern unter … (Strg+Umschalt+S): neue Datei bzw. anderen Namen wählen">Speichern unter…</button>
+      <button id="bTrans" title="Alle Seiten der PDF offline in eine andere Sprache übersetzen">🌐 Übersetzen</button>
+    </span>
+    <span class="grp"><span class="gcap">Bearbeiten</span>
+      <button id="bUndo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
+      <button id="bRedo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button>
+      <button id="bDelAnn" title="Ausgewähltes Element (Text, Linie, Tabelle …) löschen (Entf)" disabled>✕ Element löschen</button>
+    </span>
+    <span class="grp"><span class="gcap">Seiten</span>
+      <button id="bRotL" title="Ausgewählte Seite(n) nach links drehen">⟲ Links</button>
+      <button id="bRotR" title="Ausgewählte Seite(n) nach rechts drehen">⟳ Rechts</button>
+      <button id="bDel" title="Ausgewählte Seite(n) löschen">🗑 Seite löschen</button>
+      <button id="bBlank" title="Leere Seite im Format der aktuellen Seite danach einfügen">＋ Leerseite</button>
+      <button id="bDup" title="Ausgewählte Seite(n) duplizieren">⧉ Duplizieren</button>
+      <button id="bExtract" title="Ausgewählte Seiten als eigene PDF speichern">⇪ Extrahieren</button>
+      <button id="bSplit" title="Dokument in mehrere Dateien aufteilen">✂ Teilen</button>
+      <button id="bOcr" title="Text in Scans erkennen (OCR), damit die PDF durchsuchbar wird">🔍 OCR</button>
+    </span>
+  </div>
+  <div class="row" id="toolrow">
+    <span class="grp"><span class="gcap">Text</span>
+      <button data-tool="select" title="Auswählen und verschieben (Esc). Doppelklick auf Text oder Tabellenzelle = bearbeiten">🖱 Auswahl</button>
+      <button data-tool="edit" title="Vorhandenen Text der PDF bearbeiten (Zeile anklicken)"><b>✎ Text bearbeiten</b></button>
+      <button data-tool="text" title="Neuen Text auf die Seite schreiben">𝐓 Text hinzufügen</button>
+    </span>
+    <span class="grp"><span class="gcap">Formeln</span>
+      <button data-tool="formula" title="Formeln: Vorlage wählen oder eigene Formel tippen, mit Rechner. a/b wird als Bruch, √(x) als Wurzel mit Strich dargestellt">½ Formeln</button>
+      <button id="pChars" title="Sonderzeichen (Ω, µ, Δ, ≤ …) und Formeln einfügen">Ω Zeichen</button>
+      <button id="pMath" title="Formel-Darstellung für den ausgewählten Text: a/b als Bruch, √(x) als Wurzel mit Strich">a/b → Bruch</button>
+    </span>
+    <span class="grp"><span class="gcap">Stift &amp; Zeichnen</span>
+      <button data-tool="ink" title="Stift: frei zeichnen, Textmarker oder Radierer (Optionen erscheinen in der Zeile darunter)">✏️ Stift</button>
+      <button data-tool="hl" title="Bereich farbig markieren (Rahmen aufziehen)">🖍 Markieren</button>
+      <button data-tool="rect" title="Rechteck zeichnen">▭ Rechteck</button>
+      <button data-tool="line" title="Gerade Linie zeichnen">╱ Linie</button>
+    </span>
+    <span class="grp"><span class="gcap">Einfügen</span>
+      <button data-tool="table" title="Tabelle einfügen: Rahmen aufziehen. Danach: Rechtsklick auf die Tabelle = Zeilen/Spalten hinzufügen oder löschen">▦ Tabelle</button>
+      <button id="bImg" title="Bild (PNG/JPG) einfügen">🖼 Bild</button>
+      <button id="bSign" title="Unterschrift zeichnen und einfügen">✍ Unterschrift</button>
+    </span>
+    <span class="grp"><span class="gcap">Messen</span>
+      <button data-tool="measure" title="Strecke messen (mit Maßstab)">📏 Messen</button>
+      <button data-tool="angle" title="Winkel messen: vom Scheitelpunkt den ersten Schenkel ziehen, dann den zweiten Schenkel klicken">∠ Winkel</button>
+    </span>
+  </div>
+  <div class="row" id="proprow">
+    <span class="grp"><span class="gcap">Schrift</span>
+      <select id="pFam" title="Schriftart"><option value="sans">Arial / Helvetica</option><option value="serif">Times</option><option value="mono">Courier</option></select>
+      <input id="pSize" type="number" min="4" max="200" step="0.5" value="12" style="width:62px" title="Schriftgröße (pt)">
+      <button id="pBold" title="Fett: markierten Text fett. Ohne Markierung: ab jetzt fett tippen (nochmal klicken = aus)."><b>F</b></button>
+      <button id="pItal" title="Kursiv: markierten Text kursiv. Ohne Markierung: ab jetzt kursiv tippen (nochmal klicken = aus)."><i>K</i></button>
+      <button id="pUnder" title="Unterstrichen: markierten Text unterstreichen. Ohne Markierung: ab jetzt unterstrichen tippen (nochmal klicken = aus)."><u>U</u></button>
+      <button id="pSup" title="Hochstellen (Strg+Umschalt+Plus oder ^ tippen, z. B. m^2): markierte Zeichen hochstellen. Ohne Markierung: ab jetzt hochgestellt tippen (nochmal klicken = aus). Geht mit allen Buchstaben und Ziffern.">x<sup>2</sup> Hoch</button>
+      <button id="pSub" title="Tiefstellen (Strg+# oder _ tippen, z. B. U_b): markierte Zeichen tiefstellen. Ohne Markierung: ab jetzt tiefgestellt tippen (nochmal klicken = aus). Geht mit allen Buchstaben und Ziffern.">x<sub>2</sub> Tief</button>
+      <button id="pList" title="Aufzählung mit Punkten ein/aus (Strg+Umschalt+8, aktuelle oder markierte Zeilen). Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Aufzählung beenden.">• Liste</button>
+      <button id="pNum" title="Nummerierte Liste ein/aus (Strg+Umschalt+7). Enter = nächste Nummer, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende.">1. Liste</button>
+    </span>
+    <span class="grp"><span class="gcap">Farbe &amp; Strich</span>
+      <input id="pColor" type="color" value="#000000" title="Farbe (bei markiertem Text: nur für die Markierung)"><span id="pSwatches"><button data-c="#000000" title="Schwarz"></button><button data-c="#d92d20" title="Rot"></button><button data-c="#1d4ed8" title="Blau"></button><button data-c="#16a34a" title="Grün"></button><button data-c="#f5b800" title="Gelb (gut zum Markieren)"></button></span>
+      <label class="lbl">Strich</label><select id="pWidth" title="Strichstärke (pt)"><option>0.5</option><option>0.75</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select>
+    </span>
+    <span id="measureProps" class="grp" style="display:none"><span class="gcap">Messen</span>
+      <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button>
+      <label class="lbl">Maßstab</label><select id="mScale" title="Maßstab der Zeichnung"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
+      <select id="mUnit" title="Einheit"><option>mm</option><option selected>cm</option><option>m</option></select>
+      <button id="mCal" title="Bekannte Strecke im Plan nachmessen und echten Wert eingeben">Kalibrieren</button>
+      <label class="lbl">Magnet</label><select id="mSnap" title="Linien rasten in diesen Winkelschritten ein (Umschalt = immer einrasten)"><option value="0">aus</option><option value="90" selected>90° / 180°</option><option value="45">45°</option><option value="15">15°</option></select>
+    </span>
+    <span id="inkProps" class="grp" style="display:none"><span class="gcap">Stift</span>
+      <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
+      <button data-pen="marker" title="Textmarker: breiter, durchscheinender Strich (Schwarz wird automatisch Gelb)">🖍 Textmarker</button>
+      <button data-pen="eraser" title="Radierer: eigene Elemente löschen und Inhalte der Original-PDF deckend abdecken (mit gedrückter Maustaste darüberfahren)">🧽 Radierer</button>
+      <label class="lbl erase-opt">Größe</label><select id="eraseW" class="erase-opt" title="Breite des Radierers (pt)"><option value="6">6 pt</option><option value="12">12 pt</option><option value="24">24 pt</option><option value="48">48 pt</option></select>
+      <input id="eraseColor" class="erase-opt" type="color" value="#ffffff" title="Abdeckfarbe für Inhalte der Original-PDF (Standard: Weiß)">
+      <button id="erasePick" class="erase-opt" title="Pipette: Hintergrundfarbe für die Abdeckung von der Seite übernehmen">💧 Pipette</button>
+      <label class="chk" title="Wie in OneNote: Am Ende des Strichs den Stift kurz still halten (ohne loszulassen) – dann wird die Form erkannt (Linie, Winkel, Linienzug, Kreis, Ellipse, Rechteck, Dreieck, Viereck) und als Vorschau gezeigt. Loslassen übernimmt sie. Alt beim Loslassen = doch Freihand. Strg+Z holt den Freihand-Strich zurück."><input type="checkbox" id="penShapes"> Formen erkennen</label>
+      <select id="penHold" title="So lange am Strichende still halten, bis die Form erkannt wird"><option value="0.7">0,7 s</option><option value="1">1 s</option><option value="1.5">1,5 s</option><option value="2">2 s</option><option value="3">3 s</option></select>
+      <label class="lbl">Glättung</label><select id="penSmooth" title="Zittern im Freihand-Strich glätten"><option value="0">aus</option><option value="1">leicht</option><option value="2">stark</option></select>
+    </span>
+    <span id="tableProps" class="grp" style="display:none"><span class="gcap">Tabelle</span>
+      <button data-tbl="rowAbove" title="Neue Zeile oberhalb der gewählten Zelle einfügen">＋ Zeile oben</button>
+      <button data-tbl="rowBelow" title="Neue Zeile unterhalb der gewählten Zelle einfügen (ohne gewählte Zelle: am Ende)">＋ Zeile unten</button>
+      <button data-tbl="rowDel" title="Zeile der gewählten Zelle löschen">− Zeile</button>
+      <button data-tbl="colLeft" title="Neue Spalte links der gewählten Zelle einfügen">＋ Spalte links</button>
+      <button data-tbl="colRight" title="Neue Spalte rechts der gewählten Zelle einfügen (ohne gewählte Zelle: am Ende)">＋ Spalte rechts</button>
+      <button data-tbl="colDel" title="Spalte der gewählten Zelle löschen">− Spalte</button>
+      <button data-tbl="head" title="Erste Zeile als Kopfzeile (fett, grau) ein/aus">Kopfzeile</button>
+      <button data-tbl="repHead" title="Bricht die Tabelle auf die nächste Seite um, wird die Kopfzeile dort wiederholt (ein/aus)">⤓ Kopfzeile wiederholen</button>
+      <button data-tbl="even" title="Alle Spalten gleich breit und alle Zeilen gleich hoch machen">⇔ Gleich verteilen</button>
+      <button data-tbl="size" title="Breite und Höhe der ganzen Tabelle in mm einstellen (oder in „Auswahl“ an der Ecke unten rechts ziehen)">⤢ Größe…</button>
+    </span>
+    <span class="grow"></span>
+    <span class="grp"><span class="gcap">Suchen</span>
+      <input id="q" type="text" placeholder="Suchen (Strg+F)" style="width:140px" title="Text im Dokument suchen. Enter = nächster Treffer, Umschalt+Enter = vorheriger">
+      <button id="qPrev" title="Vorheriger Treffer">▲</button><button id="qNext" title="Nächster Treffer">▼</button>
+      <span id="qInfo" style="min-width:60px;color:var(--mut)"></span>
+    </span>
+    <span class="grp"><span class="gcap">Ansicht</span>
+      <button id="bThumbs" class="on" title="Seiten-Miniaturen links ein-/ausblenden (mehr Platz für die Seite). Die Einstellung bleibt beim nächsten Start erhalten.">▤ Seitenleiste</button>
+      <button id="bZoomOut" title="Verkleinern (Strg+Mausrad)">−</button>
+      <span id="zoomLbl" style="min-width:44px;text-align:center;cursor:pointer" title="Klicken = 100 % (Originalgröße)">100%</span>
+      <button id="bZoomIn" title="Vergrößern (Strg+Mausrad)">+</button>
+      <button id="bFit" title="Seite an die Fensterbreite anpassen">↔ Breite</button>
+      <button id="bRul" class="on" title="Lineale ein-/ausblenden">📐 Lineal</button>
+      <button id="bMarg" class="on" title="Seitenränder nach DIN 5008 mit Lochmarken anzeigen (links 25 mm, sonst 20 mm; im Querformat Heftrand oben). Neue Texte und Tabellen bleiben innerhalb der Ränder. Wird nicht gedruckt.">▭ Ränder</button>
+    </span>
+    <button id="bHelp" title="Kurze Übersicht: Wo finde ich was?">❓ Hilfe</button>
+    <select id="uiLang" title="Sprache der Oberfläche" data-noi18n></select>
+  </div>
+</header>
+<main>
+  <aside id="thumbs"></aside>
+  <section id="vwrap">
+  <div id="rulCorner" title="Lineale in cm"></div><canvas id="rulTop"></canvas><canvas id="rulLeft"></canvas>
+  <section id="view">
+    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small></div></div>
+    <div id="pages"></div>
+  </section>
+  </section>
+</main>
+<footer><span id="msg">Bereit.</span><span id="pinfo"></span></footer>
+
+<input type="file" id="fOpen" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fAdd" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="fImg" accept="image/png,image/jpeg" hidden>
+
+<dialog id="dSplit"><h3>Dokument teilen</h3>
+  <div class="f"><label><input type="radio" name="sm" value="each" checked> Jede Seite als eigene Datei</label></div>
+  <div class="f"><label><input type="radio" name="sm" value="n"> Alle</label><input id="sN" type="number" value="2" min="1" style="width:60px"> Seiten eine Datei</div>
+  <div class="f"><label><input type="radio" name="sm" value="r"> Bereiche</label><input id="sR" type="text" placeholder="z. B. 1-3, 4-10, 11" style="width:200px"></div>
+  <p style="color:var(--mut)">Die Dateien werden als ZIP gespeichert.</p>
+  <div class="btns"><button value="cancel" onclick="this.closest('dialog').close()">Abbrechen</button><button class="primary" id="sGo">Teilen</button></div>
+</dialog>
+
+<dialog id="dOcr"><h3>Texterkennung (OCR)</h3>
+  <div class="f"><span>Seiten</span><select id="oWhich"><option value="all">Alle Seiten</option><option value="sel">Ausgewählte Seiten</option><option value="cur">Aktuelle Seite</option></select></div>
+  <div class="f"><span>Sprache</span><select id="oLang"><option value="deu">Deutsch</option><option value="deu+eng">Deutsch + Englisch</option><option value="eng">Englisch</option></select></div>
+  <div class="f"><label><input type="checkbox" id="oSkip" checked> Seiten überspringen, die schon Text enthalten</label></div>
+  <p style="color:var(--mut);max-width:420px">Der erkannte Text wird unsichtbar über den Scan gelegt. Nach dem Speichern ist die PDF durchsuchbar und Text lässt sich kopieren. Dauer: einige Sekunden pro Seite.</p>
+  <div class="progress"><div id="oBar"></div></div><div id="oStat" style="margin-top:6px;color:var(--mut)"></div>
+  <div class="btns"><button id="oText" disabled>Erkannten Text anzeigen</button><button id="oClose">Schließen</button><button class="primary" id="oGo">Starten</button></div>
+</dialog>
+
+<dialog id="dOcrText"><h3>Erkannter Text</h3><textarea id="ocrText" readonly></textarea>
+  <div class="btns"><button id="otCopy">Kopieren</button><button class="primary" onclick="this.closest('dialog').close()">Schließen</button></div>
+</dialog>
+
+<dialog id="dNew"><h3>Neues leeres Dokument</h3>
+  <div class="f"><span>Format</span><select id="newFmt"><option value="A4">A4 (210 × 297 mm)</option><option value="A3">A3 (297 × 420 mm)</option><option value="A5">A5 (148 × 210 mm)</option><option value="A2">A2 (420 × 594 mm)</option></select></div>
+  <div class="f"><span>Ausrichtung</span><label><input type="radio" name="newOri" value="p" checked> Hochformat</label> <label><input type="radio" name="newOri" value="l"> Querformat</label></div>
+  <div class="f"><span>Seitenzahl</span><input id="newN" type="number" value="1" min="1" max="200" style="width:70px"></div>
+  <p style="color:var(--mut);max-width:400px">Danach stehen alle Werkzeuge zur Verfügung (Text, Formeln, Tabelle, Linien, Bild …). Weitere Seiten im gleichen Format: „+ Leerseite“. Speichern erzeugt eine normale PDF.</p>
+  <div class="btns"><button onclick="this.closest('dialog').close()">Abbrechen</button><button class="primary" id="newOk">Anlegen</button></div>
+</dialog>
+
+<dialog id="dSign"><h3>Unterschrift zeichnen</h3>
+  <canvas id="sigPad" width="520" height="200"></canvas>
+  <div class="btns"><button id="sigClear">Leeren</button><button onclick="this.closest('dialog').close()">Abbrechen</button><button class="primary" id="sigOk">Übernehmen und platzieren</button></div>
+</dialog>
+
+<dialog id="dTable"><h3>Tabelle einfügen</h3>
+  <div class="f"><span>Zeilen</span><input id="tRows" type="number" value="4" min="1" max="60" style="width:70px"></div>
+  <div class="f"><span>Spalten</span><input id="tCols" type="number" value="3" min="1" max="20" style="width:70px"></div>
+  <div class="f"><label><input type="checkbox" id="tHead" checked> Erste Zeile als Kopfzeile (fett, grau hinterlegt)</label></div>
+  <p style="color:var(--mut);max-width:380px">Zellen beschriften: Zelle anklicken (Werkzeug „Tabelle“ oder „Text bearbeiten“) oder in „Auswahl“ doppelklicken. Tab = nächste Zelle. Spalten- und Zeilengrenzen lassen sich bei ausgewählter Tabelle mit der Maus verschieben. <b>Später ändern:</b> Rechtsklick auf die Tabelle = Zeilen/Spalten einfügen oder löschen, Größe ändern.</p>
+  <div class="btns"><button id="tCancel">Abbrechen</button><button class="primary" id="tOk">Einfügen</button></div>
+</dialog>
+
+<!-- v1.27: Tabellengröße, Kontextmenü, Hilfe -->
+<dialog id="dTblSize"><h3>Tabellengröße</h3>
+  <div class="f"><span>Breite (mm)</span><input id="tsW" type="number" min="5" max="2000" step="1" style="width:90px"></div>
+  <div class="f"><span>Höhe (mm)</span><input id="tsH" type="number" min="3" max="2000" step="1" style="width:90px"></div>
+  <p style="color:var(--mut);max-width:380px">Die linke obere Ecke bleibt stehen. Spalten und Zeilen behalten ihr Verhältnis, die Texte bleiben erhalten.</p>
+  <div class="btns"><button id="tsCancel">Abbrechen</button><button class="primary" id="tsOk">Übernehmen</button></div>
+</dialog>
+<div id="ctxMenu"></div>
+<dialog id="dHelp"><h3>Wo finde ich was?</h3>
+  <table>
+    <tr><td>Datei</td><td>Neu, Öffnen, weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
+    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf).</td></tr>
+    <tr><td>Seiten</td><td>Drehen, löschen, Leerseite, duplizieren, extrahieren, teilen, OCR. Gilt für die links markierten Seiten (sonst die aktuelle).</td></tr>
+    <tr><td>Suchen / Ansicht</td><td>Text suchen (Strg+F), Seitenleiste links ein-/ausblenden, Zoom (auch Strg+Mausrad), an Breite anpassen, Lineale.</td></tr>
+    <tr><td>Fenster</td><td>Die Fenster „Formeln“ und „Sonderzeichen“ lassen sich an der Titelleiste verschieben. Der Platz wird gemerkt, Doppelklick auf die Titelleiste = zurück an den Standardplatz.</td></tr>
+    <tr><td>Text</td><td>Auswahl (verschieben, Doppelklick = bearbeiten), vorhandenen PDF-Text bearbeiten, neuen Text schreiben.</td></tr>
+    <tr><td>Formeln</td><td>Formel-Vorlagen mit Rechner, Sonderzeichen (Ω, µ, Δ …), Bruch-Darstellung. Im Rechner gibt es eine eigene Zeichenleiste: das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld (Formel, Wert oder Einheit).</td></tr>
+    <tr><td>Stift &amp; Zeichnen</td><td>Stift/Textmarker/Radierer, Markieren, Rechteck, Linie.</td></tr>
+    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift.</td></tr>
+    <tr><td>Messen</td><td>Strecke und Winkel mit Maßstab und Kalibrieren.</td></tr>
+    <tr><td>Schrift / Farbe</td><td data-i18n="h-font">Schriftart, Größe, Fett, Kursiv, <b>Hoch-/Tiefstellen</b>, Farbe, Strichstärke. Je nach Werkzeug erscheinen gleich daneben die Optionen für Messen, Stift oder Tabelle (blau hinterlegt).</td></tr>
+    <tr><td>Hoch/Tief</td><td data-i18n="h-scr">Zeichen markieren und „x² Hoch“ bzw. „x₂ Tief“ klicken – geht mit jedem Buchstaben. Beim Tippen: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Ohne Markierung klicken = ab jetzt hoch/tief tippen.</td></tr>
+    <tr><td>Listen</td><td>„• Liste ▾“ im Schnellzugriff: Punkte, Nummern oder keine Liste wählen (auch Umschalten einer bestehenden Liste). Kürzel Strg+Umschalt+8 / 7. Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende.</td></tr>
+    <tr><td>Textfelder</td><td>Neuer Text bricht weich am rechten Rand um und fließt beim Einfügen neu. Fett, Kursiv, Unterstrichen, Farbe und Größe gelten bei markiertem Text nur für die Markierung. In „Auswahl“ dreht der runde Anfasser über dem Text (Umschalt = 15°-Schritte). Beim Verschieben bleiben Texte und Tabellen innerhalb der Ränder (Alt = frei).</td></tr>
+    <tr><td>Tabellen</td><td>Rechtsklick auf eine Tabelle = Zeile/Spalte einfügen oder löschen, Kopfzeile, Größe. Dieselben Knöpfe erscheinen unten, sobald eine Tabelle gewählt ist. Ecke unten rechts ziehen = Größe, Linien ziehen = Spaltenbreite.</td></tr>
+    <tr><td>Sprache &amp; Übersetzen</td><td>Sprache: Auswahlfeld 🌐 oben rechts. Übersetzen: „🌐 Übersetzen“ in der Gruppe Datei übersetzt alle oder ausgewählte Seiten offline in eine andere Sprache (benötigt den Ordner „Sprachpakete“ neben der App). Strg+Z macht es rückgängig.</td></tr>
+  </table>
+  <div class="btns"><button class="primary" onclick="this.closest('dialog').close()">Schließen</button></div>
+</dialog>
+
+<div id="formPanel"><h4 title="Fenster hier anfassen und verschieben. Doppelklick = zurück an den Standardplatz">Formeln <button id="fpClose" title="Schließen">✕</button></h4>
+  <div id="fpMine"></div>
+  <div class="forms" id="fpList"></div>
+  <div class="calc"><h5>🧮 Rechner <button id="cTake" title="Formel aus dem markierten oder gerade bearbeiteten Formelfeld übernehmen">↧ markierte Formel</button></h5>
+    <div id="fpChars" title="Sonderzeichen: wird an der Cursorstelle eingefügt – in die Formel, ein Wertfeld oder die Einheit, je nachdem, wo zuletzt geklickt wurde"><div class="quick"></div><div class="morebox" hidden><div class="tabs"></div><div class="grid"></div></div></div>
+    <input id="cExpr" placeholder="Formel, z. B. ΔU = (2 · l · I · cos φ) / (κ · A)" title="Vorlage oben anklicken oder Formel tippen">
+    <div id="cVars"></div>
+    <div class="row"><input id="cUnit" placeholder="Einheit, z. B. V" style="width:110px;flex:none" title="Wird an das Ergebnis angehängt"><span style="color:var(--mut);font-size:12px">Ergebnis auf 2 Nachkommastellen, Vorsilben wie µF, kΩ, mA werden umgerechnet</span></div>
+    <div id="cRes"></div>
+    <div class="row"><button id="cIns" title="Nur das Ergebnis einfügen, z. B. ΔU = 3,66 V">Ergebnis einfügen</button><button id="cWay" title="Formel, eingesetzte Werte und Ergebnis einfügen">Mit Rechenweg</button><button id="cSave" title="Diese Formel (mit Einheit) als eigene Vorlage speichern – bleibt nur auf diesem PC">💾 Formel speichern</button></div>
+  </div>
+  <div class="hint" data-i18n="fp-hint">Vorlage anklicken, dann auf die Seite klicken. Oder direkt auf die Seite klicken und eine eigene Formel tippen.<br><b>a/b</b> oder <b>(Zähler)/(Nenner)</b> = Bruch, <b>√(x)</b> oder <b>\sqrt(</b> = Wurzel mit Strich, <b>^2</b> → ², <b>_1</b> → ₁. Beim Bearbeiten wird die Vorlage an der Cursorstelle eingefügt.</div>
+</div>
+<div id="charPanel"><h4 title="Fenster hier anfassen und verschieben. Doppelklick = zurück an den Standardplatz">Sonderzeichen &amp; Formeln <button id="cpClose" title="Schließen">✕</button></h4>
+  <div class="tabs" id="cpTabs"></div><div id="cpBody"></div>
+  <div class="hint" data-i18n="cp-hint">Erst in ein Textfeld klicken (auf der Seite oder im Rechner), dann Zeichen anklicken. Formeln mit Bruch: Knopf „½ Formeln“ oben. Kürzel beim Tippen: <b>^2</b> → hoch, <b>_b</b> → tief (geht mit jedem Buchstaben, z. B. U_b), <b>\sqrt</b> → √, <b>\Omega</b> → Ω, <b>\phi</b> → φ, <b>&lt;=</b> → ≤, <b>&gt;=</b> → ≥, <b>!=</b> → ≠, <b>~=</b> → ≈, <b>+-</b> → ±, <b>-&gt;</b> → →, <b>*</b> zwischen Zahlen → ·</div>
+</div>
+
+<!-- v3.0: Übersetzer -->
+<dialog id="dTrans"><h3>Dokument übersetzen</h3>
+  <div class="f"><span>Von</span><select id="trFrom"></select></div>
+  <div class="f"><span>Nach</span><select id="trTo"></select></div>
+  <div class="f"><span>Seiten</span><select id="trWhich"><option value="all">Alle Seiten</option><option value="sel">Ausgewählte Seiten</option><option value="cur">Aktuelle Seite</option></select></div>
+  <div class="f"><span>Sprachpakete</span><small id="trPackInfo" style="color:var(--mut);flex:1"></small><button id="trDir" title="Ordner „Sprachpakete“ mit Übersetzungs-Engine und Sprachdateien auswählen (liegt neben PDF-Werkstatt.html)">📁 Ordner wählen…</button></div>
+  <p style="color:var(--mut);max-width:460px">Die Übersetzung läuft komplett auf diesem Computer (Übersetzungs-Engine Bergamot von Mozilla). Nichts wird hochgeladen. Der Originaltext wird durch die Übersetzung ersetzt – Strg+Z macht es rückgängig, „Speichern unter“ legt eine übersetzte Kopie an.</p>
+  <div class="progress"><div id="trBar"></div></div><div id="trStat" style="margin-top:6px;color:var(--mut);max-width:460px"></div>
+  <div class="btns"><button id="trStop" disabled>Anhalten</button><button id="trClose">Schließen</button><button class="primary" id="trGo">Übersetzen</button></div>
+</dialog>
+
+<dialog id="dPw"><h3>Passwort</h3><p id="pwMsg"></p><input id="pwIn" type="password" style="width:100%">
+  <div class="btns"><button id="pwCancel">Abbrechen</button><button class="primary" id="pwOk">OK</button></div>
+</dialog>
+
