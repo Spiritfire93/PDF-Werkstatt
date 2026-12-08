@@ -57,6 +57,8 @@ svg .hov{fill:rgba(37,99,235,.12);stroke:var(--acc);stroke-width:1;stroke-dashar
 svg .pgm{fill:none;stroke:#93c5fd;stroke-width:1;stroke-dasharray:6 4;pointer-events:none}
 svg .hole{fill:none;stroke:#93c5fd;stroke-width:1;pointer-events:none}
 svg .selbox{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+svg .selbox.multi{stroke-opacity:.7}
+svg .band{fill:var(--acc);fill-opacity:.08;stroke:var(--acc);stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
 svg .handle{fill:#fff;stroke:var(--acc);stroke-width:1.5;cursor:nwse-resize}
 .tool-select svg.ov .an{cursor:move}
 .tool-edit svg.ov,.tool-text svg.ov,.tool-formula svg.ov{cursor:text}
@@ -192,6 +194,8 @@ main.nothumbs #thumbs{display:none}
 #fontProps .fpre{margin-left:6px;padding-left:6px;border-left:1px solid #bcd0f7}
 #fontProps .ddrow{display:inline-flex;align-items:center;gap:3px}
 #fontProps label.lbl{margin:0 3px 0 4px}
+/* v3.20: beim Zeichnen nur Farbe und Strich */
+#fontProps.drawmode .fpbox>:not(.drawkeep),#fontProps.drawmode .fpre{display:none}
 /* v3.14: Texteditor mit eigener Ebene (Layout wie in der PDF), eigene Schreibmarke und Markierung, Dreh-Anfasser */
 textarea.editor.lay{caret-color:transparent !important}
 textarea.editor.lay::selection{background:transparent;color:transparent}

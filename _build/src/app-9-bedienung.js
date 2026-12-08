@@ -232,12 +232,14 @@ document.addEventListener('keydown', e => {
   else if ((e.ctrlKey||e.metaKey) && k === 'y'){ e.preventDefault(); redo(); }
   else if ((e.ctrlKey||e.metaKey) && k === 's'){ e.preventDefault(); save(e.shiftKey); }
   else if ((e.ctrlKey||e.metaKey) && k === 'o'){ e.preventDefault(); pickAndOpen(); }
+  else if ((e.ctrlKey||e.metaKey) && k === 'a' && tool === 'select' && pages.length && !thumbsActive){ e.preventDefault(); multiSelectAll(curId); }   // v3.25
   else if (e.key === 'Delete' || e.key === 'Backspace'){ if (selAnn){ e.preventDefault(); deleteAnn(); } else if (thumbsActive && selPages.size){ e.preventDefault(); deleteSel(); } }
   else if (e.key === 'Escape' && angleDraft){ cancelAngleDraft(); }
-  else if (e.key === 'Escape'){ selAnn = null; pendingImg = null; setTool('select'); }
+  else if (e.key === 'Escape'){ multiDrop([]); selAnn = null; pendingImg = null; setTool('select'); }
   else if (selAnn && e.key.startsWith('Arrow')){
     e.preventDefault(); const p = pageById(selAnn.pid), a = p.annots[selAnn.i], vp = pageEls.get(p.id).vp, st = e.shiftKey ? 10 : 1;
     const dv = {ArrowLeft:[-st,0], ArrowRight:[st,0], ArrowUp:[0,-st], ArrowDown:[0,st]}[e.key]; snap();
+    if (multiActive()){ multiNudge(dv); return; }   // v3.25
     const o = P(vp,[0,0]), d = P(vp, dv); a.p = a.p.map(q => [q[0]+d[0]-o[0], q[1]+d[1]-o[1]]); drawAnnots(p.id);
   }
 });

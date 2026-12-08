@@ -18,7 +18,7 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '3.19';
+const APP_VERSION = '3.26';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
@@ -82,9 +82,14 @@ async function filesToPages(files){
     msg(`Lade ${f.name} …`);
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
-      const sid = await loadSource(bytes, f.name);
+      let sid = await loadSource(bytes, f.name), objs = null;
+      // v3.22: früher gespeicherte Zeichenobjekte wieder bearbeitbar machen (Quelle = bereinigte PDF ohne eingebrannte Striche)
+      try { const r = await PWObj.restore(sources[sid]);
+        if (r){ const old = sources[sid]; const nsid = await loadSource(r.bytes, f.name);
+          try { old.pdf.destroy(); } catch(e){} delete sources[sid]; sid = nsid; objs = r.pages; out.pwCount = (out.pwCount || 0) + r.count; } }
+      catch(e){ console.warn('Zeichenobjekte nicht wiederhergestellt, Datei bleibt wie gespeichert', e); }
       const n = sources[sid].pdf.numPages;
-      for (let i=0;i<n;i++){ const pg = {id:nid('p'), src:sid, idx:i, rot:0, annots:[]}; await pp(pg); out.push(pg); }
+      for (let i=0;i<n;i++){ const pg = {id:nid('p'), src:sid, idx:i, rot:0, annots: objs && objs[i] ? objs[i] : []}; await pp(pg); out.push(pg); }
     } catch(e){ console.error(e); alert(`„${f.name}“ konnte nicht geöffnet werden:\n${e.message||e}`); }
   }
   return out;
@@ -106,7 +111,8 @@ async function openFiles(files, handle){
   curId = pages[0].id; fitWidth(); await rebuild();
   $('#view').scrollTop = 0;
   if (search.q) runSearch(true);   // Suchbegriff gilt jetzt für die neue Datei
-  msg(`${files.length>1 ? files.length+' Dateien zusammengefügt' : files[0].name} – ${pages.length} Seiten.`);
+  const what = files.length>1 ? files.length+' Dateien zusammengefügt' : files[0].name;
+  msg(np.pwCount ? `${what} – ${pages.length} Seiten, ${np.pwCount} Zeichnungen wieder bearbeitbar.` : `${what} – ${pages.length} Seiten.`);   // v3.22
   if (typeof Autosave !== 'undefined') await Autosave.opened(files[0], pages[0].src);   // v3.12: ungesicherten Stand anbieten
 }
 async function insertFiles(files, afterId){
@@ -143,7 +149,7 @@ async function newDocument(fmt, landscape, n){
 }
 
 /* ---------- Rückgängig ---------- */
-function snap(){ undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true;
+function snap(){ multiKeep(); undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true;
   queueMicrotask(() => { updateButtons(); if (typeof Autosave !== 'undefined') Autosave.soon(); }); }   // v2.0: „Rückgängig“-Knopf sofort freigeben (blieb z. B. nach dem ersten Rechteck grau)
 async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
 async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }

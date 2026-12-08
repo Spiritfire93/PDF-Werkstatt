@@ -59,7 +59,17 @@ function onDbl(ev, id){
 }
 function deleteAnn(){
   if (!selAnn) return; const p = pageById(selAnn.pid); if (!p) return;
+  if (multiActive()){ multiDelete(); return; }   // v3.25
+  const a = p.annots[selAnn.i];
+  // v3.23: bearbeitete PDF-Zeile – nur den Text löschen, die Abdeckung bleibt. Vorher verschwand die Abdeckung mit,
+  // die Originalzeile war wieder da (sah aus, als springe der Text zurück und ließe sich nicht löschen).
+  if (a && a.t === 'text' && a.cover && !a.math && (a.text || '').trim()){
+    snap(); a.text = ''; ['colors', 'scr', 'cb', 'ci', 'cu', 'cz'].forEach(k => delete a[k]);
+    drawAnnots(selAnn.pid); updateButtons();
+    msg('Text gelöscht, die Originalzeile bleibt abgedeckt. Nochmal Entf = Originalzeile wiederherstellen.'); return;
+  }
   snap(); p.annots.splice(selAnn.i, 1); const id = selAnn.pid; selAnn = null; drawAnnots(id); updateButtons();
+  if (a && a.cover) msg('Originalzeile wiederhergestellt.');
 }
 
 /* ---------- Vorhandenen Text erkennen ---------- */
@@ -202,8 +212,18 @@ function colorsFromCanvas(cv, k, r){
   return {fg: toHex(fgc), bg: toHex(bgn)};
 }
 async function beginEditLine(id, hit, clickV){
-  const L = hit.ln, e = pageEls.get(id), p = pageById(id);
+  const p = pageById(id);
   await renderPage(id);
+  const {a, fi} = lineToAnn(id, hit.ln, hit.k);
+  snap();
+  p.annots.push(a); clearHover(id);
+  syncPropsFrom(a);
+  startEdit(id, p.annots.length-1, true, clickV);
+  msg(`Text bearbeiten – Originalschrift: ${fi.name || 'unbekannt'} → ersetzt durch ${stdFontName(a)}, ${a.size} pt.`);
+}
+// v3.26: Originalzeile → Textfeld mit Abdeckung (auch für den Auswahlrahmen, Seite muss gerendert sein)
+function lineToAnn(id, L, k){
+  const e = pageEls.get(id);
   const vr = lineViewRect(L, e.vp);
   const col = sampleColors(id, vr);
   const fi = fontInfo(id, L);
@@ -213,12 +233,8 @@ async function beginEditLine(id, hit, clickV){
   const cover = {p:[P(e.vp,[coverV.x, coverV.y]), P(e.vp,[coverV.x+coverV.w, coverV.y+coverV.h])], color: col.bg};
   // Grundlinie: Anfang der Zeile, in Ansicht ausgerichtet
   const b = V(e.vp, [L.x0, L.y0]);
-  snap();
-  const a = {t:'text', p:[P(e.vp, b)], text:L.str, size: Math.round(L.size*10)/10, fam:fi.fam, bold:fi.bold, ital:fi.ital, color: col.fg, cover, lineKey: hit.k, orig: L.str, srcFont: fi.name};
-  p.annots.push(a); clearHover(id);
-  syncPropsFrom(a);
-  startEdit(id, p.annots.length-1, true, clickV);
-  msg(`Text bearbeiten – Originalschrift: ${fi.name || 'unbekannt'} → ersetzt durch ${stdFontName(a)}, ${a.size} pt.`);
+  const a = {t:'text', p:[P(e.vp, b)], text:L.str, size: Math.round(L.size*10)/10, fam:fi.fam, bold:fi.bold, ital:fi.ital, color: col.fg, cover, lineKey: k, orig: L.str, srcFont: fi.name};
+  return {a, fi};
 }
 
 /* ---------- Text-Editor ---------- */
@@ -226,6 +242,7 @@ let editing = null; // {pid, i, ta, isNew}
 function startEdit(id, i, isNew, clickV){
   if (editing) commitEdit();
   const p = pageById(id), a = p.annots[i], e = pageEls.get(id);
+  multiKeep(a);   // v3.26: per Rahmen übernommene Zeile bleibt, sobald sie bearbeitet wird
   if (!isNew && !undoStackTopIsCurrent()) snap();
   // v3.14: weicher Umbruch bis zum rechten Rand auch für ältere eigene Texte (nicht für bearbeitete PDF-Zeilen)
   if (!a.math && !a.cover && a.lineKey === undefined && !a.wrapW && marginsOn){ const v1 = vpOf(p, 1), w = marginBox(v1, 1).x1 - V(v1, a.p[0])[0]; if (w > a.size * 2) a.wrapW = w; }
@@ -337,6 +354,7 @@ const DEFAULT_TEXT_SIZE = 12; let newTextSize = DEFAULT_TEXT_SIZE;
 function setSpell(ta, on){ ta.spellcheck = !!on; ta.lang = (typeof I18N !== 'undefined' && I18N.lang === 'en') ? 'en' : 'de'; }
 function applyProp(k, v, typing, whole){
   state[k] = v;
+  if (!editing && multiActive()){ multiApply(k, v); return; }   // v3.25: für alle gewählten Elemente
   const tgt = editing ? {pid:editing.pid, i:editing.i} : selAnn;
   if (!tgt){ if (k === 'size') newTextSize = v; return; }
   const a = pageById(tgt.pid)?.annots[tgt.i]; if (!a) return;

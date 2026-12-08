@@ -1,6 +1,6 @@
 # PDF-Werkstatt
 
-Version 3.19 · Offline-PDF-Bearbeitung als einzelne HTML-Datei für Windows (Edge oder Chrome).
+Version 3.26 · Offline-PDF-Bearbeitung als einzelne HTML-Datei für Windows (Edge oder Chrome).
 
 Alles läuft lokal im Browser: kein Server, kein Upload, keine Cloud, keine externen Dienste. Die PDF-Dateien
 verlassen den Rechner nie. Das Programm ist deshalb auch für vertrauliche oder lizenzierte Dokumente geeignet.
@@ -21,12 +21,21 @@ Empfohlen: Microsoft Edge oder Google Chrome. Nur dort gibt es den direkten Date
 - **Text:** vorhandenen PDF-Text bearbeiten, neuen Text schreiben mit weichem Umbruch in den DIN-5008-Rändern,
   Teilformatierung (fett, kursiv, unterstrichen, Farbe, Größe je Zeichen; ohne Markierung „ab jetzt“),
   Hoch-/Tiefstellen, Listen mit Punkten oder Nummern und Ebenen, Text drehen, Rechtschreibprüfung.
+  Automatische Aufzählung: „1.“ oder „1)“ bzw. „-“ oder „*“ am Zeilenanfang plus Leertaste startet eine Liste,
+  Rücktaste direkt danach macht wieder normalen Text daraus.
+  Eine bearbeitete PDF-Zeile lässt sich mit Entf leeren; ein zweites Entf holt die Originalzeile zurück.
+- **Mehrfachauswahl:** im Modus „🖱 Auswahl“ einen Rahmen aufziehen (erfasst eigene Elemente und Originalzeilen der PDF),
+  Strg/Umschalt+Klick zum Hinzufügen oder Entfernen, Strg+A für alle eigenen Elemente der Seite. Gemeinsam ändern:
+  Schrift, Größe, fett/kursiv/unterstrichen, Farbe, Strich; gemeinsam verschieben (Maus oder Pfeiltasten) und löschen.
 - **Formeln:** Vorlagen (Elektrotechnik), eigene Formeln, Brüche und Wurzeln, Rechner mit Einheiten und Vorsilben,
   Freihand-Formel mit Handschrift-Erkennung (offline).
 - **Tabellen:** Zeilen wachsen mit dem Inhalt, Umbruch auf die Folgeseite mit wiederholter Kopfzeile, Zeilen
   wandern zurück, wenn wieder Platz ist; Spalten einfügen/löschen wirkt in allen Teilen.
 - **Zeichnen & Markieren:** Stift, Textmarker, Formen erkennen, Radierer (eigene Elemente löschen, Original abdecken;
-  beim Speichern wird der abgedeckte Originaltext wirklich entfernt).
+  beim Speichern wird der abgedeckte Originaltext wirklich entfernt). Abteil „Farbe & Strich“ beim Zeichnen;
+  fertige Zeichnungen, Markierungen, Rechtecke, Maße und Winkel lassen sich anklicken und umfärben.
+  Ab Version 3.22 gespeicherte PDFs: Zeichnungen bleiben nach dem Speichern und erneuten Öffnen bearbeitbar
+  (die Daten liegen eingebettet in der PDF; Radierer-Abdeckungen bleiben eingebrannt).
 - **Messen:** Strecken und Winkel mit Maßstab und Kalibrierung.
 - **OCR:** Text in Scans erkennen (Tesseract, Deutsch und Englisch), unsichtbare Textebene beim Speichern.
 - **Sprachen:** Oberfläche in Deutsch und Englisch. „🌐 Übersetzen“ (ganze PDF offline übersetzen) braucht
@@ -59,7 +68,8 @@ node _build\build.js
   `handschrift.js`, `menus_patch.js`, `i18n_en.js`, `i18n_neu.js`) zusammen und legt eine Sicherung in `_archiv\` ab.
 - Version: `APP_VERSION` in `_build\src\app-1-basis.js`.
 - Vergleich zweier Stände: `node _build\vergleich.js <alt.html> <neu.html>`.
-- Browser-Tests (Edge headless, ohne Zusatzpakete): `node _build\test\cdp.js _build\test\t318.js`.
+- Browser-Tests (Edge headless, ohne Zusatzpakete): `node _build\test\cdp.js _build\test\t326.js`
+  (Tests `t312.js` bis `t326.js`; ab `t321.js` mit echten Maus- und Tastatureingaben).
   `t316.js` braucht zusätzlich das (hier nicht enthaltene) Zusatzprogramm „Foto zu PDF“ und `$env:PW_FILEACCESS='1'`.
 
 Neue Oberflächentexte werden auf Deutsch geschrieben und in `_build\i18n_neu.js` ins Englische übersetzt.

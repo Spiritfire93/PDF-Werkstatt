@@ -3,23 +3,28 @@
 function V(vp, pt){ return vp.convertToViewportPoint(pt[0], pt[1]); }
 function P(vp, v){ return vp.convertToPdfPoint(v[0], v[1]); }
 function vRect(vp, a, b){ const p = V(vp,a), q = V(vp,b); return {x:Math.min(p[0],q[0]), y:Math.min(p[1],q[1]), w:Math.abs(p[0]-q[0]), h:Math.abs(p[1]-q[1])}; }
+// v3.21: unsichtbare Klickbreite für Striche – mindestens 14 px, bei dicken Strichen 8 px mehr als sichtbar
+function hitW(a, scale){ return Math.max(14, a.w*scale + 8); }
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
 function annotSvg(svg, a, vp, scale, idx){
   const g = el('g', {class:'an'}, svg); if (idx !== undefined) g.dataset.i = idx;
   if (a.t === 'rect' || a.t === 'hl'){
     const r = vRect(vp, a.p[0], a.p[1]);
-    if (a.t === 'rect') el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:'transparent', stroke:a.color, 'stroke-width':a.w*scale}, g);
-    else if (a.t === 'hl') el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:a.color, 'fill-opacity':0.35, style:'mix-blend-mode:multiply'}, g);
+    // v3.21: Innenfläche als eigene Klickfläche (Klasse „area“) – Objekte darunter bleiben anklickbar (siehe hitAnn)
+    if (a.t === 'rect'){ el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:'transparent', class:'area'}, g);
+      el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:'none', stroke:a.color, 'stroke-width':a.w*scale}, g);
+      el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:'none', stroke:'transparent', 'stroke-width':hitW(a, scale)}, g); }
+    else if (a.t === 'hl') el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:a.color, 'fill-opacity':0.35, style:'mix-blend-mode:multiply', class:'area'}, g);
   } else if (a.t === 'line'){
     const p = V(vp,a.p[0]), q = V(vp,a.p[1]);
     el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round'}, g);
-    el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:'transparent', 'stroke-width':Math.max(10, a.w*scale)}, g);
+    el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:'transparent', 'stroke-width':hitW(a, scale), 'stroke-linecap':'round'}, g);
   } else if (a.t === 'ink'){
     const pts = a.p.map(pt => V(vp,pt).join(',')).join(' '), tag = a.closed ? 'polygon' : 'polyline';
     const at = {points:pts, fill:'none', stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
     if (a.op){ at['stroke-opacity'] = a.op; at.style = 'mix-blend-mode:multiply'; }   // Textmarker
     el(tag, at, g);
-    el(tag, {points:pts, fill:'none', stroke:'transparent', 'stroke-width':Math.max(10, a.w*scale)}, g);
+    el(tag, {points:pts, fill:'none', stroke:'transparent', 'stroke-width':hitW(a, scale), 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
   } else if (a.t === 'text' && a.math){
     const b = V(vp, a.p[0]), F = layFormula(a.text, a.size, screenMeas(a));
     el('rect', {x:b[0]-2, y:b[1] + F.top*scale - 2, width:Math.max(F.w*scale, 20) + 4, height:(F.bottom - F.top)*scale + 4, fill:'transparent', class:'txt'}, g);

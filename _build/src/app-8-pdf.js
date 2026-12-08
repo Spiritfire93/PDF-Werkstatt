@@ -258,7 +258,7 @@ async function buildPdf(list){
   const fonts = {}, imgs = {};
   const font = async n => fonts[n] || (fonts[n] = await out.embedFont(StandardFonts[STDKEY[n]]));
   let uni = null; const uniFont = async () => uni || (uni = await out.embedFont(b64bytes('d-unifont'), {subset:true}));
-  let warned = new Set(); const oldContentRefs = new Set();
+  let warned = new Set(), pwAny = false; const oldContentRefs = new Set();
   // Text schreiben: Zeichen, die die Standardschrift nicht kennt (Ω, ≤, ≥, Δ, √, …), mit eingebetteter Unicode-Schrift (DejaVu Sans)
   async function drawRuns(page, text, v1, bx, by, size, f, color, R, rt){   // rt = {b, rot}: v3.14 gedrehter Text
     const runs = [];
@@ -329,7 +329,11 @@ async function buildPdf(list){
       const bl = P(vo, [0, vo.height]);
       page.drawPage(ep, {x: bl[0], y: bl[1], width: vo.width, height: vo.height, rotate: degrees(pg.ocrR)});
     }
+    const pwList = pg.annots.filter(PWObj.keep);   // v3.22: Zeichenobjekte mit Daten einbetten (siehe zeichen-objekte.js)
+    PWObj.store(page, pwList); if (pwList.length) pwAny = true;
     for (const a of pg.annots){
+      const pwk = PWObj.keep(a); if (pwk) PWObj.begin(page);
+      try {
       if (a.t === 'rect' || a.t === 'hl'){
         const x = Math.min(a.p[0][0], a.p[1][0]), y = Math.min(a.p[0][1], a.p[1][1]), w = Math.abs(a.p[0][0]-a.p[1][0]), h = Math.abs(a.p[0][1]-a.p[1][1]);
         if (a.t === 'rect') page.drawRectangle({x, y, width:w, height:h, borderColor:hex2rgb(a.color), borderWidth:a.w});
@@ -387,8 +391,10 @@ async function buildPdf(list){
         const tl = V(v1, a.p[0]); const q = P(v1, [tl[0], tl[1] + a.ih]);
         page.drawImage(imgs[a.img], {x:q[0], y:q[1], width:a.iw, height:a.ih, rotate:degrees(R)});
       }
+      } finally { if (pwk) PWObj.end(page); }
     }
   }
+  PWObj.mark(out, pwAny);
   // Alte Inhaltsströme mit dem entfernten Text nicht mehr mitspeichern
   if (oldContentRefs.size){
     const used = new Set();
@@ -449,6 +455,7 @@ async function saveWith(name, type, produce, o = {}){
 async function busy(label, fn){ msg(label); document.body.style.cursor = 'progress'; try { return await fn(); } catch(e){ console.error(e); alert('Fehler: ' + (e.message||e)); } finally { document.body.style.cursor = ''; } }
 async function save(asNew){
   if (!pages.length) return; if (editing) commitEdit();
+  multiDrop([]);   // v3.26: nur gewählte, nicht geänderte PDF-Zeilen bleiben Original
   const quick = !asNew && !!quickHandle;
   await busy('Speichere …', async () => { const r = await saveWith(docName === 'Neues Dokument' ? (typeof I18N !== 'undefined' ? I18N.t(docName) : docName) + '.pdf' : docName.replace(/_bearbeitet$/i, '') + '_bearbeitet.pdf', 'application/pdf', () => buildPdf(pages), {quick, remember:true});
     if (r){ dirty = false; if (typeof Autosave !== 'undefined') Autosave.clean(); const t = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});

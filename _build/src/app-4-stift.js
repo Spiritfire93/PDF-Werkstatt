@@ -86,7 +86,8 @@ function drawAnnots(id){
   search.hits.forEach((h, k) => { if (h.pid !== id) return;
     const pts = h.quad.map(q => V(e.vp, q)), xs = pts.map(q=>q[0]), ys = pts.map(q=>q[1]);
     el('rect', {x:Math.min(...xs), y:Math.min(...ys), width:Math.max(...xs)-Math.min(...xs), height:Math.max(...ys)-Math.min(...ys), class:'hit' + (k === search.cur ? ' cur' : '')}, svg); });
-  if (selAnn && selAnn.pid === id && p.annots[selAnn.i]){
+  if (multiActive() && multi.pid === id) multiDraw(svg, p, e);   // v3.25: Mehrfachauswahl, ohne Anfasser
+  else if (selAnn && selAnn.pid === id && p.annots[selAnn.i]){
     const g = svg.querySelector(`g[data-i="${selAnn.i}"]`); const bb = annBox(p.annots[selAnn.i], e.vp, g);
     el('rect', {x:bb.x-3, y:bb.y-3, width:bb.w+6, height:bb.h+6, class:'selbox'}, svg);
     const sa = p.annots[selAnn.i];

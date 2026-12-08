@@ -36,8 +36,10 @@ function selLineStarts(ta){
 // v3.14: Tab / Umschalt+Tab = Punkt ein-/ausrücken, Strg+Umschalt+8 = Punkte, Strg+Umschalt+7 = Nummern
 function listKey(ev, ta){
   const ctrl = ev.ctrlKey || ev.metaKey;
+  if (ta._autoList && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key) && autoListUndo(ev, ta)) return true;   // v3.24
   if (ctrl && ev.shiftKey && !ev.altKey && (ev.code === 'Digit8' || ev.code === 'Digit7')){ ev.preventDefault(); ev.stopPropagation(); toggleList(ev.code === 'Digit7' ? 'num' : 'dot'); return true; }
   const v = ta.value, c = ta.selectionStart, ls = v.lastIndexOf('\n', c - 1) + 1;
+  if (autoList(ev, ta, v, c, ls)) return true;
   if (ev.key === 'Tab' && !ctrl && !ev.altKey){
     const starts = selLineStarts(ta).filter(st => /^( *)(• |\d+\. )/.test(v.slice(st)));
     if (!starts.length) return false;
@@ -57,6 +59,29 @@ function listKey(ev, ta){
   else if (ctrl) ta.setRangeText('\n' + ' '.repeat(it.lead + it.mark.length), c, ta.selectionEnd, 'end');
   else ta.setRangeText('\n' + pre + (it.mark === '• ' ? '• ' : (parseInt(it.mark) + 1) + '. '), c, ta.selectionEnd, 'end');
   renumberList(ta); ta.dispatchEvent(new Event('input')); return true;
+}
+// v3.24: automatische Listen-Erkennung am Zeilenanfang: „1.“ / „1)“ + Leertaste oder Tab = Nummern, „-“ / „*“ + Leertaste = Punkte.
+// Gilt nur, wenn vor dem Cursor in der Zeile nichts anderes steht (Einrückung = Ebene). Strg+Z = rückgängig.
+function autoList(ev, ta, v, c, ls){
+  if ((ev.key !== ' ' && ev.key !== 'Tab') || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ta.selectionEnd !== c) return false;
+  const m = /^( *)(?:(\d+)[.)]|([-*]))$/.exec(v.slice(ls, c));
+  if (!m || (ev.key === 'Tab' && (m[3] || (editing && editing.cell)))) return false;   // Tab in Tabellenzellen = nächste Zelle
+  if (/^( *)(• |\d+\. )/.test(v.slice(ls)) ) return false;   // schon eine Listenzeile
+  ev.preventDefault(); ev.stopPropagation();
+  ta.setRangeText(m[3] ? '• ' : m[2] + '. ', ls + m[1].length, c, 'end');
+  renumberList(ta); ta.dispatchEvent(new Event('input'));
+  msg((m[3] ? 'Aufzählung' : 'Nummerierung') + ' automatisch gestartet: Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende. Rücktaste direkt danach = zurück zu normalem Text.');
+  ta._autoList = {pos: ta.selectionStart, ls: ls + m[1].length, raw: v.slice(ls + m[1].length, c) + (ev.key === 'Tab' ? '\t' : ' ')};
+  return true;
+}
+// Rücktaste direkt nach der automatischen Erkennung: Listenzeichen wieder in den getippten Text zurückverwandeln
+function autoListUndo(ev, ta){
+  const u = ta._autoList; ta._autoList = null;
+  if (!u || ev.key !== 'Backspace' || ta.selectionStart !== u.pos || ta.selectionEnd !== u.pos) return false;
+  ev.preventDefault(); ev.stopPropagation();
+  // „1. “ mit normalem Leerzeichen wäre wieder eine Listenzeile → geschütztes Leerzeichen
+  ta.setRangeText(u.raw.replace(/[\t ]$/, /^\d/.test(u.raw) ? ' ' : ' '), u.ls, u.pos, 'end'); renumberList(ta); ta.dispatchEvent(new Event('input'));
+  msg('Normaler Text statt Liste.'); return true;
 }
 // Knopf „• Liste“ / „1. Liste“: Punkte bzw. Nummern für die Zeile(n) am Cursor ein-/ausschalten
 function toggleList(kind = 'dot'){ setList(kind, null); }

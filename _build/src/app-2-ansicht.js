@@ -100,6 +100,7 @@ function updateButtons(){
   $('#tableProps').style.display = tg ? 'inline-flex' : 'none';
   if (tg){ const a = pageById(tg.pid)?.annots[tg.i]; $('#tableProps [data-tbl="head"]').classList.toggle('on', !!(a && a.head));
     $('#tableProps [data-tbl="repHead"]').classList.toggle('on', !!(a && a.head && a.repHead !== false)); }   // v3.15
+  if (window.syncFontProps) syncFontProps();   // v3.20: Abteil „Schrift & Farbe“ auch bei ausgewähltem Zeichenobjekt
 }
 $('#view').addEventListener('scroll', () => {
   const v = $('#view'), mid = v.scrollTop + v.clientHeight/3;

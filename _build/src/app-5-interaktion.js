@@ -16,8 +16,8 @@ function setTool(t){
   $('#mModeDist').classList.toggle('on', t === 'measure'); $('#mModeAng').classList.toggle('on', t === 'angle');
   $('#mModeDist').style.display = $('#mModeAng').style.display = t === 'line' ? 'none' : '';
   $$('#toolrow [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-  if (t !== 'select' && t !== 'place'){ selAnn = null; pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); }
-  msg({select:'Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten.',
+  if (t !== 'select' && t !== 'place'){ multiDrop([]); selAnn = null; pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); }
+  msg({select:'Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten. Mehrere: Rahmen aufziehen, Strg/Umschalt+Klick oder Strg+A.',
        edit:'Text bearbeiten: Fahre über eine Textzeile und klicke sie an. Strg+Enter oder Klick daneben = fertig.',
        text:'Text hinzufügen: Auf die Seite klicken und schreiben.',
        formula:'Formel: Auf die Seite klicken und tippen. a/b oder (Zähler)/(Nenner) wird zum Bruch, √(x) bzw. \\sqrt( zur Wurzel mit Strich. Esc = fertig.', hl:'Markieren: Rahmen über den Text ziehen.',
@@ -27,7 +27,15 @@ function setTool(t){
        measure:'Messen: Von Punkt zu Punkt ziehen. Magnet rastet in der gewählten Richtung ein, Umschalt = immer einrasten. Maßstab gilt für neue Maße und die Maße der aktuellen Seite.', place:'Bild platzieren: Auf die Seite klicken (oder Rahmen aufziehen).'}[t] || '');
   updateButtons();
 }
-function hitAnn(ev){ const g = ev.target.closest && ev.target.closest('g.an'); return g ? +g.dataset.i : -1; }
+function hitAnn(ev){
+  const g = ev.target.closest && ev.target.closest('g.an'); if (!g) return -1;
+  // v3.21: Klick in eine Fläche (Rechteck-Inneres, Markierung) → ein Strich/Text darunter hat Vorrang (sonst nicht mehr wählbar)
+  if (ev.target.classList && ev.target.classList.contains('area') && ev.clientX !== undefined && document.elementsFromPoint){
+    for (const t of document.elementsFromPoint(ev.clientX, ev.clientY)){
+      const h = t.closest && t.closest('g.an');
+      if (h && h !== g && h.parentNode === g.parentNode && !t.classList.contains('area')) return +h.dataset.i; } }
+  return +g.dataset.i;
+}
 
 let drag = null, lastDown = null;
 let pendingResult = null;   // v3.13: Ergebnis („= 1,50“), das hinter die nächste gesetzte Formel kommt
@@ -44,8 +52,13 @@ function onPointerDown(ev, id){
     if (ev.target.dataset.rot){ startRotate(ev, id); return; }   // v3.14: Text drehen
     if (ev.target.dataset.handle){ startDrag(ev, id, 'resize'); return; }
     if (ev.target.dataset.colb || ev.target.dataset.rowb){ startBorderDrag(ev, id, ev.target.dataset.colb ? 'col' : 'row', +(ev.target.dataset.colb || ev.target.dataset.rowb)); return; }
-    const i = hitAnn(ev);
-    if (i < 0){ selAnn = null; drawAnnots(id); updateButtons(); return; }
+    let i = hitAnn(ev); const add = ev.ctrlKey || ev.metaKey || ev.shiftKey;
+    // v3.25: leere Stelle = Auswahlrahmen aufziehen (Finger scrollen weiter), Strg/Umschalt+Klick = hinzufügen/entfernen
+    if (i < 0){ if (ev.pointerType !== 'touch'){ ev.preventDefault(); startBand(ev, id, add); return; } multiDrop([]); multi = null; selAnn = null; drawAnnots(id); updateButtons(); return; }
+    if (add){ lastDown = null; multiToggle(id, i); return; }
+    if (multiActive() && multi.pid === id && multi.ids.has(i)){ lastDown = {pid:id, i, t:Date.now()}; startMultiDrag(ev, id, i); return; }
+    { const a = p.annots[i]; if (multiDrop([a])) i = p.annots.indexOf(a); }   // v3.26: nicht geänderte, per Rahmen übernommene PDF-Zeilen zurück
+    multi = null;
     // Doppelklick auf Text = bearbeiten (eigene Erkennung, weil das SVG beim ersten Klick neu gezeichnet wird)
     const now = Date.now();
     if (lastDown && lastDown.pid === id && lastDown.i === i && now - lastDown.t < 450){

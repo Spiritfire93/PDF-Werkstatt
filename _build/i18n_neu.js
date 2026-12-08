@@ -1,5 +1,7 @@
 // ===== Neue Texte ab v3.12 (Deutsch -> Englisch), ergänzen I18N_DATA =====
 Object.assign(I18N_DATA, {
+  // v3.22 Zeichenobjekte nach dem Öffnen wieder bearbeitbar
+  "{0} – {1} Seiten, {2} Zeichnungen wieder bearbeitbar.": "{0} – {1} pages, {2} drawings editable again.",
   // v3.12 Autosave
   "Für diese PDF gibt es einen ungesicherten Bearbeitungsstand vom {0}.": "There is an unsaved editing state for this PDF from {0}.",
   "Wiederherstellen? (Abbrechen = Datei ohne diese Änderungen öffnen)": "Restore it? (Cancel = open the file without these changes)",
@@ -95,4 +97,20 @@ Object.assign(I18N_DATA, {
   "Spalte {0} eingefügt ({1} Spalten). Breite der Tabelle bleibt – ggf. an der Ecke unten rechts größer ziehen. Auch in den Fortsetzungen auf den anderen Seiten.": "Column inserted {0} ({1} columns). The table width stays the same – drag the bottom-right corner to enlarge if needed. Also in the continuations on the other pages.",
   "Seite {0} ist jetzt leer (sie wurde für die Tabelle angehängt). Seite löschen?": "Page {0} is now empty (it was added for the table). Delete the page?",
   "Leere Seite gelöscht. Strg+Z = rückgängig.": "Empty page deleted. Ctrl+Z = undo.",
+  // v3.23 bearbeitete PDF-Zeile löschen
+  "Text gelöscht, die Originalzeile bleibt abgedeckt. Nochmal Entf = Originalzeile wiederherstellen.": "Text deleted, the original line stays covered. Press Del again = restore the original line.",
+  "Originalzeile wiederhergestellt.": "Original line restored.",
+  // v3.24 automatische Listen
+  "Aufzählung": "Bullet list",
+  "Nummerierung": "Numbered list",
+  "{0} automatisch gestartet: Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende. Rücktaste direkt danach = zurück zu normalem Text.": "{0} started automatically: Enter = new item, Ctrl+Enter = new line in the same item, Tab / Shift+Tab = indent/outdent, Enter in an empty item = end. Backspace right after = back to normal text.",
+  "Normaler Text statt Liste.": "Normal text instead of a list.",
+  // v3.25 Mehrfachauswahl
+  "{0} Elemente gewählt: Schrift, Größe, Farbe und Strich gelten für alle. Ziehen oder Pfeiltasten = verschieben, Entf = löschen, Strg/Umschalt+Klick = hinzufügen/entfernen.": "{0} items selected: font, size, colour and line apply to all. Drag or arrow keys = move, Del = delete, Ctrl/Shift+click = add/remove.",
+  "1 Element gewählt.": "1 item selected.",
+  "Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten. Mehrere: Rahmen aufziehen, Strg/Umschalt+Klick oder Strg+A.": "Select: click items, drag them, delete with Del. Double-click text = edit. Several: drag a frame, Ctrl/Shift+click or Ctrl+A.",
+  "Auf dieser Seite gibt es keine eigenen Elemente.": "There are no own items on this page.",
+  "Im Rahmen liegt kein Element. Elemente müssen größtenteils im Rahmen liegen.": "No item inside the frame. Items must lie mostly inside the frame.",
+  "{0} Elemente gelöscht (bei {1} bearbeiteten PDF-Zeilen bleibt die Abdeckung). Strg+Z = rückgängig.": "{0} items deleted (the cover stays for {1} edited PDF lines). Ctrl+Z = undo.",
+  "{0} Elemente gelöscht. Strg+Z = rückgängig.": "{0} items deleted. Ctrl+Z = undo.",
 });

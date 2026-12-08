@@ -2,11 +2,12 @@
 "use strict";
 /* v3.2/v3.3: Menüband in zwei Zeilen.
    Zeile 1 (#toolrow): alle Gruppen als Dropdown-Menüs, ganz rechts die Suche.
-   Zeile 2 (#proprow): Schnellzugriff (Text bearbeiten, Text hinzufügen, Stift) und die Optionen des gerade aktiven
+   Zeile 2 (#proprow): Schnellzugriff (Auswahl, Text bearbeiten, Text hinzufügen, Stift …) und die Optionen des gerade aktiven
    Werkzeugs (Stift, Messen), rechts Hilfe und Sprache. Die Knöpfe selbst (IDs, Funktionen, Tastenkürzel) bleiben unverändert, sie werden nur
    umgehängt. Die Werkzeug-Knöpfe bleiben in #toolrow, weil das Programm dort die Markierung „aktiv“ setzt. */
 (() => {
-  const NAMES = ['Datei', 'Bearbeiten & Seiten', 'Text', 'Formeln', 'Stift & Zeichnen', 'Einfügen', 'Messen', 'Schrift', 'Ansicht', 'Tabelle'];
+  // v3.22: Menü „Text“ entfällt (Auswahl, Text bearbeiten, Text hinzufügen liegen im Schnellzugriff)
+  const NAMES = ['Datei', 'Bearbeiten & Seiten', 'Formeln', 'Stift & Zeichnen', 'Einfügen', 'Messen', 'Schrift', 'Ansicht', 'Tabelle'];
   const STAY = ['Schrift'];   // Einstellungs-Menü (Schrift & Farbe) bleibt beim Klicken offen
   const top = document.getElementById('toolrow'), low = document.getElementById('proprow');
   const capOf = g => g.querySelector(':scope > .gcap'), nameOf = g => (capOf(g) || {}).textContent?.trim();
@@ -16,8 +17,8 @@
   // Inhalte der Einstellungs-Menüs in Zeilen ordnen
   row($1('#pBold'), $1('#pItal'), $1('#pUnder'), $1('#pSup'), $1('#pSub'));
   row($1('#pList'), $1('#pNum'));
-  row($1('#pColor'), $1('#pSwatches'));
-  row($1('#pWidth').previousElementSibling, $1('#pWidth'));
+  row($1('#pColor'), $1('#pSwatches')).classList.add('drawkeep');   // v3.20: bleibt beim Zeichnen sichtbar
+  row($1('#pWidth').previousElementSibling, $1('#pWidth')).classList.add('drawkeep');
   row($1('#bZoomOut'), $1('#zoomLbl'), $1('#bZoomIn'));
 
   /* --- Zeile 1: Dropdowns --- */
@@ -51,7 +52,7 @@
   q.innerHTML = '<span class="gcap">Schnellzugriff</span>';
   const pairs = [];
   // v3.12: zusätzlich „Formel“ und „Tabelle einfügen“ (Werkzeuge) sowie „• Liste“ (Knopf)
-  for (const t of ['edit', 'text', 'formula', 'table', 'list', 'ink']){
+  for (const t of ['select', 'edit', 'text', 'formula', 'table', 'list', 'ink']){   // v3.22: + Auswahl
     const o = t === 'list' ? $1('#pList') : $1('#toolrow [data-tool="' + t + '"]'); if (!o) continue;
     const c = o.cloneNode(true);
     c.removeAttribute('data-tool'); c.removeAttribute('id'); c.dataset.qtool = t;
@@ -72,6 +73,7 @@
     HW.onChange(o => hw.classList.toggle('on', o)); $1('#inkProps').append(hw);
   }
   low.prepend(q);
+  if (groups['Text']) groups['Text'].style.display = 'none';   // v3.22: Knöpfe bleiben für setTool im DOM, Menü unsichtbar
 
   /* --- v3.12: Abteil „Schrift & Farbe“ rechts neben dem Schnellzugriff (bei Text bearbeiten/hinzufügen oder offenem Textfeld).
      Die Bedienelemente des Menüs „Schrift & Farbe“ werden dafür hierher umgehängt und danach zurück. --- */
@@ -99,14 +101,23 @@
   }
   fp.append(fpBox, pre); q.after(fp);
   let fontHere = false;
+  const DRAW = ['ink', 'hl', 'rect', 'line'];   // v3.20: Zeichen-Werkzeuge = Typen der Zeichenobjekte
   const syncFont = () => {
     if (!fontM) return;
-    const on = tool === 'edit' || tool === 'text' || !!editing;
+    // v3.20: auch bei den Zeichen-Werkzeugen und bei ausgewähltem Zeichenobjekt (zum schnellen Umfärben)
+    const selA = selAnn && pageById(selAnn.pid)?.annots[selAnn.i];
+    const on = tool === 'edit' || tool === 'text' || !!editing || DRAW.includes(tool)
+      || (tool === 'select' && !!selA && (DRAW.includes(selA.t) || selA.t === 'measure' || selA.t === 'angle'));   // v3.21: auch Maße/Winkel umfärben
     if (!on && fp.contains(document.activeElement)) return;   // gerade in Größe/Farbe tippen: Abteil nicht wegziehen
     if (on && !fontHere){ fpBox.append(...fontM.childNodes); gFont.style.display = 'none'; fontHere = true; }
     else if (!on && fontHere){ fontM.append(...fpBox.childNodes); gFont.style.display = ''; fontHere = false; }
     fp.style.display = on ? 'inline-flex' : 'none';
+    // v3.20: beim Zeichnen nur Farbe und Strich zeigen (Schriftknöpfe und Vorlagen ausblenden, Zeile bleibt kurz)
+    const textOn = tool === 'edit' || tool === 'text' || !!editing;
+    const dm = on && !textOn;
+    if (dm !== fp.classList.contains('drawmode')){ fp.classList.toggle('drawmode', dm); capOf(fp).textContent = dm ? 'Farbe & Strich' : 'Schrift & Farbe'; }   // nur bei Wechsel (Übersetzung bleibt)
   };
+  window.syncFontProps = syncFont;   // v3.20: wird von updateButtons() bei Auswahlwechsel aufgerufen
   document.addEventListener('focusin', () => setTimeout(syncFont, 0));
   document.addEventListener('focusout', () => setTimeout(syncFont, 150));
   const syncQuick = () => pairs.forEach(([o, c]) => { c.classList.toggle('on', o.classList.contains('on')); c.disabled = o.disabled; });
