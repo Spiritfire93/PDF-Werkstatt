@@ -259,6 +259,7 @@ async function buildPdf(list){
   const font = async n => fonts[n] || (fonts[n] = await out.embedFont(StandardFonts[STDKEY[n]]));
   let uni = null; const uniFont = async () => uni || (uni = await out.embedFont(b64bytes('d-unifont'), {subset:true}));
   let warned = new Set(), pwAny = false; const oldContentRefs = new Set();
+  const pwCtx = {doc: out, imgs: new Map()}, fieldItems = [];   // v3.28: Bilder je Datei einmal; Formularfelder am Ende
   // Text schreiben: Zeichen, die die Standardschrift nicht kennt (Ω, ≤, ≥, Δ, √, …), mit eingebetteter Unicode-Schrift (DejaVu Sans)
   async function drawRuns(page, text, v1, bx, by, size, f, color, R, rt){   // rt = {b, rot}: v3.14 gedrehter Text
     const runs = [];
@@ -330,7 +331,7 @@ async function buildPdf(list){
       page.drawPage(ep, {x: bl[0], y: bl[1], width: vo.width, height: vo.height, rotate: degrees(pg.ocrR)});
     }
     const pwList = pg.annots.filter(PWObj.keep);   // v3.22: Zeichenobjekte mit Daten einbetten (siehe zeichen-objekte.js)
-    PWObj.store(page, pwList); if (pwList.length) pwAny = true;
+    PWObj.store(page, pwList, pwCtx); if (pwList.length) pwAny = true;
     for (const a of pg.annots){
       const pwk = PWObj.keep(a); if (pwk) PWObj.begin(page);
       try {
@@ -385,6 +386,10 @@ async function buildPdf(list){
         const bl = P(v1, [G.lx - G.lw/2 - 2, G.ly + G.fs*0.3]), tr = P(v1, [G.lx + G.lw/2 + 2, G.ly - G.fs*0.95]);
         page.drawRectangle({x:Math.min(bl[0],tr[0]), y:Math.min(bl[1],tr[1]), width:Math.abs(bl[0]-tr[0]), height:Math.abs(bl[1]-tr[1]), color:rgb(1,1,1), opacity:0.85});
         const q = P(v1, [G.lx - w/2, G.ly]); page.drawText(lab, {x:q[0], y:q[1], size:G.fs, font:fB, color:col, rotate:degrees(R)});
+      } else if (a.t === 'area' || a.t === 'count'){   // v3.28
+        await pdfMeasureExtra(page, a, v1, R, list, font);
+      } else if (a.t === 'field'){   // v3.28: Formularfelder erst nach allen Seiten anlegen
+        fieldItems.push({page, a, R});
       } else if (a.t === 'img'){
         const url = store[a.img]; if (!url) continue;
         if (!imgs[a.img]){ const bytes = await (await fetch(url)).arrayBuffer(); imgs[a.img] = url.startsWith('data:image/png') ? await out.embedPng(bytes) : await out.embedJpg(bytes); }
@@ -394,6 +399,7 @@ async function buildPdf(list){
       } finally { if (pwk) PWObj.end(page); }
     }
   }
+  await pdfFields(out, fieldItems);   // v3.28
   PWObj.mark(out, pwAny);
   // Alte Inhaltsströme mit dem entfernten Text nicht mehr mitspeichern
   if (oldContentRefs.size){
@@ -428,7 +434,7 @@ async function writeTarget(tgt, bytes, name, type){
       const ext = type === 'application/zip' ? '.zip' : '.pdf', nm = tgt.handle.name;
       const want = nm.replace(/(\.(pdf|zip))+$/i, '') + ext;
       if (!tgt.quick && nm !== want && tgt.handle.move){ try { await tgt.handle.move(want); } catch(e){ console.warn('Umbenennen nicht möglich', e); } }
-      if (type === 'application/pdf') srcHandle = tgt.handle;   // nächstes Speichern startet wieder hier
+      if (type === 'application/pdf'){ srcHandle = tgt.handle; Recent.add(tgt.handle); }   // nächstes Speichern startet wieder hier; v3.28: Zuletzt-Liste
       if (tgt.remember){ quickHandle = tgt.handle; updateSaveTitle(); }
       return tgt.handle.name;
     }

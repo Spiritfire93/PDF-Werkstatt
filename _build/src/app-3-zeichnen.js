@@ -71,7 +71,8 @@ function annotSvg(svg, a, vp, scale, idx){
   } else if (a.t === 'img'){
     const tl = V(vp, a.p[0]);
     el('image', {href:store[a.img], x:tl[0], y:tl[1], width:a.iw*scale, height:a.ih*scale, preserveAspectRatio:'none'}, g);
-  }
+  } else if (a.t === 'area' || a.t === 'count') measureExtraSvg(g, a, vp, scale);   // v3.28: messen-flaeche.js
+  else if (a.t === 'field') fieldSvg(g, a, vp, scale);   // v3.28: formularfelder.js
   return g;
 }
 /* ---------- Formeln: Bruch und Wurzel ---------- */
@@ -310,7 +311,8 @@ function showMeasureCfg(sc, un){
 // neuen Maßstab übernehmen: für das gewählte Maß – sonst für alle Maße der aktuellen Seite – und für alle neuen Maße
 function applyMeasureCfg(){
   const sel = selAnn && pageById(selAnn.pid)?.annots[selAnn.i];
-  const list = sel && sel.t === 'measure' ? [sel] : (pageById(curId)?.annots || []).filter(a => a.t === 'measure');
+  const isM = a => a.t === 'measure' || a.t === 'area';   // v3.28: Flächen haben ebenfalls einen Maßstab
+  const list = sel && isM(sel) ? [sel] : (pageById(curId)?.annots || []).filter(isM);
   if (list.some(a => a.sc !== measureCfg.scale || a.un !== measureCfg.unit)){ snap(); list.forEach(a => { a.sc = measureCfg.scale; a.un = measureCfg.unit; }); }
   refreshMeasures();
   return list.length;
@@ -325,7 +327,7 @@ function measureGeom(a, vp, scale){
   const lx = (A[0]+B[0])/2 + nx*up*off*(Math.abs(ny) < 0.2 ? 3 : 1), ly = (A[1]+B[1])/2 + ny*up*off;
   return {a:A, b:B, ticks:[[[A[0]-nx*t, A[1]-ny*t],[A[0]+nx*t, A[1]+ny*t]], [[B[0]-nx*t, B[1]-ny*t],[B[0]+nx*t, B[1]+ny*t]]], label, fs, lw, lx, ly};
 }
-function refreshMeasures(){ pages.forEach(p => { if (p.annots.some(a => a.t === 'measure')) drawAnnots(p.id); }); }
+function refreshMeasures(){ pages.forEach(p => { if (p.annots.some(a => a.t === 'measure' || a.t === 'area')) drawAnnots(p.id); }); }
 const cfgMsg = n => msg(`Maßstab 1:${measureCfg.scale.toLocaleString('de-DE', {maximumFractionDigits:2})}, ${measureCfg.unit} – gilt für neue Messungen` + (n ? ` und ${n === 1 && selAnn ? 'das gewählte Maß' : 'die ' + n + ' Maß(e) auf dieser Seite'}.` : '.'));
 $('#mScale').onchange = e => { measureCfg.scale = +e.target.value; cfgMsg(applyMeasureCfg()); };
 $('#mUnit').onchange = e => { measureCfg.unit = e.target.value; cfgMsg(applyMeasureCfg()); };
@@ -342,7 +344,7 @@ function finishCalibration(a){
   const unit = (m[2] || measureCfg.unit).toLowerCase(), realMm = +m[1] * (unit === 'm' ? 1000 : unit === 'cm' ? 10 : 1);
   showMeasureCfg(realMm / paperMm, unit);
   // gilt für die Kalibrierlinie und alle Maße auf derselben Seite (ohne Rückgängig-Eintrag: die Linie selbst ist schon einer)
-  const pg = pages.find(p => p.annots.includes(a)); (pg ? pg.annots : [a]).forEach(m => { if (m.t === 'measure'){ m.sc = measureCfg.scale; m.un = measureCfg.unit; } });
+  const pg = pages.find(p => p.annots.includes(a)); (pg ? pg.annots : [a]).forEach(m => { if (m.t === 'measure' || m.t === 'area'){ m.sc = measureCfg.scale; m.un = measureCfg.unit; } });
   refreshMeasures(); msg(`Kalibriert: Maßstab 1:${measureCfg.scale.toLocaleString('de-DE', {maximumFractionDigits:2})} – gilt für diese Seite und alle neuen Messungen.`);
 }
 

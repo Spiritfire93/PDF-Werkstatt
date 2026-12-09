@@ -157,6 +157,7 @@ function lineAt(id, v){
 }
 async function onHover(ev, id){
   if (tool === 'angle' && angleMove(ev, id)) return;
+  if (tool === 'area' && areaMove(ev, id)) return;   // v3.28
   if (tool !== 'edit' || editing) return clearHover(id);
   if (!linesCache[id]){ linesCache[id] = []; linesCache[id] = await textLines(id); }
   const hit = lineAt(id, vpt(ev, id)); const svg = pageEls.get(id)?.svg; if (!svg) return;
@@ -340,7 +341,7 @@ let rsT; function refreshSearchSoon(){ clearTimeout(rsT); rsT = setTimeout(() =>
 // Werkzeugleiste zeigt die Eigenschaften des gewählten Elements – und genau diese gelten dann auch für das nächste neue Element
 function syncPropsFrom(a){
   $('#pMath').classList.toggle('on', !!(a.t === 'text' && a.math));
-  if (a.t === 'text' || a.t === 'table'){ $('#pFam').value = state.fam = a.fam||'sans'; $('#pSize').value = state.size = a.size; state.bold = !!a.bold; state.ital = !!a.ital; setTog('#pBold', a.bold); setTog('#pItal', a.ital); setTog('#pUnder', a.under); }
+  if (a.t === 'text' || a.t === 'table'){ $('#pFam').value = state.fam = a.fam||'sans'; $('#pSize').value = state.size = (a.t === 'text' && a.cz && a.cz[0] != null) ? a.cz[0] : a.size; /* v3.29: Größe des ersten Zeichens */ state.bold = !!a.bold; state.ital = !!a.ital; setTog('#pBold', a.bold); setTog('#pItal', a.ital); setTog('#pUnder', a.under); }
   if (a.color && a.t !== 'measure' && a.t !== 'angle' && a.t !== 'hl') $('#pColor').value = state.color = a.color;
   if (a.w && a.t !== 'measure' && a.t !== 'angle'){ const w0 = a.op ? Math.max(0.5, a.w/4) : a.w, sel = $('#pWidth'), v = String(w0); if (![...sel.options].some(o => o.value === v)){ const o = document.createElement('option'); o.textContent = v; sel.append(o); } sel.value = v; state.width = w0; }
   if (a.t === 'measure') showMeasureCfg(a.sc ?? measureCfg.scale, a.un ?? measureCfg.unit);
@@ -349,7 +350,7 @@ function syncPropsFrom(a){
 function setTog(s, on){ $(s).classList.toggle('on', !!on); }
 let lastProp = null;
 // v3.12: Standardschriftgröße für neuen Text (übernimmt nicht die Größe eines zuvor bearbeiteten PDF-Textes)
-const DEFAULT_TEXT_SIZE = 12; let newTextSize = DEFAULT_TEXT_SIZE;
+const DEFAULT_TEXT_SIZE = 10; let newTextSize = DEFAULT_TEXT_SIZE;   // v3.29: 12 → 10
 // v3.12: native Rechtschreibprüfung in der Sprache der Oberfläche (offline über den Browser)
 function setSpell(ta, on){ ta.spellcheck = !!on; ta.lang = (typeof I18N !== 'undefined' && I18N.lang === 'en') ? 'en' : 'de'; }
 function applyProp(k, v, typing, whole){
@@ -383,7 +384,7 @@ function applyProp(k, v, typing, whole){
 $('#pFam').onchange = e => applyProp('fam', e.target.value);
 // Größe sofort beim Tippen/Pfeilklick übernehmen (nicht erst beim Verlassen des Feldes – sonst landete sie beim nächsten Text)
 $('#pSize').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 2 && v <= 400) applyProp('size', v, true); };
-$('#pSize').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); applyProp('size', Math.max(2, v || 12)); $('#pSize').value = Math.max(2, v || 12); };
+$('#pSize').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); applyProp('size', Math.max(2, v || DEFAULT_TEXT_SIZE)); $('#pSize').value = Math.max(2, v || DEFAULT_TEXT_SIZE); };
 $('#pColor').oninput = e => { applyProp('color', e.target.value, true); markSwatch(); };
 // Schnellauswahl-Farben
 function markSwatch(){ const c = $('#pColor').value.toLowerCase(); $$('#pSwatches button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); }

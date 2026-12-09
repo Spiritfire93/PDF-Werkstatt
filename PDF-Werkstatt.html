@@ -219,6 +219,23 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
 #listMenu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:5px 10px;background:transparent}
 #listMenu button:hover{background:var(--accbg)}
 #listMenu button.on{font-weight:600;background:var(--accbg)}
+/* v3.28: Formularfelder, Zählen, zuletzt geöffnete Dateien */
+svg .fieldbox{fill:#3b82f6;fill-opacity:.07;stroke:#2563eb;stroke-width:1;stroke-dasharray:4 3}
+svg .fieldbox.chk{fill-opacity:.12}
+svg .fieldname{fill:#2563eb;fill-opacity:.85;pointer-events:none}
+svg .fieldval{fill:#475467;pointer-events:none}
+body.tool-area .page svg,body.tool-count .page svg,body.tool-field .page svg{cursor:crosshair}
+.cntinfo{display:inline-flex;gap:8px;align-items:center;margin-left:6px;font-weight:600}
+.cntinfo .cnt{display:inline-flex;gap:4px;align-items:center}
+.cntinfo .cnt i{display:inline-block;width:11px;height:11px;border-radius:50%}
+#recentList{pointer-events:auto;margin:18px auto 0;background:rgba(255,255,255,.96);color:var(--txt);border-radius:10px;padding:8px;min-width:320px;max-width:520px;text-align:left;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#recentList b{display:block;font-size:12px;color:var(--mut);margin:0 6px 4px;font-weight:600}
+#recentList .rrow{display:flex;gap:4px}
+#recentList .rfile{flex:1;text-align:left;border:0;background:transparent;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recentList .rfile:hover{background:var(--accbg)}
+#recentList .rdel{border:0;background:transparent;color:var(--mut);padding:4px 8px}
+#recentList .rdel:hover{color:#d92d20}
+#ctxMenu .rnone{padding:6px 10px;color:var(--mut);font-size:12.5px;max-width:280px}
 </style>
 </head>
 <body>
@@ -229,6 +246,7 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
     <span class="grp"><span class="gcap">Datei</span>
       <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">📄 Neu</button>
       <button id="bOpen" title="PDF öffnen (Strg+O)">📂 Öffnen</button>
+      <button id="bRecent" title="Zuletzt geöffnete oder gespeicherte PDFs (nur auf diesem Computer gemerkt)">🕘 Zuletzt geöffnet…</button>
       <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">➕ PDF einfügen…</button>
       <button id="bCam" title="Kamerafoto zu sauberer PDF (Zusatzprogramm „Foto zu PDF“): Seiten aufnehmen und nach der aktuellen Seite einfügen">📷 Kamera-Scan einfügen…</button>
       <button id="bSave" class="primary" title="Speichern (Strg+S)">💾 Speichern</button>
@@ -239,6 +257,9 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
       <button id="bUndo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
       <button id="bRedo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button>
       <button id="bDelAnn" title="Ausgewähltes Element (Text, Linie, Tabelle …) löschen (Entf)" disabled>✕ Element löschen</button>
+      <button id="bCopy" title="Gewählte Elemente kopieren (Strg+C, Ausschneiden: Strg+X)">⧉ Kopieren</button>
+      <button id="bPaste" title="Kopierte Elemente einfügen (Strg+V – auf einer anderen Seite an derselben Stelle). Text oder Bilder aus anderen Programmen: Strg+V">📋 Einfügen</button>
+      <button id="bDupAnn" title="Gewählte Elemente direkt daneben verdoppeln (Strg+D)">⧉ Element duplizieren</button>
     </span>
     <span class="grp"><span class="gcap">Seiten</span>
       <button id="bRotL" title="Ausgewählte Seite(n) nach links drehen">⟲ Links</button>
@@ -272,16 +293,19 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
       <button data-tool="table" title="Tabelle einfügen: Rahmen aufziehen. Danach: Rechtsklick auf die Tabelle = Zeilen/Spalten hinzufügen oder löschen">▦ Tabelle</button>
       <button id="bImg" title="Bild (PNG/JPG) einfügen">🖼 Bild</button>
       <button id="bSign" title="Unterschrift zeichnen und einfügen">✍ Unterschrift</button>
+      <button data-tool="field" title="PDF ausfüllbar machen: Felder erkennen lassen oder von Hand aufziehen. Beim Speichern werden daraus Formularfelder, die man z. B. in Edge ausfüllt">📝 Formularfeld</button>
     </span>
     <span class="grp"><span class="gcap">Messen</span>
       <button data-tool="measure" title="Strecke messen (mit Maßstab)">📏 Messen</button>
       <button data-tool="angle" title="Winkel messen: vom Scheitelpunkt den ersten Schenkel ziehen, dann den zweiten Schenkel klicken">∠ Winkel</button>
+      <button data-tool="area" title="Fläche messen: Ecken anklicken, Doppelklick oder Enter = fertig. Zeigt Fläche und Umfang im Maßstab">⬠ Fläche</button>
+      <button data-tool="count" title="Zählen: Symbole anklicken, sie werden nummeriert. Je Farbe eine eigene Zählung">#️⃣ Zählen</button>
     </span>
   </div>
   <div class="row" id="proprow">
     <span class="grp"><span class="gcap">Schrift</span>
       <select id="pFam" title="Schriftart"><option value="sans">Arial / Helvetica</option><option value="serif">Times</option><option value="mono">Courier</option></select>
-      <input id="pSize" type="number" min="4" max="200" step="0.5" value="12" style="width:62px" title="Schriftgröße (pt)">
+      <input id="pSize" type="number" min="4" max="200" step="0.5" value="10" style="width:62px" title="Schriftgröße (pt)">
       <button id="pBold" title="Fett: markierten Text fett. Ohne Markierung: ab jetzt fett tippen (nochmal klicken = aus)."><b>F</b></button>
       <button id="pItal" title="Kursiv: markierten Text kursiv. Ohne Markierung: ab jetzt kursiv tippen (nochmal klicken = aus)."><i>K</i></button>
       <button id="pUnder" title="Unterstrichen: markierten Text unterstreichen. Ohne Markierung: ab jetzt unterstrichen tippen (nochmal klicken = aus)."><u>U</u></button>
@@ -295,11 +319,12 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
       <label class="lbl">Strich</label><select id="pWidth" title="Strichstärke (pt)"><option>0.5</option><option>0.75</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select>
     </span>
     <span id="measureProps" class="grp" style="display:none"><span class="gcap">Messen</span>
-      <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button>
+      <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button><button id="mModeArea" title="Fläche messen (Ecken anklicken)">⬠ Fläche</button><button id="mModeCount" title="Symbole zählen (anklicken)">#️⃣ Zählen</button>
       <label class="lbl">Maßstab</label><select id="mScale" title="Maßstab der Zeichnung"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
       <select id="mUnit" title="Einheit"><option>mm</option><option selected>cm</option><option>m</option></select>
       <button id="mCal" title="Bekannte Strecke im Plan nachmessen und echten Wert eingeben">Kalibrieren</button>
       <label class="lbl">Magnet</label><select id="mSnap" title="Linien rasten in diesen Winkelschritten ein (Umschalt = immer einrasten)"><option value="0">aus</option><option value="90" selected>90° / 180°</option><option value="45">45°</option><option value="15">15°</option></select>
+      <span id="countInfo" class="cntinfo" style="display:none" title="Summe je Farbe"></span>
     </span>
     <span id="inkProps" class="grp" style="display:none"><span class="gcap">Stift</span>
       <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
@@ -323,6 +348,12 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
       <button data-tbl="repHead" title="Bricht die Tabelle auf die nächste Seite um, wird die Kopfzeile dort wiederholt (ein/aus)">⤓ Kopfzeile wiederholen</button>
       <button data-tbl="even" title="Alle Spalten gleich breit und alle Zeilen gleich hoch machen">⇔ Gleich verteilen</button>
       <button data-tbl="size" title="Breite und Höhe der ganzen Tabelle in mm einstellen (oder in „Auswahl“ an der Ecke unten rechts ziehen)">⤢ Größe…</button>
+    </span>
+    <span id="fieldProps" class="grp" style="display:none"><span class="gcap">Formular</span>
+      <button id="fDetect" title="Felder auf der aktuellen Seite (bzw. den links markierten Seiten) suchen: Schreiblinien, Punktlinien, leere Tabellenzellen, Kästchen">🔎 Felder erkennen</button>
+      <button id="fDetectAll" title="Felder auf allen Seiten suchen">… alle Seiten</button>
+      <label class="lbl">Neues Feld</label><button data-fkind="text" class="on" title="Einzeiliges Textfeld">Text</button><button data-fkind="multi" title="Mehrzeiliges Textfeld (Bemerkungen)">Mehrzeilig</button><button data-fkind="check" title="Ankreuzfeld (klicken genügt)">☑ Ankreuzfeld</button>
+      <button id="fRemove" title="Alle Formularfelder der aktuellen bzw. markierten Seiten entfernen">✕ Felder entfernen</button>
     </span>
     <span class="grow"></span>
     <span class="grp"><span class="gcap">Suchen</span>
@@ -348,7 +379,7 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
   <section id="vwrap">
   <div id="rulCorner" title="Lineale in cm"></div><canvas id="rulTop"></canvas><canvas id="rulLeft"></canvas>
   <section id="view">
-    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small></div></div>
+    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small><div id="recentList" hidden></div></div></div>
     <div id="pages"></div>
   </section>
   </section>
@@ -411,16 +442,16 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
 <div id="ctxMenu"></div>
 <dialog id="dHelp"><h3>Wo finde ich was?</h3>
   <table>
-    <tr><td>Datei</td><td>Neu, Öffnen, weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
-    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf).</td></tr>
+    <tr><td>Datei</td><td>Neu, Öffnen, zuletzt geöffnete Dateien (auch auf dem Startbild), weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
+    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf), kopieren (Strg+C), ausschneiden (Strg+X), einfügen (Strg+V, auch auf anderen Seiten; Text und Bilder aus anderen Programmen), duplizieren (Strg+D).</td></tr>
     <tr><td>Seiten</td><td>Drehen, löschen, Leerseite, duplizieren, extrahieren, teilen, OCR. Gilt für die links markierten Seiten (sonst die aktuelle).</td></tr>
     <tr><td>Suchen / Ansicht</td><td>Text suchen (Strg+F), Seitenleiste links ein-/ausblenden, Zoom (auch Strg+Mausrad), an Breite anpassen, Lineale.</td></tr>
     <tr><td>Fenster</td><td>Die Fenster „Formeln“ und „Sonderzeichen“ lassen sich an der Titelleiste verschieben. Der Platz wird gemerkt, Doppelklick auf die Titelleiste = zurück an den Standardplatz.</td></tr>
     <tr><td>Text</td><td>Auswahl (verschieben, Doppelklick = bearbeiten), vorhandenen PDF-Text bearbeiten, neuen Text schreiben.</td></tr>
     <tr><td>Formeln</td><td>Formel-Vorlagen mit Rechner, Sonderzeichen (Ω, µ, Δ …), Bruch-Darstellung. Im Rechner gibt es eine eigene Zeichenleiste: das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld (Formel, Wert oder Einheit).</td></tr>
     <tr><td>Stift &amp; Zeichnen</td><td>Stift/Textmarker/Radierer, Markieren, Rechteck, Linie.</td></tr>
-    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift.</td></tr>
-    <tr><td>Messen</td><td>Strecke und Winkel mit Maßstab und Kalibrieren.</td></tr>
+    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift, Formularfeld: „🔎 Felder erkennen“ findet Schreiblinien, Punktlinien, leere Tabellenzellen und Kästchen; die blauen Rahmen prüfen, dann speichern – die PDF lässt sich z. B. in Edge ausfüllen (Tab = nächstes Feld).</td></tr>
+    <tr><td>Messen</td><td>Strecke, Winkel und Fläche (m², Umfang) mit Maßstab und Kalibrieren; Zählen (Symbole anklicken, Summe je Farbe).</td></tr>
     <tr><td>Schrift / Farbe</td><td data-i18n="h-font">Schriftart, Größe, Fett, Kursiv, <b>Hoch-/Tiefstellen</b>, Farbe, Strichstärke. Je nach Werkzeug erscheinen gleich daneben die Optionen für Messen, Stift oder Tabelle (blau hinterlegt).</td></tr>
     <tr><td>Hoch/Tief</td><td data-i18n="h-scr">Zeichen markieren und „x² Hoch“ bzw. „x₂ Tief“ klicken – geht mit jedem Buchstaben. Beim Tippen: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Ohne Markierung klicken = ab jetzt hoch/tief tippen.</td></tr>
     <tr><td>Listen</td><td>„• Liste ▾“ im Schnellzugriff: Punkte, Nummern oder keine Liste wählen (auch Umschalten einer bestehenden Liste). Kürzel Strg+Umschalt+8 / 7. Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende.</td></tr>
@@ -460,6 +491,13 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
   <div class="btns"><button id="trStop" disabled>Anhalten</button><button id="trClose">Schließen</button><button class="primary" id="trGo">Übersetzen</button></div>
 </dialog>
 
+<dialog id="dField"><h3>Formularfeld</h3>
+<div class="f"><span>Name</span><input id="fdName" type="text" style="flex:1" title="Erscheint beim Ausfüllen als Hinweis; muss im Dokument eindeutig sein"></div>
+<div class="f"><span>Art</span><select id="fdKind"><option value="text">Text, einzeilig</option><option value="multi">Text, mehrzeilig</option><option value="check">Ankreuzfeld</option></select></div>
+<div class="f" id="fdValRow"><span>Vorgabe</span><input id="fdVal" type="text" style="flex:1" placeholder="leer lassen = leeres Feld"></div>
+<div class="f" id="fdChkRow"><span>Vorgabe</span><label class="chk"><input type="checkbox" id="fdChk"> angekreuzt</label></div>
+<div class="btns"><button id="fdDel">Feld löschen</button><button id="fdCancel">Abbrechen</button><button class="primary" id="fdOk">OK</button></div>
+</dialog>
 <dialog id="dPw"><h3>Passwort</h3><p id="pwMsg"></p><input id="pwIn" type="password" style="width:100%">
   <div class="btns"><button id="pwCancel">Abbrechen</button><button class="primary" id="pwOk">OK</button></div>
 </dialog>
@@ -694,13 +732,13 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '3.26';
+const APP_VERSION = '3.29';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
 let pendingImg = null;   // {key, w, h}
 let uid = 1; const nid = p => p + (uid++) + '_' + Date.now().toString(36);
-const state = {fam:'sans', size:12, bold:false, ital:false, color:'#000000', width:2};
+const state = {fam:'sans', size:10, bold:false, ital:false, color:'#000000', width:2};
 
 function msg(t){ $('#msg').textContent = t; }
 function hex2rgb(h){ const n = parseInt(h.slice(1),16); return rgb(((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255); }
@@ -777,8 +815,9 @@ async function openFiles(files, handle){
   if (dirty && pages.length && !confirm('Ungespeicherte Änderungen verwerfen und neue Datei öffnen?')) return;
   const np = await filesToPages(files);
   if (!np.length){ msg('Keine PDF geladen.'); return; }
-  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft();
+  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft(); cancelAreaDraft();
   pages = np; srcHandle = handle || null;
+  if (handle && files.length === 1) Recent.add(handle);   // v3.28: Zuletzt geöffnet
   // eine schon bearbeitete Datei („…_bearbeitet.pdf“) wird beim Schnellspeichern direkt überschrieben
   quickHandle = handle && files.length === 1 && /_bearbeitet(\.pdf)*$/i.test(String(files[0].name).trim()) ? handle : null; updateSaveTitle();
   undoStack = []; redoStack = []; dirty = false; selPages.clear(); selAnn = null; search.hits = []; search.cur = -1;
@@ -788,7 +827,7 @@ async function openFiles(files, handle){
   $('#view').scrollTop = 0;
   if (search.q) runSearch(true);   // Suchbegriff gilt jetzt für die neue Datei
   const what = files.length>1 ? files.length+' Dateien zusammengefügt' : files[0].name;
-  msg(np.pwCount ? `${what} – ${pages.length} Seiten, ${np.pwCount} Zeichnungen wieder bearbeitbar.` : `${what} – ${pages.length} Seiten.`);   // v3.22
+  msg(np.pwCount ? `${what} – ${pages.length} Seiten, ${np.pwCount} Elemente wieder bearbeitbar.` : `${what} – ${pages.length} Seiten.`);   // v3.22, v3.28: alle Elemente
   if (typeof Autosave !== 'undefined') await Autosave.opened(files[0], pages[0].src);   // v3.12: ungesicherten Stand anbieten
 }
 async function insertFiles(files, afterId){
@@ -814,7 +853,7 @@ async function newDocument(fmt, landscape, n){
   if (dirty && pages.length && !confirm('Ungespeicherte Änderungen verwerfen und ein neues leeres Dokument anlegen?')) return;
   let [w, h] = PAPER[fmt] || PAPER.A4; if (landscape) [w, h] = [h, w];
   n = Math.max(1, Math.min(200, Math.round(n) || 1));
-  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft();
+  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft(); cancelAreaDraft();
   const np = []; for (let k = 0; k < n; k++) np.push(await blankPage(w, h));
   pages = np; srcHandle = null; quickHandle = null; updateSaveTitle();
   undoStack = []; redoStack = []; dirty = false; selPages.clear(); selAnn = null; search.hits = []; search.cur = -1;
@@ -827,8 +866,8 @@ async function newDocument(fmt, landscape, n){
 /* ---------- Rückgängig ---------- */
 function snap(){ multiKeep(); undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true;
   queueMicrotask(() => { updateButtons(); if (typeof Autosave !== 'undefined') Autosave.soon(); }); }   // v2.0: „Rückgängig“-Knopf sofort freigeben (blieb z. B. nach dem ersten Rechteck grau)
-async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
-async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }
+async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); finishArea(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
+async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); finishArea(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }
 async function afterHistory(){ for (const k in linesCache) delete linesCache[k]; for (const p of pages) await pp(p); if (!pageById(curId)) curId = pages[0]?.id; selPages = new Set([...selPages].filter(id=>pageById(id))); dirty = true; await rebuild(); if (typeof Autosave !== 'undefined') Autosave.soon(); }
 
 // ===== Mehrfachauswahl (v3.25): Auswahlrahmen aufziehen, Strg/Umschalt+Klick, mehrere Elemente gemeinsam bearbeiten =====
@@ -1279,7 +1318,8 @@ function annotSvg(svg, a, vp, scale, idx){
   } else if (a.t === 'img'){
     const tl = V(vp, a.p[0]);
     el('image', {href:store[a.img], x:tl[0], y:tl[1], width:a.iw*scale, height:a.ih*scale, preserveAspectRatio:'none'}, g);
-  }
+  } else if (a.t === 'area' || a.t === 'count') measureExtraSvg(g, a, vp, scale);   // v3.28: messen-flaeche.js
+  else if (a.t === 'field') fieldSvg(g, a, vp, scale);   // v3.28: formularfelder.js
   return g;
 }
 /* ---------- Formeln: Bruch und Wurzel ---------- */
@@ -1518,7 +1558,8 @@ function showMeasureCfg(sc, un){
 // neuen Maßstab übernehmen: für das gewählte Maß – sonst für alle Maße der aktuellen Seite – und für alle neuen Maße
 function applyMeasureCfg(){
   const sel = selAnn && pageById(selAnn.pid)?.annots[selAnn.i];
-  const list = sel && sel.t === 'measure' ? [sel] : (pageById(curId)?.annots || []).filter(a => a.t === 'measure');
+  const isM = a => a.t === 'measure' || a.t === 'area';   // v3.28: Flächen haben ebenfalls einen Maßstab
+  const list = sel && isM(sel) ? [sel] : (pageById(curId)?.annots || []).filter(isM);
   if (list.some(a => a.sc !== measureCfg.scale || a.un !== measureCfg.unit)){ snap(); list.forEach(a => { a.sc = measureCfg.scale; a.un = measureCfg.unit; }); }
   refreshMeasures();
   return list.length;
@@ -1533,7 +1574,7 @@ function measureGeom(a, vp, scale){
   const lx = (A[0]+B[0])/2 + nx*up*off*(Math.abs(ny) < 0.2 ? 3 : 1), ly = (A[1]+B[1])/2 + ny*up*off;
   return {a:A, b:B, ticks:[[[A[0]-nx*t, A[1]-ny*t],[A[0]+nx*t, A[1]+ny*t]], [[B[0]-nx*t, B[1]-ny*t],[B[0]+nx*t, B[1]+ny*t]]], label, fs, lw, lx, ly};
 }
-function refreshMeasures(){ pages.forEach(p => { if (p.annots.some(a => a.t === 'measure')) drawAnnots(p.id); }); }
+function refreshMeasures(){ pages.forEach(p => { if (p.annots.some(a => a.t === 'measure' || a.t === 'area')) drawAnnots(p.id); }); }
 const cfgMsg = n => msg(`Maßstab 1:${measureCfg.scale.toLocaleString('de-DE', {maximumFractionDigits:2})}, ${measureCfg.unit} – gilt für neue Messungen` + (n ? ` und ${n === 1 && selAnn ? 'das gewählte Maß' : 'die ' + n + ' Maß(e) auf dieser Seite'}.` : '.'));
 $('#mScale').onchange = e => { measureCfg.scale = +e.target.value; cfgMsg(applyMeasureCfg()); };
 $('#mUnit').onchange = e => { measureCfg.unit = e.target.value; cfgMsg(applyMeasureCfg()); };
@@ -1550,7 +1591,7 @@ function finishCalibration(a){
   const unit = (m[2] || measureCfg.unit).toLowerCase(), realMm = +m[1] * (unit === 'm' ? 1000 : unit === 'cm' ? 10 : 1);
   showMeasureCfg(realMm / paperMm, unit);
   // gilt für die Kalibrierlinie und alle Maße auf derselben Seite (ohne Rückgängig-Eintrag: die Linie selbst ist schon einer)
-  const pg = pages.find(p => p.annots.includes(a)); (pg ? pg.annots : [a]).forEach(m => { if (m.t === 'measure'){ m.sc = measureCfg.scale; m.un = measureCfg.unit; } });
+  const pg = pages.find(p => p.annots.includes(a)); (pg ? pg.annots : [a]).forEach(m => { if (m.t === 'measure' || m.t === 'area'){ m.sc = measureCfg.scale; m.un = measureCfg.unit; } });
   refreshMeasures(); msg(`Kalibriert: Maßstab 1:${measureCfg.scale.toLocaleString('de-DE', {maximumFractionDigits:2})} – gilt für diese Seite und alle neuen Messungen.`);
 }
 
@@ -1793,7 +1834,7 @@ function drawAnnots(id){
       T.xs.slice(1,-1).forEach((x, k) => { const l = el('line', {x1:x, y1:T.y, x2:x, y2:T.y+T.h, class:'colb'}, svg); l.dataset.colb = k+1; });
       T.ys.slice(1,-1).forEach((y, k) => { const l = el('line', {x1:T.x, y1:y, x2:T.x+T.w, y2:y, class:'rowb'}, svg); l.dataset.rowb = k+1; });
     }
-    if (['rect','hl','img','table'].includes(sa.t)){
+    if (['rect','hl','img','table','field'].includes(sa.t)){
       const h = el('rect', {x:bb.x+bb.w-5, y:bb.y+bb.h-5, width:10, height:10, class:'handle'}, svg); h.dataset.handle = '1';
     }
     if (isLayText(sa)){   // v3.14: Dreh-Anfasser über dem Textfeld
@@ -1805,7 +1846,7 @@ function drawAnnots(id){
   refreshThumb(id);
 }
 function annBox(a, vp, g){
-  if (a.t==='rect'||a.t==='hl'||a.t==='table') return vRect(vp, a.p[0], a.p[1]);
+  if (a.t==='rect'||a.t==='hl'||a.t==='table'||a.t==='field') return vRect(vp, a.p[0], a.p[1]);
   if (a.t==='img'){ const tl = V(vp,a.p[0]); return {x:tl[0], y:tl[1], w:a.iw*zoom, h:a.ih*zoom}; }
   if (a.t==='text' && g){ const t = g.querySelector('.txt').getBBox();
     if (!a.rot || a.math) return {x:t.x, y:t.y, w:t.width, h:t.height};
@@ -2309,7 +2350,11 @@ function remapStyles(a, oldT, newT){
 }
 function normStyles(a){
   const n = (a.text || '').length;
+  const base = {cb: 'bold', ci: 'ital', cu: 'under', cz: 'size'};
   for (const k of ['cb', 'ci', 'cu', 'cz']){ const arr = a[k]; if (!arr) continue; arr.length = n;
+    // v3.29: alle Zeichen gleich formatiert (z. B. Strg+A + neue Größe) → als Format des ganzen Textfelds übernehmen,
+    // sonst zeigte die Leiste beim erneuten Auswählen die alte Grundgröße und „+“ sprang von dort weiter
+    if (n && arr[0] !== null && arr[0] !== undefined && arr.every(v => v === arr[0])){ a[base[k]] = arr[0]; delete a[k]; continue; }
     if (!arr.some(v => v !== null && v !== undefined)) delete a[k]; }
 }
 // k: 'bold' | 'ital' | 'under' | 'size' | 'color'; nur auf die Markierung s0..s1 anwenden
@@ -2664,12 +2709,18 @@ function setTool(t){
   $('#formPanel').classList.toggle('open', t === 'formula');
   if (t === 'formula' && window.__dbUnlockSoon) window.__dbUnlockSoon();
   if (t !== 'formula'){ pendingFormula = null; pendingResult = null; $$('#fpList button').forEach(x => x.classList.remove('on')); } if (t !== 'measure') calibrating = false;
-  $('#measureProps').style.display = (t === 'measure' || t === 'angle' || t === 'line') ? 'inline-flex' : 'none';
+  const MEAS = ['measure', 'angle', 'area', 'count'];   // v3.28: + Fläche, Zählen
+  $('#measureProps').style.display = (MEAS.includes(t) || t === 'line') ? 'inline-flex' : 'none';
   $('#inkProps').style.display = t === 'ink' ? 'inline-flex' : 'none'; penUi();
-  ['#mScale','#mUnit','#mCal'].forEach(q => { $(q).style.display = t === 'measure' ? '' : 'none'; $(q).previousElementSibling?.classList?.contains('lbl') && ($(q).previousElementSibling.style.display = t === 'measure' ? '' : 'none'); });
+  $('#fieldProps').style.display = t === 'field' ? 'inline-flex' : 'none';   // v3.28
+  const scaleOn = t === 'measure' || t === 'area';
+  ['#mScale','#mUnit','#mCal'].forEach(q => { $(q).style.display = scaleOn ? '' : 'none'; $(q).previousElementSibling?.classList?.contains('lbl') && ($(q).previousElementSibling.style.display = scaleOn ? '' : 'none'); });
+  $('#countInfo').style.display = t === 'count' ? '' : 'none'; if (t === 'count') updateCountInfo();
   if (t !== 'angle') cancelAngleDraft();
+  if (t !== 'area') finishArea();
   $('#mModeDist').classList.toggle('on', t === 'measure'); $('#mModeAng').classList.toggle('on', t === 'angle');
-  $('#mModeDist').style.display = $('#mModeAng').style.display = t === 'line' ? 'none' : '';
+  $('#mModeArea').classList.toggle('on', t === 'area'); $('#mModeCount').classList.toggle('on', t === 'count');
+  $('#mModeDist').style.display = $('#mModeAng').style.display = $('#mModeArea').style.display = $('#mModeCount').style.display = t === 'line' ? 'none' : '';
   $$('#toolrow [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t !== 'select' && t !== 'place'){ multiDrop([]); selAnn = null; pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); }
   msg({select:'Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten. Mehrere: Rahmen aufziehen, Strg/Umschalt+Klick oder Strg+A.',
@@ -2679,7 +2730,10 @@ function setTool(t){
        ink:penMsg(), rect:'Rechteck: Rahmen aufziehen.', line:'Linie: Von Start zu Ende ziehen. Magnet rastet ein, Umschalt = immer einrasten.',
        table:'Tabelle: Rahmen aufziehen (oder klicken), dann Zeilen/Spalten wählen. Zellen anklicken zum Beschriften, Tab = nächste Zelle.',
        angle:'Winkel: Vom Scheitelpunkt aus den ersten Schenkel ziehen, loslassen, dann das Ende des zweiten Schenkels klicken. Esc = abbrechen.',
-       measure:'Messen: Von Punkt zu Punkt ziehen. Magnet rastet in der gewählten Richtung ein, Umschalt = immer einrasten. Maßstab gilt für neue Maße und die Maße der aktuellen Seite.', place:'Bild platzieren: Auf die Seite klicken (oder Rahmen aufziehen).'}[t] || '');
+       measure:'Messen: Von Punkt zu Punkt ziehen. Magnet rastet in der gewählten Richtung ein, Umschalt = immer einrasten. Maßstab gilt für neue Maße und die Maße der aktuellen Seite.',
+       area:'Fläche: Ecken nacheinander anklicken. Doppelklick, Klick auf den ersten Punkt oder Enter = fertig, Esc = abbrechen. Maßstab wie bei „Strecke“.',
+       count:'Zählen: Jedes Symbol anklicken – es bekommt eine Nummer. Andere Farbe (Schrift & Farbe) = eigene Zählung. Summe steht rechts daneben.',
+       field:fieldMsg(), place:'Bild platzieren: Auf die Seite klicken (oder Rahmen aufziehen).'}[t] || '');
   updateButtons();
 }
 function hitAnn(ev){
@@ -2718,6 +2772,7 @@ function onPointerDown(ev, id){
     const now = Date.now();
     if (lastDown && lastDown.pid === id && lastDown.i === i && now - lastDown.t < 450){
       if (p.annots[i].t === 'text'){ lastDown = null; ev.preventDefault(); startEdit(id, i, false, v); return; }
+      if (p.annots[i].t === 'field'){ lastDown = null; ev.preventDefault(); editField(id, i); return; }   // v3.28
       if (p.annots[i].t === 'table'){ const c = cellAt(p.annots[i], e.vp, v); if (c){ lastDown = null; ev.preventDefault(); startCellEdit(id, i, c); return; } } }
     lastDown = {pid:id, i, t:now};
     if (p.annots[i].t === 'table') tblRef = {pid:id, i, cell: cellAt(p.annots[i], e.vp, v)};   // v1.27: Bezugszelle für Zeile/Spalte einfügen
@@ -2759,11 +2814,22 @@ function onPointerDown(ev, id){
   }
   if (tool === 'angle' && angleDraft){ finishAngle(); return; }
   if (tool === 'ink' && penCfg.mode === 'eraser'){ startErase(ev, id); return; }
-  if (['hl','rect','line','ink','table','measure','angle'].includes(tool)){
+  if (tool === 'area'){ ev.preventDefault(); areaClick(id, v); return; }   // v3.28: Fläche
+  if (tool === 'count'){ ev.preventDefault(); countClick(id, v); return; }   // v3.28: Zählen
+  if (tool === 'field'){   // v3.28: vorhandene Felder direkt verschieben/ändern, Doppelklick = Name/Art/Vorgabe
+    if (ev.target.dataset.handle){ startDrag(ev, id, 'resize'); return; }
+    const i = hitAnn(ev);
+    if (i >= 0 && p.annots[i].t === 'field'){ const now = Date.now();
+      if (lastDown && lastDown.pid === id && lastDown.i === i && now - lastDown.t < 450){ lastDown = null; ev.preventDefault(); editField(id, i); return; }
+      lastDown = {pid:id, i, t:now}; multi = null; selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); startDrag(ev, id, 'move'); return; }
+    if (selAnn){ selAnn = null; drawAnnots(id); updateButtons(); }
+  }
+  if (['hl','rect','line','ink','table','measure','angle','field'].includes(tool)){
     snap();
     const pt = P(e.vp, v);
     const a = tool === 'ink' ? (penCfg.mode === 'marker' ? {t:'ink', p:[pt], color: state.color === '#000000' ? '#ffd400' : state.color, w:Math.max(6, state.width*4), op:0.4}
                                                          : {t:'ink', p:[pt], color:state.color, w:state.width})
+            : tool === 'field' ? newField(pt)
             : tool === 'table' ? {t:'rect', p:[pt, pt], color:'#2563eb', w:1, tmp:true}
             : tool === 'measure' ? {t:'measure', p:[pt, pt], color: state.color === '#000000' ? '#d6336c' : state.color, w:1, sc: measureCfg.scale, un: measureCfg.unit}
             : tool === 'angle' ? {t:'angle', p:[pt, pt, pt], color: state.color === '#000000' ? '#0c8599' : state.color, w:1}
@@ -2781,6 +2847,7 @@ function onPointerDown(ev, id){
       if (a.t === 'ink' && !tiny) finishInk(a, ue && ue.altKey, hold);
       if (tool === 'table'){ p.annots.splice(i,1); drawAnnots(id); createTable(id, tiny ? null : [a.p[0], a.p[1]], v); return; }
       if (a.t === 'angle'){ if (tiny){ p.annots.splice(i,1); undoStack.pop(); } else { a.p[2] = a.p[1]; angleDraft = {pid:id, i}; msg('Jetzt das Ende des zweiten Schenkels klicken (Esc = abbrechen).'); } drawAnnots(id); return; }
+      if (a.t === 'field'){ if (tiny) fieldClickSize(a, e.vp); selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); msg(`Feld „${a.name}“ angelegt. Doppelklick = Name, Art, Vorgabe; Entf = löschen.`); return; }   // v3.28
       if (tiny){ p.annots.splice(i,1); undoStack.pop(); }
       else if (a.t === 'measure' && calibrating) setTimeout(() => finishCalibration(a), 30);
       drawAnnots(id); };
@@ -3086,6 +3153,10 @@ const CALC = (() => {
   function value(str, defU){
     const s = split(str), out = {v:s.v, unit:s.unit, conv:null};
     if (!isFinite(s.v) || !s.unit) return out;
+    // v3.29: „89 %“ als Wert (z. B. Wirkungsgrad η) = 0,89 – außer die Größe selbst wird in % angegeben (Δu)
+    const pm = {'%': 100, '‰': 1000}[s.unit];
+    if (pm){ if (defU === s.unit) return out; out.v = s.v / pm; out.unit = '';
+      out.conv = {from: s.unit, to: '', e: 0, text: `${fmtVal(s.v)} ${s.unit} = ${fmtVal(s.v)} / ${pm} = ${fmtVal(out.v)}`}; return out; }
     const g = unitParts(s.unit); if (!g) return out;
     const d = unitParts(defU);
     const tgt = d && d.b === g.b ? d : (g.b === 'm' ? null : {p:0, b:g.b, u:g.b});
@@ -3346,8 +3417,9 @@ function enhanceEditor(ta){
   function calcShow(){
     calcOut = null; if (!calcA){ cR.innerHTML = '<span style="color:var(--mut);font-size:13px">Vorlage oben anklicken oder Formel eintippen, dann Werte eintragen.</span>'; return; }
     // v1.25: Vorsilben (µF, kΩ, mA …) werden umgerechnet; gerechnet wird mit dem umgerechneten Wert
-    const env = {}, units = {}, convs = []; calcA.vars.forEach(v => { const du = defUnit(v, calcA.text), p = CALC.value(calcEnv[v], du); env[v] = p.v; units[v] = p.unit || du; if (p.conv) convs.push(`${v} = ${p.conv.text}`); });
-    const convHtml = convs.length ? `<span class="conv">mit ${esc(convs.join('; '))}</span>` : '', convWay = convs.length ? '\nmit ' + convs.join('; ') : '';
+    const env = {}, units = {}; calcA.vars.forEach(v => { const du = defUnit(v, calcA.text), p = CALC.value(calcEnv[v], du); env[v] = p.v; units[v] = p.unit || du; });
+    // v3.29: keine „mit …“-Zeile mehr (Umrechnung steht nur noch neben dem Wertefeld und im Tooltip)
+    const convHtml = '', convWay = '';
     const missing = calcA.vars.filter(v => isNaN(env[v]));
     if (missing.length){ cR.innerHTML = `<span class="err">Noch eintragen: ${esc(missing.join(', '))}</span>`; return; }
     const {res, check} = CALC.compute(calcA, env), unit = $('#cUnit').value.trim(), u = unit ? ' ' + unit : '';
@@ -3736,6 +3808,7 @@ function lineAt(id, v){
 }
 async function onHover(ev, id){
   if (tool === 'angle' && angleMove(ev, id)) return;
+  if (tool === 'area' && areaMove(ev, id)) return;   // v3.28
   if (tool !== 'edit' || editing) return clearHover(id);
   if (!linesCache[id]){ linesCache[id] = []; linesCache[id] = await textLines(id); }
   const hit = lineAt(id, vpt(ev, id)); const svg = pageEls.get(id)?.svg; if (!svg) return;
@@ -3919,7 +3992,7 @@ let rsT; function refreshSearchSoon(){ clearTimeout(rsT); rsT = setTimeout(() =>
 // Werkzeugleiste zeigt die Eigenschaften des gewählten Elements – und genau diese gelten dann auch für das nächste neue Element
 function syncPropsFrom(a){
   $('#pMath').classList.toggle('on', !!(a.t === 'text' && a.math));
-  if (a.t === 'text' || a.t === 'table'){ $('#pFam').value = state.fam = a.fam||'sans'; $('#pSize').value = state.size = a.size; state.bold = !!a.bold; state.ital = !!a.ital; setTog('#pBold', a.bold); setTog('#pItal', a.ital); setTog('#pUnder', a.under); }
+  if (a.t === 'text' || a.t === 'table'){ $('#pFam').value = state.fam = a.fam||'sans'; $('#pSize').value = state.size = (a.t === 'text' && a.cz && a.cz[0] != null) ? a.cz[0] : a.size; /* v3.29: Größe des ersten Zeichens */ state.bold = !!a.bold; state.ital = !!a.ital; setTog('#pBold', a.bold); setTog('#pItal', a.ital); setTog('#pUnder', a.under); }
   if (a.color && a.t !== 'measure' && a.t !== 'angle' && a.t !== 'hl') $('#pColor').value = state.color = a.color;
   if (a.w && a.t !== 'measure' && a.t !== 'angle'){ const w0 = a.op ? Math.max(0.5, a.w/4) : a.w, sel = $('#pWidth'), v = String(w0); if (![...sel.options].some(o => o.value === v)){ const o = document.createElement('option'); o.textContent = v; sel.append(o); } sel.value = v; state.width = w0; }
   if (a.t === 'measure') showMeasureCfg(a.sc ?? measureCfg.scale, a.un ?? measureCfg.unit);
@@ -3928,7 +4001,7 @@ function syncPropsFrom(a){
 function setTog(s, on){ $(s).classList.toggle('on', !!on); }
 let lastProp = null;
 // v3.12: Standardschriftgröße für neuen Text (übernimmt nicht die Größe eines zuvor bearbeiteten PDF-Textes)
-const DEFAULT_TEXT_SIZE = 12; let newTextSize = DEFAULT_TEXT_SIZE;
+const DEFAULT_TEXT_SIZE = 10; let newTextSize = DEFAULT_TEXT_SIZE;   // v3.29: 12 → 10
 // v3.12: native Rechtschreibprüfung in der Sprache der Oberfläche (offline über den Browser)
 function setSpell(ta, on){ ta.spellcheck = !!on; ta.lang = (typeof I18N !== 'undefined' && I18N.lang === 'en') ? 'en' : 'de'; }
 function applyProp(k, v, typing, whole){
@@ -3962,7 +4035,7 @@ function applyProp(k, v, typing, whole){
 $('#pFam').onchange = e => applyProp('fam', e.target.value);
 // Größe sofort beim Tippen/Pfeilklick übernehmen (nicht erst beim Verlassen des Feldes – sonst landete sie beim nächsten Text)
 $('#pSize').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v >= 2 && v <= 400) applyProp('size', v, true); };
-$('#pSize').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); applyProp('size', Math.max(2, v || 12)); $('#pSize').value = Math.max(2, v || 12); };
+$('#pSize').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); applyProp('size', Math.max(2, v || DEFAULT_TEXT_SIZE)); $('#pSize').value = Math.max(2, v || DEFAULT_TEXT_SIZE); };
 $('#pColor').oninput = e => { applyProp('color', e.target.value, true); markSwatch(); };
 // Schnellauswahl-Farben
 function markSwatch(){ const c = $('#pColor').value.toLowerCase(); $$('#pSwatches button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
@@ -4290,6 +4363,7 @@ async function buildPdf(list){
   const font = async n => fonts[n] || (fonts[n] = await out.embedFont(StandardFonts[STDKEY[n]]));
   let uni = null; const uniFont = async () => uni || (uni = await out.embedFont(b64bytes('d-unifont'), {subset:true}));
   let warned = new Set(), pwAny = false; const oldContentRefs = new Set();
+  const pwCtx = {doc: out, imgs: new Map()}, fieldItems = [];   // v3.28: Bilder je Datei einmal; Formularfelder am Ende
   // Text schreiben: Zeichen, die die Standardschrift nicht kennt (Ω, ≤, ≥, Δ, √, …), mit eingebetteter Unicode-Schrift (DejaVu Sans)
   async function drawRuns(page, text, v1, bx, by, size, f, color, R, rt){   // rt = {b, rot}: v3.14 gedrehter Text
     const runs = [];
@@ -4361,7 +4435,7 @@ async function buildPdf(list){
       page.drawPage(ep, {x: bl[0], y: bl[1], width: vo.width, height: vo.height, rotate: degrees(pg.ocrR)});
     }
     const pwList = pg.annots.filter(PWObj.keep);   // v3.22: Zeichenobjekte mit Daten einbetten (siehe zeichen-objekte.js)
-    PWObj.store(page, pwList); if (pwList.length) pwAny = true;
+    PWObj.store(page, pwList, pwCtx); if (pwList.length) pwAny = true;
     for (const a of pg.annots){
       const pwk = PWObj.keep(a); if (pwk) PWObj.begin(page);
       try {
@@ -4416,6 +4490,10 @@ async function buildPdf(list){
         const bl = P(v1, [G.lx - G.lw/2 - 2, G.ly + G.fs*0.3]), tr = P(v1, [G.lx + G.lw/2 + 2, G.ly - G.fs*0.95]);
         page.drawRectangle({x:Math.min(bl[0],tr[0]), y:Math.min(bl[1],tr[1]), width:Math.abs(bl[0]-tr[0]), height:Math.abs(bl[1]-tr[1]), color:rgb(1,1,1), opacity:0.85});
         const q = P(v1, [G.lx - w/2, G.ly]); page.drawText(lab, {x:q[0], y:q[1], size:G.fs, font:fB, color:col, rotate:degrees(R)});
+      } else if (a.t === 'area' || a.t === 'count'){   // v3.28
+        await pdfMeasureExtra(page, a, v1, R, list, font);
+      } else if (a.t === 'field'){   // v3.28: Formularfelder erst nach allen Seiten anlegen
+        fieldItems.push({page, a, R});
       } else if (a.t === 'img'){
         const url = store[a.img]; if (!url) continue;
         if (!imgs[a.img]){ const bytes = await (await fetch(url)).arrayBuffer(); imgs[a.img] = url.startsWith('data:image/png') ? await out.embedPng(bytes) : await out.embedJpg(bytes); }
@@ -4425,6 +4503,7 @@ async function buildPdf(list){
       } finally { if (pwk) PWObj.end(page); }
     }
   }
+  await pdfFields(out, fieldItems);   // v3.28
   PWObj.mark(out, pwAny);
   // Alte Inhaltsströme mit dem entfernten Text nicht mehr mitspeichern
   if (oldContentRefs.size){
@@ -4459,7 +4538,7 @@ async function writeTarget(tgt, bytes, name, type){
       const ext = type === 'application/zip' ? '.zip' : '.pdf', nm = tgt.handle.name;
       const want = nm.replace(/(\.(pdf|zip))+$/i, '') + ext;
       if (!tgt.quick && nm !== want && tgt.handle.move){ try { await tgt.handle.move(want); } catch(e){ console.warn('Umbenennen nicht möglich', e); } }
-      if (type === 'application/pdf') srcHandle = tgt.handle;   // nächstes Speichern startet wieder hier
+      if (type === 'application/pdf'){ srcHandle = tgt.handle; Recent.add(tgt.handle); }   // nächstes Speichern startet wieder hier; v3.28: Zuletzt-Liste
       if (tgt.remember){ quickHandle = tgt.handle; updateSaveTitle(); }
       return tgt.handle.name;
     }
@@ -4552,21 +4631,37 @@ $('#sGo').onclick = async () => {
    Öffnen: Kennung gefunden → Klammern aus den Inhaltsströmen entfernen und die Objekte wieder als Anmerkungen anlegen.
    Stimmt die Zahl der Klammern einer Seite nicht mit den Daten überein (z. B. von einem anderen Programm umgebaut),
    bleibt diese Seite unverändert: nichts verschwindet, nichts erscheint doppelt.
-   Radierer-Abdeckungen (mask) bleiben eingebrannt, weil darunter Originaltext entfernt wurde. */
+   Radierer-Abdeckungen (mask) bleiben eingebrannt, weil darunter Originaltext entfernt wurde.
+   v3.28: auch Text (mit Formeln, bearbeiteten Zeilen), Tabellen (mit Fortsetzungen), Bilder, Flächen, Zählmarken und
+   Formularfelder. Daten jetzt als komprimierter Strom (VER 2; VER 1 = Text-String wird weiter gelesen). Bilder liegen
+   zusätzlich einmal je Datei als eigener Strom (/PWImages im Seitenwörterbuch: Schlüssel → Strom mit PNG/JPEG-Bytes).
+   Formularfelder der Werkstatt (/PWField) werden beim Öffnen aus dem Formular entfernt; Eingetragenes wird Vorgabe. */
 const PWObj = (() => {
-  const L = PDFLib, KEY = 'PWObjects', TAG = 'PWDraw', VER = 1;
-  const TYPES = ['ink', 'hl', 'rect', 'line', 'measure', 'angle'];
-  const keep = a => !!a && !a.mask && TYPES.includes(a.t) && Array.isArray(a.p);
+  const L = PDFLib, KEY = 'PWObjects', IMGKEY = 'PWImages', TAG = 'PWDraw', VER = 2;
+  const TYPES = ['ink', 'hl', 'rect', 'line', 'measure', 'angle', 'area', 'count', 'field', 'text', 'table', 'img'];
+  const keep = a => !!a && !a.mask && !a.tmp && TYPES.includes(a.t) && Array.isArray(a.p);
   const SEC = /\/PWDraw\s+BMC\b[\s\S]*?\bEMC\b/g;
 
   // ===== Speichern =====
   const begin = page => page.pushOperators(L.beginMarkedContent(TAG));
   const end = page => page.pushOperators(L.endMarkedContent());
+  const utf8 = s => new TextEncoder().encode(s);
+  function urlBytes(url){ const i = url.indexOf(','), b = atob(url.slice(i + 1)), u = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) u[k] = b.charCodeAt(k); return u; }
   // Objektdaten der Seite ablegen (leere Liste = alte Daten entfernen, z. B. beim Ergänzen einer früher gespeicherten Datei)
-  function store(page, list){
-    const k = L.PDFName.of(KEY);
-    if (list.length) page.node.set(k, L.PDFHexString.fromText(JSON.stringify({v:VER, o:list})));
-    else page.node.delete(k);
+  // ctx = {doc, imgs: Map(Bildschlüssel → Strom-Verweis)} – jedes Bild nur einmal je Datei
+  // (heißt intern saveData, weil „store“ hier das globale Bilderlager meint)
+  function saveData(page, list, ctx){
+    const k = L.PDFName.of(KEY), ik = L.PDFName.of(IMGKEY);
+    if (!list.length){ page.node.delete(k); page.node.delete(ik); return; }
+    const doc = ctx.doc, im = {};
+    for (const a of list) if (a.t === 'img' && a.img && typeof store[a.img] === 'string' && !im[a.img]){
+      let ref = ctx.imgs.get(a.img);
+      if (!ref){ const url = store[a.img]; ref = doc.context.register(doc.context.stream(urlBytes(url), {PWMime: L.PDFName.of(url.startsWith('data:image/png') ? 'png' : 'jpeg')})); ctx.imgs.set(a.img, ref); }
+      im[a.img] = ref;
+    }
+    page.node.set(k, doc.context.register(doc.context.flateStream(utf8(JSON.stringify({v:VER, o:list})))));
+    if (Object.keys(im).length){ const d = doc.context.obj({}); for (const n in im) d.set(L.PDFName.of(n), im[n]); page.node.set(ik, d); }
+    else page.node.delete(ik);
   }
   function mark(doc, any){
     try { const info = doc.getInfoDict(), k = L.PDFName.of(KEY); if (any) info.set(k, L.PDFString.of(String(VER))); else info.delete(k); }
@@ -4609,22 +4704,764 @@ const PWObj = (() => {
     const cu = meta && meta.info && meta.info.Custom;
     if (!cu || cu[KEY] == null) return null;
     const doc = await PDFCrypt.load(L, src.bytes, src.password);
+    const vals = fieldValues(doc), done = new Set();
     const found = {}; let count = 0;
     doc.getPages().forEach((page, idx) => {
-      const raw = page.node.get(L.PDFName.of(KEY)); if (!raw || !raw.decodeText) return;
-      let data = null; try { data = JSON.parse(raw.decodeText()); } catch(e){ console.warn('Zeichenobjekte unlesbar, Seite', idx + 1, e); return; }
-      if (!data || data.v !== VER || !Array.isArray(data.o)) return;
+      const data = readData(doc, page, idx); if (!data) return;
       const objs = data.o.filter(keep); if (!objs.length || objs.length !== data.o.length) return;
+      const imgs = readImages(doc, page);
+      if (objs.some(a => a.t === 'img' && !imgs[a.img])){ console.warn('Bilddaten fehlen, Seite', idx + 1, 'bleibt unverändert'); return; }
       if (!strip(doc, page, objs.length)){ console.warn('Zeichenobjekte passen nicht zum Seiteninhalt, Seite', idx + 1, 'bleibt unverändert'); return; }
-      page.node.delete(L.PDFName.of(KEY));
-      found[idx] = objs; count += objs.length;
+      page.node.delete(L.PDFName.of(KEY)); page.node.delete(L.PDFName.of(IMGKEY));
+      for (const a of objs) fixUp(a, imgs, vals);
+      found[idx] = objs; count += objs.length; objs.forEach(a => { if (a.t === 'field' && a.fid) done.add(a.fid); });
     });
     if (!count) return null;
+    removeFields(doc, done);
     mark(doc, false);
     return {bytes: await doc.save({useObjectStreams:true}), pages: found, count};
   }
-  return {keep, begin, end, store, mark, restore};
+  // Daten der Seite: VER 1 = Text-String, VER 2 = komprimierter Strom
+  function readData(doc, page, idx){
+    let raw = page.node.get(L.PDFName.of(KEY)); if (!raw) return null;
+    let txt = null;
+    try {
+      if (raw instanceof L.PDFRef) raw = doc.context.lookup(raw);
+      if (raw && raw.decodeText) txt = raw.decodeText();
+      else { const u = decode(raw); if (u) txt = new TextDecoder().decode(u); }
+    } catch(e){ console.warn('Zeichenobjekte unlesbar, Seite', idx + 1, e); return null; }
+    let data = null; try { data = JSON.parse(txt); } catch(e){ console.warn('Zeichenobjekte unlesbar, Seite', idx + 1, e); return null; }
+    return data && (data.v === 1 || data.v === VER) && Array.isArray(data.o) ? data : null;
+  }
+  // Bilder der Seite → {alter Schlüssel: dataURL}
+  function readImages(doc, page){
+    const out = {}, d = page.node.lookupMaybe(L.PDFName.of(IMGKEY), L.PDFDict); if (!d) return out;
+    for (const [n, ref] of d.entries()){
+      try { const st = doc.context.lookup(ref); const u = decode(st); if (!u) continue;
+        const mime = String(st.dict.get(L.PDFName.of('PWMime')) || '').includes('png') ? 'image/png' : 'image/jpeg';
+        let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+        out[n.decodeText ? n.decodeText() : n.asString().slice(1)] = `data:${mime};base64,` + btoa(s);
+      } catch(e){ console.warn('Bild nicht lesbar', e); }
+    }
+    return out;
+  }
+  // Formularfelder der Werkstatt (/PWField): Eingetragenes lesen, danach nur die Felder wiederhergestellter Seiten
+  // aus dem Formular nehmen (ihre Rahmen kommen aus den Daten; Seiten, die unverändert bleiben, behalten ihre Felder)
+  const fidOf = f => { const id = f.acroField.dict.get(L.PDFName.of('PWField')); return id ? (id.decodeText ? id.decodeText() : String(id)) : null; };
+  function fieldValues(doc){
+    const vals = {};
+    try { for (const f of doc.getForm().getFields()){ const id = fidOf(f); if (!id) continue;
+      try { vals[id] = f instanceof L.PDFTextField ? f.getText() : f instanceof L.PDFCheckBox ? f.isChecked() : null; } catch(e){ vals[id] = null; } } }
+    catch(e){ console.warn('Formularfelder nicht gelesen', e); }
+    return vals;
+  }
+  function removeFields(doc, ids){
+    if (!ids.size) return;
+    try { const form = doc.getForm(); for (const f of form.getFields()){ const id = fidOf(f); if (id && ids.has(id)) form.removeField(f); } }
+    catch(e){ console.warn('Formularfelder nicht entfernt', e); }
+  }
+  // Objekte nach dem Öffnen anpassen: Bilder neu ablegen, Feldwerte übernehmen, Bezug zu Originalzeilen lösen
+  function fixUp(a, imgs, vals){
+    if (a.t === 'img'){ const url = imgs[a.img]; if (url){ const key = nid('img'); store[key] = url; a.img = key; } else a.img = null; }
+    if (a.t === 'text'){ delete a.lineKey; delete a.lineKeys; if (a.cover) a.orig = ''; }   // Originalzeile ist schon entfernt
+    if (a.t === 'field' && a.fid && a.fid in vals){ const v = vals[a.fid]; if (v) a.val = v; else delete a.val; }
+  }
+  return {keep, begin, end, store: saveData, mark, restore};
 })();
+// ===== v3.28: Fläche messen und Zählen =====
+/* Fläche (t:'area'): Ecken nacheinander anklicken, Doppelklick, Klick auf den ersten Punkt oder Enter schließt die Fläche
+   (Esc/Rechtsklick = abbrechen). Angezeigt werden Fläche und Umfang im Maßstab der Messung (sc/un wie bei „Strecke“).
+   Zählen (t:'count'): Jeder Klick setzt eine Nummer. Gezählt wird je Farbe über das ganze Dokument (Reihenfolge = Seiten,
+   dann Einfügereihenfolge); gelöschte Marken lassen keine Lücke, die Nummern werden immer neu vergeben. */
+let areaDraft = null;   // {pid, i, t:letzter Klick, v:Ansichtspunkt}
+
+// ===== Berechnung =====
+function polyArea(ps){ let s = 0; for (let k = 0; k < ps.length; k++){ const a = ps[k], b = ps[(k+1) % ps.length]; s += a[0]*b[1] - b[0]*a[1]; } return Math.abs(s) / 2; }
+function polyLen(ps, closed){ let s = 0; for (let k = 1; k < ps.length; k++) s += Math.hypot(ps[k][0]-ps[k-1][0], ps[k][1]-ps[k-1][1]);
+  if (closed && ps.length > 2) s += Math.hypot(ps[0][0]-ps[ps.length-1][0], ps[0][1]-ps[ps.length-1][1]); return s; }
+// Fläche in PDF-Punkt² → Text mit Einheit (große Werte in m²)
+function fmtArea(pt2, a){
+  const sc = a?.sc ?? measureCfg.scale, un = a?.un ?? measureCfg.unit;
+  const mm2 = pt2 * (25.4/72) * (25.4/72) * sc * sc;
+  let v, u;
+  if (un === 'm' || (un === 'cm' && mm2 >= 1e6) || (un === 'mm' && mm2 >= 1e6)){ v = mm2 / 1e6; u = 'm²'; }
+  else if (un === 'cm'){ v = mm2 / 100; u = 'cm²'; } else { v = mm2; u = 'mm²'; }
+  const dec = v >= 100 ? 1 : 2;
+  return v.toLocaleString('de-DE', {minimumFractionDigits:dec, maximumFractionDigits:dec}) + ' ' + u;
+}
+// Während des Zeichnens ist der letzte Punkt der bewegliche (folgt der Maus)
+function areaGeom(a, vp, scale){
+  const ps = a.p, vs = ps.map(q => V(vp, q));
+  const closed = !(areaDraft && pageById(areaDraft.pid)?.annots[areaDraft.i] === a);
+  const label = ps.length >= 3 ? fmtArea(polyArea(ps), a) + '  (U = ' + fmtLen(polyLen(ps, true), a) + ')' : fmtLen(polyLen(ps, false), a);
+  let cx = 0, cy = 0; vs.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= vs.length || 1; cy /= vs.length || 1;
+  const fs = 9*scale; mctx.font = `bold ${fs}px ${CSSFAM.sans}`; const lw = mctx.measureText(label).width;
+  return {vs, closed, label, fs, lw, lx:cx, ly:cy + fs*0.35};
+}
+// Nummer jeder Zählmarke: je Farbe fortlaufend über alle Seiten
+function countNumbers(list = pages){
+  const n = new Map(), per = {};
+  for (const p of list) for (const a of p.annots) if (a.t === 'count'){ const c = a.color || '#000000'; per[c] = (per[c] || 0) + 1; n.set(a, per[c]); }
+  return {n, per};
+}
+function countR(scale){ return 7*scale; }
+
+// ===== Anzeige (aus annotSvg) =====
+function measureExtraSvg(g, a, vp, scale){
+  if (a.t === 'area'){
+    const G = areaGeom(a, vp, scale), pts = G.vs.map(q => q.join(',')).join(' ');
+    const st = {stroke:a.color, 'stroke-width':Math.max(0.5, a.w)*scale, 'stroke-linejoin':'round'};
+    el(G.closed ? 'polygon' : 'polyline', {points:pts, fill:a.color, 'fill-opacity':G.closed ? 0.12 : 0, class:'area', ...st}, g);
+    el(G.closed ? 'polygon' : 'polyline', {points:pts, fill:'none', stroke:'transparent', 'stroke-width':10}, g);
+    if (!G.closed) G.vs.forEach(q => el('circle', {cx:q[0], cy:q[1], r:2.5*scale, fill:a.color}, g));
+    el('rect', {x:G.lx - G.lw/2 - 2*scale, y:G.ly - G.fs*0.95, width:G.lw + 4*scale, height:G.fs*1.25, fill:'#ffffff', 'fill-opacity':0.85, rx:2*scale}, g);
+    const tx = el('text', {x:G.lx, y:G.ly, fill:a.color, 'font-size':G.fs, 'font-family':CSSFAM.sans, 'text-anchor':'middle', 'font-weight':'bold'}, g); tx.textContent = G.label;
+  } else if (a.t === 'count'){
+    const c = V(vp, a.p[0]), r = countR(scale), num = countNumbers().n.get(a) || 1;
+    el('circle', {cx:c[0], cy:c[1], r, fill:a.color, 'fill-opacity':0.9, stroke:'#ffffff', 'stroke-width':1*scale}, g);
+    const tx = el('text', {x:c[0], y:c[1] + r*0.38, fill:'#ffffff', 'font-size':(num > 99 ? 6.5 : 8.5)*scale, 'font-family':CSSFAM.sans, 'text-anchor':'middle', 'font-weight':'bold'}, g);
+    tx.textContent = num;
+  }
+}
+// Zusammenfassung „Gezählt“ in der Werkzeugzeile
+function updateCountInfo(){
+  const box = $('#countInfo'); if (!box) return;
+  const {per} = countNumbers(), keys = Object.keys(per);
+  box.innerHTML = keys.length ? '' : '<span style="color:var(--mut)">noch nichts gezählt</span>';
+  keys.forEach(c => { const s = document.createElement('span'); s.className = 'cnt'; s.innerHTML = `<i style="background:${c}"></i>${per[c]}`; box.append(s); });
+  box.title = keys.length ? 'Summe je Farbe im ganzen Dokument: ' + keys.map(c => per[c]).join(' + ') + ' = ' + keys.reduce((s, c) => s + per[c], 0) : '';
+}
+
+// ===== Bedienung =====
+// Klick mit Werkzeug „Fläche“ (aus onPointerDown)
+function areaClick(id, v){
+  const p = pageById(id), e = pageEls.get(id), pt = P(e.vp, v), now = Date.now();
+  if (areaDraft && areaDraft.pid !== id) finishArea();
+  if (!areaDraft){
+    snap();
+    p.annots.push({t:'area', p:[pt, pt], color: state.color === '#000000' ? '#7048e8' : state.color, w:1, sc:measureCfg.scale, un:measureCfg.unit});
+    areaDraft = {pid:id, i:p.annots.length-1, t:now, v};
+    msg('Fläche: weitere Ecken anklicken. Doppelklick, Klick auf den ersten Punkt oder Enter = fertig, Esc = abbrechen.');
+    drawAnnots(id); return;
+  }
+  const a = p.annots[areaDraft.i]; if (!a){ areaDraft = null; return; }
+  const first = V(e.vp, a.p[0]), near = Math.hypot(v[0]-first[0], v[1]-first[1]) < 9;
+  const dbl = now - areaDraft.t < 450 && Math.hypot(v[0]-areaDraft.v[0], v[1]-areaDraft.v[1]) < 6;
+  if ((near && a.p.length >= 4) || dbl){ finishArea(); return; }
+  a.p[a.p.length-1] = pt; a.p.push(pt); areaDraft.t = now; areaDraft.v = v; drawAnnots(id);
+}
+function areaMove(ev, id){
+  if (!areaDraft || areaDraft.pid !== id) return false;
+  const p = pageById(id), e = pageEls.get(id), a = p.annots[areaDraft.i]; if (!a) return false;
+  const last = V(e.vp, a.p[a.p.length-2]);
+  a.p[a.p.length-1] = P(e.vp, snapAngle(last, vpt(ev, id), ev.shiftKey)); drawAnnots(id); return true;
+}
+// Fläche abschließen: beweglichen Punkt und doppelte Punkte entfernen; unter 3 Ecken wird sie verworfen
+function finishArea(){
+  const d = areaDraft; areaDraft = null; if (!d) return;
+  const p = pageById(d.pid), a = p?.annots[d.i]; if (!a) return;
+  const ps = a.p.slice(0, -1).filter((q, k, arr) => !k || Math.hypot(q[0]-arr[k-1][0], q[1]-arr[k-1][1]) > 0.5);
+  if (ps.length < 3){ p.annots.splice(d.i, 1); undoStack.pop(); drawAnnots(d.pid); msg('Fläche verworfen: mindestens 3 Ecken nötig.'); return; }
+  a.p = ps; drawAnnots(d.pid);
+  msg('Fläche: ' + fmtArea(polyArea(a.p), a) + ', Umfang ' + fmtLen(polyLen(a.p, true), a) + '.');
+}
+function cancelAreaDraft(){ const d = areaDraft; areaDraft = null; if (!d) return; const p = pageById(d.pid); if (p && p.annots[d.i]){ p.annots.splice(d.i, 1); undoStack.pop(); } drawAnnots(d.pid); }
+// Klick mit Werkzeug „Zählen“
+function countClick(id, v){
+  const p = pageById(id), e = pageEls.get(id);
+  snap(); p.annots.push({t:'count', p:[P(e.vp, v)], color: state.color === '#000000' ? '#e8590c' : state.color, w:1});
+  pages.forEach(q => { if (pageEls.has(q.id) && q.annots.some(a => a.t === 'count')) drawAnnots(q.id); });   // Nummern nach dieser Seite verschieben sich
+  updateCountInfo();
+  const a = p.annots[p.annots.length-1], {n, per} = countNumbers();
+  msg(`Gezählt: Nr. ${n.get(a)} in dieser Farbe (zusammen ${Object.values(per).reduce((s, x) => s + x, 0)}). Andere Farbe = eigene Zählung. Entf/Strg+Z entfernt Marken.`);
+}
+
+// ===== Speichern (aus buildPdf) =====
+async function pdfMeasureExtra(page, a, v1, R, list, font){
+  const col = hex2rgb(a.color), th = Math.max(0.5, a.w);
+  if (a.t === 'area'){
+    const path = a.p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ') + ' Z';
+    page.drawSvgPath(path, {x:0, y:0, color:col, opacity:0.12, borderColor:col, borderWidth:th, borderOpacity:1});
+    const G = areaGeom(a, v1, 1), fB = await font('Helvetica-Bold'), lab = G.label.replace('²', '²'), w = fB.widthOfTextAtSize(lab, G.fs);
+    const bl = P(v1, [G.lx - w/2 - 2, G.ly + G.fs*0.3]), tr = P(v1, [G.lx + w/2 + 2, G.ly - G.fs*0.95]);
+    page.drawRectangle({x:Math.min(bl[0],tr[0]), y:Math.min(bl[1],tr[1]), width:Math.abs(bl[0]-tr[0]), height:Math.abs(bl[1]-tr[1]), color:rgb(1,1,1), opacity:0.85});
+    const q = P(v1, [G.lx - w/2, G.ly]); page.drawText(lab, {x:q[0], y:q[1], size:G.fs, font:fB, color:col, rotate:degrees(R)});
+  } else if (a.t === 'count'){
+    const r = countR(1), num = String(countNumbers(list).n.get(a) || 1), fB = await font('Helvetica-Bold'), fs = num.length > 2 ? 6.5 : 8.5;
+    page.drawCircle({x:a.p[0][0], y:a.p[0][1], size:r, color:col, opacity:0.9, borderColor:rgb(1,1,1), borderWidth:1});
+    const c = V(v1, a.p[0]), w = fB.widthOfTextAtSize(num, fs), q = P(v1, [c[0] - w/2, c[1] + r*0.38]);
+    page.drawText(num, {x:q[0], y:q[1], size:fs, font:fB, color:rgb(1,1,1), rotate:degrees(R)});
+  }
+}
+
+// ===== Knöpfe =====
+$('#mModeArea').onclick = () => setTool('area'); $('#mModeCount').onclick = () => setTool('count');
+// ===== v3.28: Elemente kopieren, ausschneiden, einfügen, duplizieren =====
+/* Strg+C / Strg+X: gewählte Elemente (auch Mehrfachauswahl) in die interne Ablage; ihr Text kommt zusätzlich in die
+   Windows-Zwischenablage. Strg+V: Liegt dort noch derselbe Text (oder gar keiner), werden die Elemente eingefügt –
+   auf derselben Seite leicht versetzt, auf einer anderen Seite an derselben Stelle. Sonst wird eingefügt, was aus
+   einem anderen Programm kommt: Bild (wie „Bild einfügen“: danach auf die Seite klicken) oder Text (neues Textfeld).
+   Strg+D: Duplikat direkt daneben. Kopien sind immer unabhängig: eine bearbeitete PDF-Zeile wird zu einem normalen
+   Textfeld (ohne Abdeckung), ein Tabellenteil zu einer eigenen Tabelle. */
+let clip = null;          // {items:[Elemente als Kopie], pid, text, last:{pid, n}}
+let lastPointer = null;   // {pid, pt} letzte Mausposition auf einer Seite (PDF-Punkt)
+
+// ===== Kopie vorbereiten =====
+function clipClean(a){
+  const c = JSON.parse(JSON.stringify(a));
+  if (c.t === 'text'){ ['cover', 'lineKey', 'lineKeys', 'orig', 'srcFont'].forEach(k => delete c[k]); }
+  if (c.t === 'table'){ ['tid', 'contOf', 'headRep'].forEach(k => delete c[k]); }
+  delete c.tmp; return c;
+}
+function clipText(objs){
+  return objs.map(a => a.t === 'text' ? (a.text || '') : a.t === 'table' ? a.cells.map(r => r.join('\t')).join('\n') : a.t === 'field' ? (a.val || '') : '')
+    .filter(s => s.trim()).join('\n');
+}
+function clipSource(){
+  if (!selAnn || tool !== 'select' || editing) return [];
+  return multiCurObjs(selAnn.pid).filter(a => multiPickable(a) && !(a.t === 'text' && !(a.text || '').trim() && !a.math));
+}
+// Kopieren; liefert den Text für die Zwischenablage (null = nichts gewählt)
+function copySel(cut){
+  const objs = clipSource();
+  if (!objs.length){ msg('Kopieren: Erst Elemente wählen (Modus „Auswahl“).'); return null; }
+  const text = clipText(objs) || `PDF-Werkstatt: ${objs.length} Element${objs.length === 1 ? '' : 'e'}`;
+  clip = {items: objs.map(clipClean), pid: selAnn.pid, text, last: null};
+  if (cut){ deleteAnn(); msg(`${objs.length} Element(e) ausgeschnitten. Strg+V = einfügen (auch auf einer anderen Seite).`); }
+  else msg(`${objs.length} Element(e) kopiert. Strg+V = einfügen (auch auf einer anderen Seite), Strg+D = duplizieren.`);
+  return text;
+}
+
+// ===== Einfügen =====
+function pasteClip(targetId, items = clip && clip.items, offsetAlways = false){
+  const p = pageById(targetId); if (!p || !items || !items.length) return;
+  if (editing) commitEdit();
+  const v1 = vpOf(p, 1);
+  // Versatz: gleiche Seite → jedes Mal 10 pt weiter; andere Seite → erst an derselben Stelle
+  let n = 0;
+  if (!offsetAlways){ const same = clip.last && clip.last.pid === targetId; n = same ? clip.last.n + 1 : (targetId === clip.pid ? 1 : 0); clip.last = {pid: targetId, n}; }
+  else n = 1;
+  const add = items.map(x => JSON.parse(JSON.stringify(x)));
+  // in Ansichtsrichtung verschieben, dann in die Seite einpassen
+  let dx = 10*n, dy = 10*n;
+  const vs = add.flatMap(a => a.p.map(q => V(v1, q))), xs = vs.map(q => q[0]), ys = vs.map(q => q[1]);
+  const fit = (d, lo, hi, max) => { if (hi + d > max - 4) d -= hi + d - (max - 4); if (lo + d < 4) d += 4 - (lo + d); return d; };
+  dx = fit(dx, Math.min(...xs), Math.max(...xs), v1.width); dy = fit(dy, Math.min(...ys), Math.max(...ys), v1.height);
+  const o = P(v1, [0, 0]), d = P(v1, [dx, dy]), ddx = d[0]-o[0], ddy = d[1]-o[1];
+  add.forEach(a => { a.p = a.p.map(q => [q[0]+ddx, q[1]+ddy]); if (a.t === 'field'){ a.name = fieldUniqueName(a.name); a.fid = nid('f'); } });
+  if (tool !== 'select') setTool('select');
+  snap(); p.annots.push(...add);
+  scrollIntoViewIfNeeded(targetId);
+  multiSetObjs(targetId, add, add[add.length-1]);
+  if (add.some(a => a.t === 'count')){ pages.forEach(q => { if (pageEls.has(q.id) && q.annots.some(a => a.t === 'count')) drawAnnots(q.id); }); updateCountInfo(); }
+  msg(`${add.length} Element(e) eingefügt. Ziehen oder Pfeiltasten = verschieben, Strg+Z = rückgängig.`);
+}
+function scrollIntoViewIfNeeded(id){ if (id !== curId && pageEls.has(id)) scrollToPage(id); }
+function duplicateAnns(){
+  const objs = clipSource(); if (!objs.length){ msg('Duplizieren: Erst Elemente wählen (Modus „Auswahl“).'); return; }
+  const pid = selAnn.pid, keep = clip;
+  clip = {items: objs.map(clipClean), pid, text: keep ? keep.text : '', last: null};
+  pasteClip(pid, clip.items, true);
+  clip = keep || clip;   // Strg+D ändert die Ablage für Strg+V nicht
+}
+// Text aus einem anderen Programm → neues Textfeld an der Mausposition (sonst oben links im sichtbaren Teil)
+function pasteText(txt){
+  const id = curId, p = pageById(id), e = pageEls.get(id); if (!p || !e) return;
+  if (editing) commitEdit();
+  let v;
+  if (lastPointer && lastPointer.pid === id) v = V(e.vp, lastPointer.pt);
+  else { const r = e.div.getBoundingClientRect(), vr = $('#view').getBoundingClientRect(); v = [Math.max(40*zoom, vr.left - r.left + 40), Math.max(60*zoom, vr.top - r.top + 60)]; }
+  if (marginsOn) v = clampV(id, v, 30*zoom, LH*newTextSize*zoom);
+  const a = {t:'text', p:[P(e.vp, v)], text: txt.replace(/\r\n?/g, '\n').replace(/\t/g, '    '), size:newTextSize, fam:state.fam, color:state.color};
+  if (marginsOn){ const w = (marginBox(e.vp, zoom).x1 - v[0]) / zoom; if (w > newTextSize * 2) a.wrapW = w; }
+  if (tool !== 'select') setTool('select');
+  snap(); p.annots.push(a); selAnn = {pid:id, i:p.annots.length-1}; multi = null; drawAnnots(id); updateButtons(); syncPropsFrom(a);
+  msg('Text aus der Zwischenablage als neues Textfeld eingefügt. Doppelklick = bearbeiten.');
+}
+
+// ===== Ereignisse =====
+const clipTarget = e => e.target instanceof Element && e.target.matches('input, textarea, select, [contenteditable], [contenteditable] *');
+document.addEventListener('copy', e => { if (clipTarget(e) || !clipSource().length) return; const t = copySel(false); if (t === null) return; e.preventDefault(); e.clipboardData.setData('text/plain', t); });
+document.addEventListener('cut', e => { if (clipTarget(e) || !clipSource().length) return; const t = copySel(true); if (t === null) return; e.preventDefault(); e.clipboardData.setData('text/plain', t); });
+document.addEventListener('paste', e => {
+  if (clipTarget(e) || !pages.length || editing || document.querySelector('dialog[open]')) return;
+  const dt = e.clipboardData, txt = dt ? dt.getData('text/plain') : '';
+  const img = dt ? [...dt.files].find(f => /^image\/(png|jpeg)$/.test(f.type)) : null;
+  e.preventDefault();
+  if (clip && ((!txt && !img) || txt === clip.text)) return pasteClip(curId);
+  if (img){ loadImageFile(img); return; }   // wie „Bild einfügen“: danach auf die Seite klicken
+  if (txt.trim()) return pasteText(txt);
+  if (clip) pasteClip(curId);
+});
+$('#view').addEventListener('pointermove', ev => {
+  const d = ev.target instanceof Element && ev.target.closest('.page'); if (!d) return;
+  const e = pageEls.get(d.dataset.id); if (e) lastPointer = {pid: d.dataset.id, pt: P(e.vp, vpt(ev, d.dataset.id))};
+}, {passive:true});
+// Knöpfe im Menü „Bearbeiten & Seiten“ (ohne Tastatur: nur interne Ablage, Text zusätzlich in die Zwischenablage, falls erlaubt)
+$('#bCopy').onclick = () => { const t = copySel(false); if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); };
+$('#bPaste').onclick = () => { if (clip) pasteClip(curId); else msg('Einfügen: Erst etwas kopieren. Aus anderen Programmen mit Strg+V einfügen.'); };
+$('#bDupAnn').onclick = duplicateAnns;
+// ===== v3.28: Zuletzt geöffnete Dateien =====
+/* Die letzten 10 PDFs (geöffnet oder gespeichert) werden als Datei-Verweis (FileSystemFileHandle) lokal in IndexedDB
+   gemerkt – nur Name, Ordner-Verweis und Zeitpunkt, keine Inhalte. Anzeige auf dem Startbild und im Menü Datei.
+   Beim Öffnen fragt der Browser einmal je Datei bzw. Sitzung nach der Leseerlaubnis. Fehlt die Datei, wird sie aus der
+   Liste genommen. Ohne Datei-Verweis (altes Öffnen über das Datei-Feld) wird nichts gemerkt. */
+const Recent = (() => {
+  const DB = 'pdfwerkstatt-recent', ST = 'files', MAX = 10;
+  const ok = !!(window.indexedDB && window.showOpenFilePicker);
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(ST);
+    r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
+  }));
+  const run = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => {
+    const tx = d.transaction(ST, mode), q = fn(tx.objectStore(ST));
+    tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
+  const readList = async () => { try { return (await run('readonly', st => st.get('list'))) || []; } catch(e){ console.warn('Zuletzt-Liste nicht lesbar', e); return []; } };
+  const writeList = list => run('readwrite', st => st.put(list, 'list')).catch(e => console.warn('Zuletzt-Liste nicht gespeichert', e));
+
+  // Datei vorn einreihen (gleiche Datei nur einmal)
+  async function add(handle){
+    if (!ok || !handle || handle.kind !== 'file') return;
+    const list = await readList(), out = [{handle, name: handle.name, time: Date.now()}];
+    for (const r of list){ if (out.length >= MAX) break; let same = false; try { same = await r.handle.isSameEntry(handle); } catch(e){} if (!same) out.push(r); }
+    await writeList(out); render();
+  }
+  async function remove(k){ const list = await readList(); list.splice(k, 1); await writeList(list); render(); }
+  async function clear(){ await writeList([]); render(); }
+  async function open(k){
+    const list = await readList(), r = list[k]; if (!r) return;
+    try {
+      let perm = await r.handle.queryPermission({mode:'read'});
+      if (perm !== 'granted') perm = await r.handle.requestPermission({mode:'read'});
+      if (perm !== 'granted'){ msg('Ohne Leseerlaubnis kann die Datei nicht geöffnet werden.'); return; }
+      const f = await r.handle.getFile();
+      await openFiles([f], r.handle);
+    } catch(e){
+      console.warn(e);
+      if (e.name === 'NotFoundError'){ if (confirm(`„${r.name}“ wurde nicht gefunden (verschoben oder gelöscht).\nAus der Liste entfernen?`)) remove(k); }
+      else alert(`„${r.name}“ konnte nicht geöffnet werden:\n${e.message || e}`);
+    }
+  }
+  const when = t => new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'});
+  // Liste auf dem Startbild
+  async function render(){
+    const box = $('#recentList'); if (!box) return;
+    const list = ok ? await readList() : [];
+    box.innerHTML = ''; box.hidden = !list.length;
+    if (!list.length) return;
+    const h = document.createElement('b'); h.textContent = 'Zuletzt geöffnet'; box.append(h);
+    list.forEach((r, k) => {
+      const row = document.createElement('div'); row.className = 'rrow';
+      const b = document.createElement('button'); b.className = 'rfile'; b.title = 'Öffnen (zuletzt: ' + when(r.time) + ')';
+      b.textContent = '📄 ' + r.name; b.onclick = () => open(k);
+      const x = document.createElement('button'); x.className = 'rdel'; x.textContent = '✕'; x.title = 'Aus der Liste entfernen (die Datei bleibt)';
+      x.onclick = () => remove(k);
+      row.append(b, x); box.append(row);
+    });
+  }
+  // Auswahlmenü am Knopf im Menü Datei (nutzt das Kontextmenü der Tabellen)
+  async function menu(btn){
+    const list = ok ? await readList() : [], m = $('#ctxMenu');
+    m.innerHTML = '<h6>Zuletzt geöffnet</h6>';
+    if (!ok){ const s = document.createElement('div'); s.className = 'rnone'; s.textContent = 'Dieser Browser kann sich keine Dateien merken.'; m.append(s); }
+    else if (!list.length){ const s = document.createElement('div'); s.className = 'rnone'; s.textContent = 'Noch keine Dateien – geöffnete und gespeicherte PDFs erscheinen hier.'; m.append(s); }
+    list.forEach((r, k) => { const b = document.createElement('button'); b.textContent = '📄 ' + r.name; b.title = 'zuletzt: ' + when(r.time); b.onclick = () => { closeCtx(); open(k); }; m.append(b); });
+    if (list.length){ m.append(document.createElement('hr')); const c = document.createElement('button'); c.textContent = 'Liste leeren'; c.onclick = () => { closeCtx(); clear(); }; m.append(c); }
+    m.classList.add('open');
+    const br = btn.getBoundingClientRect(), r = m.getBoundingClientRect();
+    m.style.left = Math.min(br.right + 4, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(br.top, innerHeight - r.height - 8) + 'px';
+  }
+  if (!ok) $('#bRecent').title = 'Zuletzt geöffnete Dateien: braucht Edge oder Chrome';
+  $('#bRecent').onclick = e => { e.stopPropagation(); menu(e.currentTarget); };
+  render();
+  return {add, render, open, readList};
+})();
+// ===== v3.28: Formularfelder automatisch erkennen =====
+/* Gesucht wird im gerenderten Seitenbild (funktioniert für normale PDFs und für Scans gleich):
+   1. waagerechte und senkrechte Linien (durchgehend) sowie Punkt-/Strichlinien (……, ____),
+   2. Zellen = von Linien umschlossene Rechtecke (Tabellen, Kästen); kleine leere Quadrate = Ankreuzfelder,
+   3. leere Zellen → Feld über die ganze Zelle; Zelle mit kurzem Text links/oben und viel Platz → Feld im freien Teil
+      (nicht in Kopfzeilen und nicht, wenn die Nachbarzelle rechts schon leer ist – dann ist die das Feld),
+   4. Schreiblinien außerhalb von Zellen mit freiem Platz darüber → Feld auf der Linie
+      (nur mit Beschriftung links/auf der Linie oder darunter, als Punktlinie oder nicht länger als die halbe Seite –
+      lange Trennlinien bleiben so außen vor),
+   5. leere Zellen eigener Tabellen der Werkstatt.
+   Namen kommen aus dem Text links, darüber oder darunter (bzw. Spaltenkopf + Zeilenbeschriftung). Alles sind nur
+   Vorschläge: blaue Rahmen, die man verschiebt, ändert oder löscht. */
+const FormDetect = (() => {
+  const INK = 170;   // dunkler als das = Tinte (Graustufe 0–255)
+
+  // ===== Seitenbild =====
+  async function inkMap(p){
+    const pg = await pp(p), R = rotOf(p), v1 = pg.getViewport({scale:1, rotation:R});
+    const k = Math.min(2, Math.sqrt(12e6 / (v1.width * v1.height)));
+    const vp = pg.getViewport({scale:k, rotation:R});
+    const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d', {willReadFrequently:true}); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({canvasContext:ctx, viewport:vp, annotationMode: pdfjsLib.AnnotationMode.DISABLE}).promise;
+    const d = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height, ink = new Uint8Array(W*H);
+    for (let i = 0, j = 0; i < ink.length; i++, j += 4) ink[i] = (d[j]*0.299 + d[j+1]*0.587 + d[j+2]*0.114) < INK ? 1 : 0;
+    c.width = c.height = 0;
+    return {ink, W, H, k, vp};
+  }
+  // Tinte in einem Rechteck (Pixel, Grenzen eingeschlossen)
+  function inkCount(M, x0, y0, x1, y1){
+    x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(M.W-1, Math.round(x1)); y1 = Math.min(M.H-1, Math.round(y1));
+    let n = 0; for (let y = y0; y <= y1; y++){ const o = y*M.W; for (let x = x0; x <= x1; x++) n += M.ink[o+x]; } return n;
+  }
+  function density(M, x0, y0, x1, y1){ const a = Math.max(1, (Math.round(x1)-Math.round(x0)+1) * (Math.round(y1)-Math.round(y0)+1)); return inkCount(M, x0, y0, x1, y1) / a; }
+
+  // ===== 1. Linien =====
+  // Läufe je Zeile (dir 'h') oder Spalte ('v'); Lücken bis maxGap Pixel werden überbrückt
+  function runs(M, dir, maxGap, minLen){
+    const {ink, W, H} = M, out = [], N = dir === 'h' ? H : W, L = dir === 'h' ? W : H;
+    for (let a = 0; a < N; a++){
+      let s = -1, last = -1, dark = 0;
+      const flush = () => { if (s >= 0 && last - s + 1 >= minLen) out.push({a, s, e:last, dark}); };
+      for (let b = 0; b < L; b++){
+        if (!(dir === 'h' ? ink[a*W + b] : ink[b*W + a])) continue;
+        if (s < 0 || b - last - 1 > maxGap){ flush(); s = b; dark = 0; }
+        last = b; dark++;
+      }
+      flush();
+    }
+    return out;
+  }
+  // benachbarte Zeilen/Spalten mit überlappenden Läufen zu einer Linie zusammenfassen
+  function group(rs){
+    rs.sort((p, q) => p.a - q.a || p.s - q.s);
+    const segs = []; let open = [];
+    for (const r of rs){
+      open = open.filter(q => q.a1 >= r.a - 1);
+      const q = open.find(q => q.a1 === r.a - 1 && Math.min(q.e, r.e) - Math.max(q.s, r.s) > 0.7 * Math.min(q.e - q.s, r.e - r.s));
+      if (q){ q.a1 = r.a; q.s = Math.min(q.s, r.s); q.e = Math.max(q.e, r.e); q.dark += r.dark; q.n++; }
+      else { const g = {a0:r.a, a1:r.a, s:r.s, e:r.e, dark:r.dark, n:1}; segs.push(g); open.push(g); }
+    }
+    segs.forEach(g => g.th = g.a1 - g.a0 + 1);
+    return joinSlanted(segs);
+  }
+  // Leicht schiefe Linien (Scans) zerfallen in Treppenstücke: Stücke, die mit höchstens 1 Pixel Versatz aneinander
+  // anschließen, wieder zu einer Linie verbinden (th = Dicke des dicksten Stücks)
+  function joinSlanted(segs){
+    segs.sort((p, q) => p.s - q.s);
+    const out = [];
+    for (const g of segs){
+      const m = out.find(o => g.s <= o.e + 3 && g.a0 <= o.a1 + 1 && g.a1 >= o.a0 - 1 && g.e > o.e && g.a1 - g.a0 <= 2*Math.max(1, o.th));
+      if (m){ m.e = g.e; m.a0 = Math.min(m.a0, g.a0); m.a1 = Math.max(m.a1, g.a1); m.dark += g.dark; m.th = Math.max(m.th, g.th); }
+      else out.push(g);
+    }
+    return out;
+  }
+  function lines(M){
+    const k = M.k, maxT = 4*k;
+    // durchgehende Linien (ab 6 pt, für Ankreuz-Kästchen); Punktlinien (ab 30 pt, 15–90 % Tinte)
+    const hS = group(runs(M, 'h', 1, 6*k).filter(r => r.dark >= 0.9 * (r.e - r.s + 1)));
+    const hD = group(runs(M, 'h', Math.round(3.5*k), 30*k).filter(r => { const f = r.dark / (r.e - r.s + 1); return f >= 0.15 && f < 0.9; }));
+    const vS = group(runs(M, 'v', 1, 6*k).filter(r => r.dark >= 0.9 * (r.e - r.s + 1)));
+    const H = [], Vs = [];
+    const iso = (s, m) => density(M, s.s, s.a0 - m - 1, s.e, s.a0 - 2) < 0.12 && density(M, s.s, s.a1 + 2, s.e, s.a1 + m + 1) < 0.12;
+    for (const s of hS){ if (s.th > maxT) continue; const len = s.e - s.s;
+      if (len >= 15*k && !iso(s, 2.5*k)) continue;   // Unterstrich unter Text, Balken in Schrift
+      H.push({x0:s.s, x1:s.e, y0:s.a0, y1:s.a1, y:(s.a0 + s.a1)/2, th:s.th, dotted:false}); }
+    for (const s of hD){ if (s.th > 2.5*k || !iso(s, 2.5*k)) continue;
+      if (H.some(h => Math.abs(h.y - (s.a0 + s.a1)/2) < 2*k && Math.min(h.x1, s.e) - Math.max(h.x0, s.s) > 0.5*(s.e - s.s))) continue;
+      H.push({x0:s.s, x1:s.e, y0:s.a0, y1:s.a1, y:(s.a0 + s.a1)/2, th:s.th, dotted:true}); }
+    for (const s of vS){ if (s.th > maxT) continue; Vs.push({y0:s.s, y1:s.e, x0:s.a0, x1:s.a1, x:(s.a0 + s.a1)/2}); }
+    return {H, V:Vs};
+  }
+
+  // ===== 2. Zellen =====
+  function cells(M, H, Vs){
+    const k = M.k, tol = 2.5*k, out = [], hs = H.filter(h => !h.dotted).sort((p, q) => p.y - q.y);
+    for (const T of hs){
+      const L = Vs.filter(v => v.x >= T.x0 - tol && v.x <= T.x1 + tol && v.y0 <= T.y + tol && v.y1 >= T.y + 4*k).sort((p, q) => p.x - q.x);
+      for (let i = 0; i < L.length - 1; i++){
+        for (let j = i + 1; j < L.length; j++){
+          const a = L[i], b = L[j]; if (b.x - a.x < 4*k) continue;
+          const maxY = Math.min(a.y1, b.y1) + tol;
+          const B = hs.find(h => h.y > T.y + 4*k && h.y <= maxY && h.x0 <= a.x + tol && h.x1 >= b.x - tol);
+          if (B){ out.push({x0:a.x, x1:b.x, y0:T.y, y1:B.y, t:Math.max(T.y1 - T.y0, B.y1 - B.y0, a.x1 - a.x0, b.x1 - b.x0) / 2 + 1}); break; }   // t: halbe Liniendicke (schief: inkl. Versatz)
+        }
+      }
+    }
+    // doppelte entfernen, sehr große Rahmen (Seitenrand, Kasten um alles) und Behälter anderer Zellen auslassen
+    const uniq = [];
+    for (const c of out) if (!uniq.some(u => Math.abs(u.x0-c.x0) < tol && Math.abs(u.x1-c.x1) < tol && Math.abs(u.y0-c.y0) < tol && Math.abs(u.y1-c.y1) < tol)) uniq.push(c);
+    return uniq.filter(c => !((c.x1 - c.x0) > 0.6*M.W && (c.y1 - c.y0) > 0.3*M.H)
+      && !uniq.some(o => o !== c && o.x0 >= c.x0 - 1 && o.x1 <= c.x1 + 1 && o.y0 >= c.y0 - 1 && o.y1 <= c.y1 + 1 && (o.x1-o.x0)*(o.y1-o.y0) < 0.9*(c.x1-c.x0)*(c.y1-c.y0)));
+  }
+  // belegter Bereich im Inneren (Zeilen/Spalten mit mind. 2 Tintenpixeln; einzelne Störpixel aus Scans zählen nicht)
+  function inkBox(M, x0, y0, x1, y1){
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    if (x1 <= x0 || y1 <= y0) return null;
+    let bx0 = 1e9, bx1 = -1, by0 = 1e9, by1 = -1, total = 0;
+    for (let y = y0; y <= y1; y++){ let n = 0; const o = y*M.W; for (let x = x0; x <= x1; x++) n += M.ink[o+x]; total += n; if (n >= 2){ by0 = Math.min(by0, y); by1 = y; } }
+    if (total < 6 || by1 < 0) return null;
+    for (let x = x0; x <= x1; x++){ let n = 0; for (let y = y0; y <= y1; y++) n += M.ink[y*M.W + x]; if (n >= 2){ bx0 = Math.min(bx0, x); bx1 = x; } }
+    return bx1 < 0 ? null : {x0:bx0, y0:by0, x1:bx1, y1:by1};
+  }
+  function cellFields(M, C){
+    const k = M.k, tol = 2.5*k, F = [];
+    C.forEach(c => { const pad = c.t + 1.5*k; c.in = {x0:c.x0 + pad, y0:c.y0 + pad, x1:c.x1 - pad, y1:c.y1 - pad}; c.box = inkBox(M, c.in.x0, c.in.y0, c.in.x1, c.in.y1); });
+    const ov = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+    const below = c => C.filter(o => Math.abs(o.y0 - c.y1) < tol && ov(o.x0, o.x1, c.x0, c.x1) > 0.8*Math.min(o.x1-o.x0, c.x1-c.x0));
+    const above = c => C.filter(o => Math.abs(o.y1 - c.y0) < tol && ov(o.x0, o.x1, c.x0, c.x1) > 0.8*Math.min(o.x1-o.x0, c.x1-c.x0));
+    const right = c => C.filter(o => Math.abs(o.x0 - c.x1) < tol && ov(o.y0, o.y1, c.y0, c.y1) > 0.6*Math.min(o.y1-o.y0, c.y1-c.y0));
+    for (const c of C){
+      const w = (c.in.x1 - c.in.x0) / k, h = (c.in.y1 - c.in.y0) / k, cw = (c.x1 - c.x0) / k, ch = (c.y1 - c.y0) / k;
+      if (!c.box){
+        // Ankreuzfeld: kleines Quadrat mit freiem Rand ringsum (Buchstaben großer Schrift haben Nachbarn)
+        const r0 = 1*k, r1 = 2.5*k, ring = (inkCount(M, c.x0 - r1, c.y0 - r1, c.x1 + r1, c.y1 + r1) - inkCount(M, c.x0 - r0, c.y0 - r0, c.x1 + r0, c.y1 + r0))
+          / Math.max(1, (c.x1 - c.x0 + 2*r1) * (c.y1 - c.y0 + 2*r1) - (c.x1 - c.x0 + 2*r0) * (c.y1 - c.y0 + 2*r0));
+        if (cw <= 22 && ch <= 22 && cw >= 5 && ch >= 5 && cw/ch > 0.6 && cw/ch < 1.6){
+          const grid = above(c).length || below(c).length;   // kleine Zelle in einer Tabelle (z. B. Spalte „i. O.“)
+          if (grid || ring < 0.04) F.push({x0:c.x0 + c.t, y0:c.y0 + c.t, x1:c.x1 - c.t, y1:c.y1 - c.t, kind:'check', cell:c});
+          continue; }
+        if (w >= 12 && h >= 6) F.push({x0:c.in.x0, y0:c.in.y0, x1:c.in.x1, y1:c.in.y1, kind:'text', multi: h >= 32, cell:c});
+        continue;
+      }
+      // Zelle mit Text: Kopfzeile einer Tabelle (oben, darunter weitere Zeilen, daneben weitere Spalten)
+      // oder Beschriftung neben einer leeren Zelle → kein Feld
+      const left = C.some(o => Math.abs(o.x1 - c.x0) < tol && ov(o.y0, o.y1, c.y0, c.y1) > 0.6*Math.min(o.y1-o.y0, c.y1-c.y0));
+      if (!above(c).length && below(c).length && (left || right(c).length)) continue;
+      if (right(c).some(o => !o.box)) continue;
+      const fr = (c.in.x1 - c.box.x1) / k, fb = (c.in.y1 - c.box.y1) / k;
+      if (fr >= Math.max(30, 0.35*w) && h >= 6) F.push({x0:c.box.x1 + 3*k, y0:c.in.y0, x1:c.in.x1, y1:c.in.y1, kind:'text', multi:false, cell:c, label:c.box});
+      else if (fb >= 10 && w >= 12) F.push({x0:c.in.x0, y0:c.box.y1 + 2*k, x1:c.in.x1, y1:c.in.y1, kind:'text', multi: fb >= 32, cell:c, label:c.box});
+    }
+    return F;
+  }
+
+  // ===== 4. Schreiblinien =====
+  function lineFields(M, H, C){
+    const k = M.k, tol = 2.5*k, F = [];
+    // Ober-/Unterkante von Zellen (zusammen mehr als die halbe Linienlänge) = Tabellenlinie, keine Schreiblinie
+    const edge = s => C.filter(c => Math.abs(c.y0 - s.y) < tol || Math.abs(c.y1 - s.y) < tol)
+      .reduce((sum, c) => sum + Math.max(0, Math.min(c.x1, s.x1) - Math.max(c.x0, s.x0)), 0) > 0.5*(s.x1 - s.x0);
+    for (const s of H){
+      if (s.x1 - s.x0 < 30*k || s.th > 2.5*k || edge(s)) continue;
+      // freie Spalten im Band über der Linie (14 pt hoch)
+      const top = s.y0 - 14*k, free = [];
+      for (let x = Math.round(s.x0); x <= Math.round(s.x1); x++){ let n = 0; for (let y = Math.max(0, Math.round(top)); y <= s.y0 - 2; y++) n += M.ink[y*M.W + x]; free.push(n < 2); }
+      let best = null, st = -1;
+      for (let i = 0; i <= free.length; i++){ if (i < free.length && free[i]){ if (st < 0) st = i; continue; } if (st >= 0){ if (!best || i - st > best[1] - best[0]) best = [st, i]; st = -1; } }
+      if (!best || (best[1] - best[0]) < 25*k) continue;
+      const fx0 = s.x0 + best[0], fx1 = s.x0 + best[1] - 1;
+      // Höhe: nach oben bis zur nächsten Tinte, höchstens 18 pt
+      let y = s.y0 - 2, lim = Math.max(0, s.y0 - 18*k);
+      while (y > lim && inkCount(M, fx0, y, fx1, y) < 2) y--;
+      const hgt = (s.y0 - 1 - y) / k; if (hgt < 8) continue;
+      // keine bloße Trennlinie: Beschriftung links / auf der Linie / darunter, Punktlinie oder höchstens halbe Seitenbreite
+      const labelLeft = inkCount(M, s.x0 - 60*k, s.y - 14*k, s.x0 - 2, s.y + 2*k) >= 10 || best[0] > 10*k;
+      const textBelow = inkCount(M, s.x0, s.y1 + 2, s.x1, s.y1 + 10*k) >= 10;
+      const long = (s.x1 - s.x0) > 0.6*M.W;   // fast seitenbreit: nur mit Beschriftung links oder als Punktlinie
+      if (!(s.dotted || labelLeft || (!long && (textBelow || (s.x1 - s.x0) < 0.5*M.W)))) continue;
+      F.push({x0:fx0 + k, y0:y + 1, x1:fx1 - k, y1:s.y0 - 1, kind:'text', multi:false, line:s});
+    }
+    return F;
+  }
+
+  // ===== Namen =====
+  function cleanName(s){ return String(s || '').replace(/[._…:\s]+$/g, '').replace(/^[._…:\s]+/g, '').replace(/\s+/g, ' ').replace(/\./g, '_').slice(0, 40).trim(); }
+  async function textRects(p, M){
+    let L = []; try { L = await textLines(p.id); } catch(e){ console.warn('Text für Feldnamen nicht lesbar', e); }
+    return L.map(ln => { const pts = lineQuad(ln).map(q => V(M.vp, q)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      return {x0:Math.min(...xs), y0:Math.min(...ys), x1:Math.max(...xs), y1:Math.max(...ys), str:ln.str}; });
+  }
+  function nameFor(f, T, M, C){
+    const k = M.k, ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+    const inside = r => T.filter(t => t.x0 >= r.x0 - 2*k && t.x1 <= r.x1 + 2*k && t.y0 >= r.y0 - 2*k && t.y1 <= r.y1 + 2*k).map(t => t.str).join(' ');
+    if (f.label) { const s = inside(f.label); if (s) return s; }
+    if (f.cell){   // Tabellenzelle: Spaltenkopf + erste Zelle der Zeile (nur über lückenlos anschließende Zellen)
+      const tol = 2.5*k, chain = (c, step) => { let q = c, last = null; for (let g = 0; g < 60; g++){ const n = step(q); if (!n) break; q = n; if (q.box) last = q; } return last; };
+      const up = c => C.find(o => Math.abs(o.y1 - c.y0) < tol && ov(o.x0, o.x1, c.x0, c.x1) > 0.8*Math.min(o.x1 - o.x0, c.x1 - c.x0));
+      const lf = c => C.find(o => Math.abs(o.x1 - c.x0) < tol && ov(o.y0, o.y1, c.y0, c.y1) > 0.6*Math.min(o.y1 - o.y0, c.y1 - c.y0));
+      const col = chain(f.cell, up), row = chain(f.cell, lf);
+      const s = [col && inside(col), row && inside(row)].filter(Boolean).join(' ');
+      if (s) return s;
+    }
+    if (f.kind === 'check'){   // Ankreuzfeld: Beschriftung meist rechts daneben
+      const r = T.filter(t => ov(t.y0, t.y1, f.y0, f.y1) > 0.3*(f.y1 - f.y0) && t.x0 >= f.x1 - 2*k && t.x0 - f.x1 < 15*k).sort((a, b) => a.x0 - b.x0)[0];
+      if (r) return r.str;
+    }
+    const near = T.filter(t => ov(t.y0, t.y1, f.y0, f.y1) > 0.4*Math.min(t.y1 - t.y0, f.y1 - f.y0) && t.x1 <= f.x0 + 4*k && f.x0 - t.x1 < 200*k).sort((a, b) => b.x1 - a.x1)[0];
+    if (near) return near.str;
+    const up = T.filter(t => t.y1 <= f.y0 + 2*k && f.y0 - t.y1 < 25*k && ov(t.x0, t.x1, f.x0, f.x1) > 0).sort((a, b) => b.y1 - a.y1)[0];
+    if (up) return up.str;
+    const dn = T.filter(t => t.y0 >= f.y1 - 2*k && t.y0 - f.y1 < 16*k && ov(t.x0, t.x1, f.x0, f.x1) > 0).sort((a, b) => a.y0 - b.y0)[0];
+    return dn ? dn.str : '';
+  }
+
+  // ===== Eine Seite =====
+  async function page(p){
+    const M = await inkMap(p), k = M.k;
+    const {H, V:Vs} = lines(M), C = cells(M, H, Vs);
+    let F = cellFields(M, C).concat(lineFields(M, H, C));
+    // eigene Tabellen der Werkstatt: leere Zellen
+    for (const a of p.annots) if (a.t === 'table'){ const T = tableGeom(a, M.vp, k);
+      a.cells.forEach((row, r) => row.forEach((txt, c) => { if ((txt || '').trim() || (a.head && r === 0)) return;
+        const x0 = T.xs[c] + 2*k, x1 = T.xs[c+1] - 2*k, y0 = T.ys[r] + 2*k, y1 = T.ys[r+1] - 2*k;
+        if (x1 - x0 >= 10*k && y1 - y0 >= 6*k) F.push({x0, y0, x1, y1, kind:'text', multi:(y1 - y0) >= 32*k, own:{a, r, c}}); })); }
+    // Überschneidungen: schon vorhandene Felder, eigener Text im Feld, doppelte Vorschläge
+    const own = p.annots.filter(a => a.t === 'field').map(a => vRect(M.vp, a.p[0], a.p[1]));
+    const txt = p.annots.filter(a => a.t === 'text').map(a => V(M.vp, a.p[0]));
+    const area = r => Math.max(0, r.x1 - r.x0) * Math.max(0, r.y1 - r.y0);
+    const iou = (a, b) => { const i = area({x0:Math.max(a.x0, b.x0), y0:Math.max(a.y0, b.y0), x1:Math.min(a.x1, b.x1), y1:Math.min(a.y1, b.y1)}); return i / Math.max(1, Math.min(area(a), area(b))); };
+    const keep = [];
+    for (const f of F){
+      if (own.some(o => iou(f, {x0:o.x, y0:o.y, x1:o.x + o.w, y1:o.y + o.h}) > 0.4)) continue;
+      if (txt.some(q => q[0] > f.x0 && q[0] < f.x1 && q[1] > f.y0 && q[1] < f.y1 + 4*k)) continue;
+      if (keep.some(g => iou(f, g) > 0.4)) continue;
+      keep.push(f);
+    }
+    // Lesereihenfolge (Tab-Reihenfolge beim Ausfüllen): Zeilen von oben, darin von links
+    keep.sort((a, b) => Math.abs(a.y0 - b.y0) < 4*k ? a.x0 - b.x0 : a.y0 - b.y0);
+    const T = await textRects(p, M);
+    return keep.map(f => ({t:'field', p:[P(M.vp, [f.x0, f.y0]), P(M.vp, [f.x1, f.y1])], kind:f.kind, multi:!!f.multi,
+      name: cleanName(nameFor(f, T, M, C)) || (f.kind === 'check' ? 'Ankreuzfeld' : 'Feld'), fid: nid('f'), auto:true}));
+  }
+  // zur Fehlersuche: gefundene Linien und Zellen der Seite in PDF-Punkten (Ansicht, oben links = 0)
+  async function debug(p){ const M = await inkMap(p), {H, V:Vs} = lines(M), C = cells(M, H, Vs), r = o => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'number').map(([n, v]) => [n, Math.round(v / M.k)]));
+    return {k:M.k, H:H.map(r), V:Vs.map(r), C:C.map(r)}; }
+  return {page, cleanName, debug};
+})();
+// ===== v3.28: PDF ausfüllbar machen (Formularfelder) =====
+/* Element t:'field' = {p:[Ecke, Ecke], kind:'text'|'check', multi, name, fid, val?}. In der Werkstatt blaue, gestrichelte
+   Rahmen (verschieben, Größe ändern, Entf; Doppelklick = Name/Art/Vorgabe). Beim Speichern werden daraus echte
+   PDF-Formularfelder (AcroForm) ohne Rand und Hintergrund: Edge/Acrobat zeigen sie zum Ausfüllen an, Tab springt von
+   Feld zu Feld. Jedes Feld trägt die Kennung /PWField = fid; beim Neuöffnen werden diese Felder wieder zu Rahmen
+   (Eingetragenes bleibt als Vorgabe erhalten, siehe zeichen-objekte.js). */
+const fieldCfg = {kind:'text'};
+
+// ===== Namen =====
+function fieldNames(except){ const s = new Set(); for (const p of pages) for (const a of p.annots) if (a.t === 'field' && a !== except) s.add(a.name); return s; }
+function fieldUniqueName(name, except){
+  const base = FormDetect.cleanName(name) || 'Feld', used = fieldNames(except);
+  if (!used.has(base)) return base;
+  let k = 2; while (used.has(base + '_' + k)) k++; return base + '_' + k;
+}
+
+// ===== Anzeige (aus annotSvg) =====
+function fieldSvg(g, a, vp, scale){
+  const r = vRect(vp, a.p[0], a.p[1]);
+  el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, class:'area fieldbox' + (a.kind === 'check' ? ' chk' : '')}, g);
+  el('rect', {x:r.x, y:r.y, width:r.w, height:r.h, fill:'none', stroke:'transparent', 'stroke-width':10}, g);
+  if (a.kind === 'check'){
+    if (a.val){ const t = el('text', {x:r.x + r.w/2, y:r.y + r.h*0.8, 'font-size':r.h*0.9, 'text-anchor':'middle', class:'fieldval'}, g); t.textContent = '✓'; }
+  } else if (a.val){
+    const fs = Math.min(r.h*0.6, fieldFontSize(a)*scale), t = el('text', {x:r.x + 2*scale, y:r.y + Math.min(r.h - 2*scale, fs + 2*scale), 'font-size':fs, 'font-family':CSSFAM.sans, class:'fieldval'}, g);
+    t.textContent = String(a.val).split('\n')[0];
+  }
+  if (r.h >= 10 && r.w >= 24){
+    const t = el('text', {x:r.x + 2, y:r.y - 2, 'font-size':Math.max(7, Math.min(10, 7*scale)), 'font-family':CSSFAM.sans, class:'fieldname'}, g);
+    t.textContent = a.name + (a.multi ? ' ¶' : '');
+  }
+}
+// Schriftgröße im Feld (pt): passend zur Höhe, mehrzeilig fest 10 pt
+function fieldFontSize(a){ const h = Math.abs(a.p[0][1] - a.p[1][1]); return a.multi ? 10 : Math.max(6, Math.min(12, h*0.62)); }
+
+// ===== Werkzeug „Formularfeld“ =====
+// Neues Feld beim Aufziehen (aus onPointerDown)
+function newField(pt){
+  const kind = fieldCfg.kind === 'check' ? 'check' : 'text';
+  return {t:'field', p:[pt, pt], kind, multi: fieldCfg.kind === 'multi', name: fieldUniqueName(kind === 'check' ? 'Ankreuzfeld' : 'Feld'), fid: nid('f')};
+}
+// nur geklickt: Ankreuzfeld 11 pt, Textfeld 150 × 16 pt (ab Klickpunkt)
+function fieldClickSize(a, vp){
+  const v = V(vp, a.p[0]), s = zoom;
+  a.p = a.kind === 'check' ? [P(vp, [v[0] - 5.5*s, v[1] - 5.5*s]), P(vp, [v[0] + 5.5*s, v[1] + 5.5*s])]
+                           : [P(vp, [v[0], v[1] - 14*s]), P(vp, [v[0] + 150*s, v[1] + (a.multi ? 46 : 2)*s])];
+}
+function fieldMsg(){ return 'Formularfeld: Rahmen aufziehen (oder klicken) – oder „Felder erkennen“. Blaue Rahmen werden beim Speichern zu Feldern, die man in Edge mit Tab nacheinander ausfüllt. Doppelklick = Name, Art, Vorgabe.'; }
+
+// ===== Dialog: Name, Art, Vorgabe =====
+function editField(pid, i){
+  const p = pageById(pid), a = p?.annots[i]; if (!a || a.t !== 'field') return;
+  const d = $('#dField');
+  $('#fdName').value = a.name; $('#fdKind').value = a.kind === 'check' ? 'check' : a.multi ? 'multi' : 'text';
+  $('#fdVal').value = a.kind === 'check' ? '' : (a.val || ''); $('#fdChk').checked = a.kind === 'check' && !!a.val;
+  const sync = () => { const c = $('#fdKind').value === 'check'; $('#fdValRow').style.display = c ? 'none' : ''; $('#fdChkRow').style.display = c ? '' : 'none'; };
+  $('#fdKind').onchange = sync; sync();
+  $('#fdOk').onclick = () => {
+    const nm = FormDetect.cleanName($('#fdName').value);
+    if (!nm){ alert('Bitte einen Namen eingeben (er erscheint beim Ausfüllen als Hinweis).'); return; }
+    d.close(); snap();
+    a.name = fieldUniqueName(nm, a); const k = $('#fdKind').value;
+    a.kind = k === 'check' ? 'check' : 'text'; a.multi = k === 'multi';
+    if (a.kind === 'check'){ if ($('#fdChk').checked) a.val = true; else delete a.val; }
+    else { const v = $('#fdVal').value; if (v) a.val = v; else delete a.val; }
+    delete a.auto; drawAnnots(pid);
+    msg(a.name === nm ? `Feld „${a.name}“ geändert.` : `Feld heißt „${a.name}“ (der Name „${nm}“ war schon vergeben).`);
+  };
+  $('#fdDel').onclick = () => { d.close(); selAnn = {pid, i}; deleteAnn(); };
+  $('#fdCancel').onclick = () => d.close();
+  $('#fdName').onkeydown = $('#fdVal').onkeydown = e => { if (e.key === 'Enter' && !(e.target.id === 'fdVal' && $('#fdKind').value === 'multi')){ e.preventDefault(); $('#fdOk').click(); } };
+  d.showModal(); $('#fdName').focus(); $('#fdName').select();
+}
+
+// ===== Felder erkennen =====
+async function detectFields(all){
+  if (!pages.length) return;
+  if (editing) commitEdit();
+  const list = all ? pages.slice() : targetPages();
+  const found = [];
+  await busy('Suche Formularfelder …', async () => {
+    for (let n = 0; n < list.length; n++){
+      msg(`Suche Formularfelder … Seite ${n+1} von ${list.length}`);
+      try { found.push([list[n], await FormDetect.page(list[n])]); } catch(e){ console.warn('Felderkennung fehlgeschlagen, Seite', n+1, e); }
+    }
+  });
+  const total = found.reduce((s, f) => s + f[1].length, 0);
+  if (!total){ msg('Keine Felder erkannt. Felder von Hand aufziehen (Werkzeug „Formularfeld“).'); return; }
+  snap();
+  for (const [p, fs] of found){ for (const a of fs){ a.name = fieldUniqueName(a.name); p.annots.push(a); } if (pageEls.has(p.id)) drawAnnots(p.id); }
+  if (tool !== 'field') setTool('field');
+  const nPages = found.filter(f => f[1].length).length;
+  msg(`${total} Felder auf ${nPages} Seite(n) erkannt. Bitte prüfen: blaue Rahmen verschieben, Größe ändern, Entf = löschen, Doppelklick = Name/Art. Speichern macht die PDF ausfüllbar.`);
+}
+function removeFields(){
+  const t = targetPages(), n = t.reduce((s, p) => s + p.annots.filter(a => a.t === 'field').length, 0);
+  if (!n){ msg('Auf den gewählten Seiten gibt es keine Formularfelder.'); return; }
+  if (!confirm(`${n} Formularfeld(er) auf ${t.length === 1 ? 'dieser Seite' : t.length + ' Seiten'} entfernen?`)) return;
+  snap(); t.forEach(p => { p.annots = p.annots.filter(a => a.t !== 'field'); if (pageEls.has(p.id)) drawAnnots(p.id); });
+  selAnn = null; multi = null; updateButtons(); msg(`${n} Formularfeld(er) entfernt. Strg+Z = rückgängig.`);
+}
+
+// ===== Speichern (nach dem Zeichnen aller Seiten aus buildPdf) =====
+async function pdfFields(out, items){
+  if (!items.length) return 0;
+  const L = PDFLib, form = out.getForm(), helv = await out.embedFont(StandardFonts.Helvetica);
+  const used = new Set(); try { form.getFields().forEach(f => used.add(f.getName())); } catch(e){}
+  let made = 0;
+  for (const {page, a, R} of items){
+    let name = FormDetect.cleanName(a.name) || 'Feld'; const base = name; let k = 2; while (used.has(name)) name = base + '_' + k++; used.add(name);
+    const x = Math.min(a.p[0][0], a.p[1][0]), y = Math.min(a.p[0][1], a.p[1][1]), w = Math.abs(a.p[0][0] - a.p[1][0]), h = Math.abs(a.p[0][1] - a.p[1][1]);
+    if (w < 2 || h < 2) continue;
+    const opt = {x, y, width:w, height:h, borderWidth:0, rotate:degrees(R)};
+    let f = null;
+    try {
+      if (a.kind === 'check'){ f = form.createCheckBox(name); f.addToPage(page, opt); if (a.val) f.check(); }
+      else {
+        f = form.createTextField(name); if (a.multi) f.enableMultiline();
+        f.addToPage(page, {...opt, font:helv});
+        f.setFontSize(fieldFontSize(a));   // erst nach addToPage (braucht /DA)
+        if (a.val){ try { helv.encodeText(String(a.val)); f.setText(String(a.val)); } catch(e){ console.warn('Vorgabe enthält Zeichen außerhalb von Helvetica, bleibt leer', name); } }
+      }
+      f.acroField.dict.set(L.PDFName.of('PWField'), L.PDFString.of(a.fid || ''));
+      f.acroField.dict.set(L.PDFName.of('TU'), L.PDFHexString.fromText(a.name));   // Hinweis beim Überfahren
+      made++;
+    } catch(e){ console.warn('Formularfeld nicht angelegt', name, e); if (f){ try { form.removeField(f); } catch(_){} } }
+  }
+  return made;
+}
+
+// ===== Knöpfe =====
+$('#fDetect').onclick = () => detectFields(false);
+$('#fDetectAll').onclick = () => detectFields(true);
+$('#fRemove').onclick = removeFields;
+$$('#fieldProps [data-fkind]').forEach(b => b.onclick = () => { fieldCfg.kind = b.dataset.fkind; $$('#fieldProps [data-fkind]').forEach(x => x.classList.toggle('on', x === b)); });
 // ===== App: OCR, Lineale, Suchen, Bedienung und Start =====
 /* ---------- OCR ---------- */
 let ocrWorker = null, ocrLang = null, lastOcrText = '';
@@ -4841,6 +5678,7 @@ $('#view').addEventListener('contextmenu', e => {
     const id = drag.id; drag = null; drawAnnots(id);
   }
   if (angleDraft) cancelAngleDraft();
+  if (areaDraft) cancelAreaDraft();   // v3.28
   pendingImg = null; pendingFormula = null; calibrating = false;
   const back = prevTool && prevTool !== tool ? prevTool : 'select';
   setTool(back);
@@ -4860,7 +5698,10 @@ document.addEventListener('keydown', e => {
   else if ((e.ctrlKey||e.metaKey) && k === 's'){ e.preventDefault(); save(e.shiftKey); }
   else if ((e.ctrlKey||e.metaKey) && k === 'o'){ e.preventDefault(); pickAndOpen(); }
   else if ((e.ctrlKey||e.metaKey) && k === 'a' && tool === 'select' && pages.length && !thumbsActive){ e.preventDefault(); multiSelectAll(curId); }   // v3.25
-  else if (e.key === 'Delete' || e.key === 'Backspace'){ if (selAnn){ e.preventDefault(); deleteAnn(); } else if (thumbsActive && selPages.size){ e.preventDefault(); deleteSel(); } }
+  else if ((e.ctrlKey||e.metaKey) && k === 'd'){ e.preventDefault(); if (selAnn) duplicateAnns(); }   // v3.28 (Strg+C/X/V: kopieren.js)
+  else if (e.key === 'Enter' && areaDraft){ e.preventDefault(); finishArea(); }   // v3.28: Fläche schließen
+  else if (e.key === 'Escape' && areaDraft){ cancelAreaDraft(); msg('Fläche abgebrochen.'); }
+  else if (e.key === 'Delete' || e.key === 'Backspace'){ if (selAnn){ e.preventDefault(); const c = pageById(selAnn.pid)?.annots[selAnn.i]?.t === 'count'; deleteAnn(); if (c){ pages.forEach(q => { if (pageEls.has(q.id) && q.annots.some(a => a.t === 'count')) drawAnnots(q.id); }); updateCountInfo(); } } else if (thumbsActive && selPages.size){ e.preventDefault(); deleteSel(); } }
   else if (e.key === 'Escape' && angleDraft){ cancelAngleDraft(); }
   else if (e.key === 'Escape'){ multiDrop([]); selAnn = null; pendingImg = null; setTool('select'); }
   else if (selAnn && e.key.startsWith('Arrow')){
@@ -4992,7 +5833,7 @@ const Autosave = (() => {
    Vorschläge: Anfang der Schrift wird mit Formel-Vorlagen und eigenen Formeln verglichen (auch die Alternativen je
    Zeichen zählen), Klick übernimmt die Formel wie aus dem Formel-Fenster.
    v3.7: robuster für unsaubere Handschrift – Seitenverhältnis teilweise ausgeglichen, Schreibschrift-Grundformen und
-   Muster aus Sandros Schrift (Δ U √3 φ κ cos …), Wörter cos/sin/tan als Ganzes, „=“ aus zwei flachen Strichen,
+   Wörter cos/sin/tan als Ganzes, „=“ aus zwei flachen Strichen,
    Bruch nimmt nur, was über/unter dem Strich steht; Vorschläge vergleichen unscharf (Abstand zu jedem Zeichen)
    und nach Aufbau (Bruch, Faktoren in Zähler/Nenner). */
 const HW = (() => {
@@ -5021,20 +5862,6 @@ U|15 0 18 75 40 98 62 96 80 70 85 0
 κ|20 0 20 100|70 25 22 62 75 100
 κ|15 30 40 25 55 50 60 80 80 95|85 25 55 55 30 85
 A|0 100 50 0 100 100|22 60 78 60
-Δ*|28 0 26 8 35 11 43 16 51 22 58 29 65 35 73 42 78 49 84 57 89 63 95 70 100 79 100 84 90 82 81 80 71 79 61 79 51 79 40 79 30 79 19 79 9 80 0 78 1 69 4 60 8 51 10 42 14 33 19 24 21 15 24 1
-U*|33 0 38 5 41 12 43 19 45 26 47 33 49 40 51 45 51 53 53 60 51 67 51 75 49 80 46 87 43 94 38 98 31 100 23 100 17 96 13 90 10 83 6 78 4 72 2 65 1 57 0 50 0 42 0 35 0 27 0 19 0 11 0 4
-√3*|8 100 8 90 11 84 11 74 11 64 8 57 6 49 4 40 8 34 9 27 15 19 22 14 28 10 36 6 42 2 51 0 59 3 66 10 70 17 74 25 74 34 75 43 2 57 0 65 0 74 2 83 50 56 54 64 55 73 59 78 62 87 51 77
-I*|0 0 0 3 0 7 0 10 0 13 0 17 0 20 0 24 0 27 0 30 0 34 0 37 0 40 0 44 0 47 0 50 0 54 0 57 0 60 0 64 0 67 0 71 0 74 2 75 2 78 2 82 2 85 2 88 5 91 5 94 5 98 2 100
-L*|11 0 11 5 11 10 11 15 11 20 11 25 11 31 10 35 8 40 8 45 7 49 5 54 5 59 5 64 3 68 3 73 3 78 0 81 0 86 0 91 0 96 3 98 7 100 11 98 16 98 21 98 24 96 28 96 32 94 36 93 41 92 45 90
-cos*|0 14 4 10 9 7 14 5 20 2 26 1 32 0 37 2 33 7 28 11 28 17 32 21 39 21 45 20 51 19 57 18 58 23 61 29 67 30 73 28 77 24 80 18 83 13 89 12 95 13 99 17 100 23 97 27 91 27 68 15 63 17 38 1
-φ*|7 90 13 97 21 100 30 99 38 97 42 92 47 85 47 75 45 67 39 60 34 53 30 45 26 38 23 30 22 23 23 14 27 6 31 1 38 0 42 6 43 13 42 22 38 30 34 37 25 47 17 50 8 48 2 42 0 33 0 24 0 15 0 5
-κ*|0 4 7 2 16 1 25 0 35 0 42 5 44 13 46 22 48 31 50 37 59 35 67 31 71 23 73 15 75 6 82 4 91 6 100 6 48 40 46 49 41 56 39 65 34 71 26 72 20 68 17 60 15 51 16 44 20 36 29 33 37 37 46 37
-R*|0 100 0 90 0 80 0 70 0 59 0 49 0 39 2 31 4 23 8 14 12 6 18 0 28 1 35 8 40 16 44 25 47 34 47 42 44 52 40 60 34 68 27 75 20 81 22 89 31 91 41 91 52 91 61 89 71 89 79 84 87 79 89 71
-R*|2 100 2 91 2 82 0 74 0 65 0 57 2 48 0 40 0 32 4 25 7 18 12 11 16 4 22 0 30 0 37 6 39 14 39 22 37 31 34 38 30 45 25 52 20 59 16 66 16 75 20 82 26 87 33 90 41 94 49 96 56 92 58 84
-R*|0 100 0 90 0 81 0 71 0 62 0 52 2 44 2 34 2 25 2 15 8 11 16 6 23 0 32 0 41 2 45 8 48 17 46 26 43 34 39 39 35 46 30 51 26 56 22 63 22 72 26 80 33 85 39 89 48 91 58 91 66 89 74 85
-I*|2 0 2 4 2 8 2 12 2 17 2 21 2 25 2 29 2 33 0 35 0 39 0 43 0 48 0 52 0 56 0 60 0 64 0 68 0 72 0 77 0 81 0 85 0 89 2 91 2 95 5 98 8 100 11 99 14 97 17 94 18 91 20 87
-I*|8 0 6 2 4 5 4 8 4 12 4 15 4 19 4 22 4 25 4 29 4 32 4 36 3 39 1 41 0 44 0 47 0 51 0 54 0 58 0 61 0 64 0 68 0 71 0 75 0 78 0 81 1 84 3 87 4 90 4 93 4 97 4 100
-A*|45 0 45 8 41 12 37 17 35 24 31 30 28 37 25 44 21 50 19 57 13 61 11 68 7 73 2 78 0 86 48 57 54 61 62 61 68 57 66 50 65 42 63 35 62 28 57 22 54 15 48 12 76 63 81 66 85 72 89 78 94 84 100 89
 `;
   let tpl = null;   // [{ch, pts, user, hand}]
 
@@ -5123,7 +5950,7 @@ A*|45 0 45 8 41 12 37 17 35 24 31 30 28 37 25 44 21 50 19 57 13 61 11 68 7 73 2 
     return list;
   }
   /* Handschrift-Grundformen: je Zeichen Striche als Punktfolgen (x y x y …, Kasten 0–100, y nach unten).
-     „ch*“ = fertige Punktwolke aus Sandros Schrift (aus seinen Bildschirmfotos vom 2026-12-04 zurückgewonnen). */
+     „ch*“ = fertige Punktwolke (z. B. aus der eigenen Handschrift zurückgewonnen); in dieser Fassung nicht enthalten. */
   const HAND = (() => {
     const src = HAND_SRC, out = [];
     for (const line of src.trim().split('\n')){
@@ -5792,9 +6619,9 @@ A*|45 0 45 8 41 12 37 17 35 24 31 30 28 37 25 44 21 50 19 57 13 61 11 68 7 73 2 
   const pre = document.createElement('span'); pre.className = 'fpre';
   const PRESETS = [
     ['✔ Korrektur', 'Rot und fett – für Korrekturen', {color:'#d92d20', bold:true, ital:false}],
-    ['✎ Notiz', 'Blau, normale Schrift – für Notizen', {color:'#1d4ed8', bold:false, ital:false, size:12}],
+    ['✎ Notiz', 'Blau, normale Schrift – für Notizen', {color:'#1d4ed8', bold:false, ital:false, size:10}],   // v3.29: 12 → 10
     ['🖍 Marker', 'Gelber Textmarker: Bereich über dem Text aufziehen', {marker:true}],
-    ['↺ Standard', 'Schwarz, normal, 12 pt', {color:'#000000', bold:false, ital:false, size:12}],
+    ['↺ Standard', 'Schwarz, normal, 10 pt', {color:'#000000', bold:false, ital:false, size:10}],
   ];
   for (const [label, tip, o] of PRESETS){
     const b = document.createElement('button'); b.textContent = label; b.title = tip;
@@ -5813,15 +6640,19 @@ A*|45 0 45 8 41 12 37 17 35 24 31 30 28 37 25 44 21 50 19 57 13 61 11 68 7 73 2 
   const syncFont = () => {
     if (!fontM) return;
     // v3.20: auch bei den Zeichen-Werkzeugen und bei ausgewähltem Zeichenobjekt (zum schnellen Umfärben)
-    const selA = selAnn && pageById(selAnn.pid)?.annots[selAnn.i];
-    const on = tool === 'edit' || tool === 'text' || !!editing || DRAW.includes(tool)
-      || (tool === 'select' && !!selA && (DRAW.includes(selA.t) || selA.t === 'measure' || selA.t === 'angle'));   // v3.21: auch Maße/Winkel umfärben
+    // v3.27: im Modus „Auswahl“ alle gewählten Elemente prüfen (Mehrfachauswahl: Text, Zeichnungen, gemischt)
+    const selObjs = tool !== 'select' || editing ? [] : (typeof multiActive === 'function' && multiActive() ? multiList().map(o => o.a)
+      : [selAnn && pageById(selAnn.pid)?.annots[selAnn.i]].filter(Boolean));
+    const isText = a => a.t === 'text' || a.t === 'table';
+    const selText = selObjs.some(isText);
+    const selStyle = selText || selObjs.some(a => DRAW.includes(a.t) || ['measure', 'angle', 'area', 'count'].includes(a.t));   // v3.21: auch Maße/Winkel umfärben; v3.28: Fläche, Zählen
+    const on = tool === 'edit' || tool === 'text' || !!editing || DRAW.includes(tool) || tool === 'area' || tool === 'count' || selStyle;   // v3.28: Farbe wählen = eigene Zählung
     if (!on && fp.contains(document.activeElement)) return;   // gerade in Größe/Farbe tippen: Abteil nicht wegziehen
     if (on && !fontHere){ fpBox.append(...fontM.childNodes); gFont.style.display = 'none'; fontHere = true; }
     else if (!on && fontHere){ fontM.append(...fpBox.childNodes); gFont.style.display = ''; fontHere = false; }
     fp.style.display = on ? 'inline-flex' : 'none';
     // v3.20: beim Zeichnen nur Farbe und Strich zeigen (Schriftknöpfe und Vorlagen ausblenden, Zeile bleibt kurz)
-    const textOn = tool === 'edit' || tool === 'text' || !!editing;
+    const textOn = tool === 'edit' || tool === 'text' || !!editing || selText;   // v3.27: Text gewählt → Schriftknöpfe zeigen
     const dm = on && !textOn;
     if (dm !== fp.classList.contains('drawmode')){ fp.classList.toggle('drawmode', dm); capOf(fp).textContent = dm ? 'Farbe & Strich' : 'Schrift & Farbe'; }   // nur bei Wechsel (Übersetzung bleibt)
   };
@@ -5887,7 +6718,7 @@ Object.assign(I18N_DATA, {
   "🖍 Marker": "🖍 Highlighter",
   "Gelber Textmarker: Bereich über dem Text aufziehen": "Yellow highlighter: drag a box over the text",
   "↺ Standard": "↺ Default",
-  "Schwarz, normal, 12 pt": "Black, regular, 12 pt",
+  "Schwarz, normal, 10 pt": "Black, regular, 10 pt",
   // v3.13 Freihand-Formel „=“, Radierer für alles
   "ausrechnen": "calculate",
   "Formel {0} ausrechnen": "Calculate formula {0}",
@@ -5982,6 +6813,87 @@ Object.assign(I18N_DATA, {
   "Im Rahmen liegt kein Element. Elemente müssen größtenteils im Rahmen liegen.": "No item inside the frame. Items must lie mostly inside the frame.",
   "{0} Elemente gelöscht (bei {1} bearbeiteten PDF-Zeilen bleibt die Abdeckung). Strg+Z = rückgängig.": "{0} items deleted (the cover stays for {1} edited PDF lines). Ctrl+Z = undo.",
   "{0} Elemente gelöscht. Strg+Z = rückgängig.": "{0} items deleted. Ctrl+Z = undo.",
+  // v3.28 Kopieren / Einfügen / Duplizieren
+  "{0} – {1} Seiten, {2} Elemente wieder bearbeitbar.": "{0} – {1} pages, {2} items editable again.",
+  "⧉ Kopieren": "⧉ Copy",
+  "📋 Einfügen": "📋 Paste",
+  "⧉ Element duplizieren": "⧉ Duplicate item",
+  "Gewählte Elemente kopieren (Strg+C, Ausschneiden: Strg+X)": "Copy selected items (Ctrl+C, cut: Ctrl+X)",
+  "Kopierte Elemente einfügen (Strg+V – auf einer anderen Seite an derselben Stelle). Text oder Bilder aus anderen Programmen: Strg+V": "Paste copied items (Ctrl+V – on another page at the same position). Text or images from other programs: Ctrl+V",
+  "Gewählte Elemente direkt daneben verdoppeln (Strg+D)": "Duplicate selected items right next to them (Ctrl+D)",
+  "Kopieren: Erst Elemente wählen (Modus „Auswahl“).": "Copy: select items first (Select mode).",
+  "Duplizieren: Erst Elemente wählen (Modus „Auswahl“).": "Duplicate: select items first (Select mode).",
+  "{0} Element(e) kopiert. Strg+V = einfügen (auch auf einer anderen Seite), Strg+D = duplizieren.": "{0} item(s) copied. Ctrl+V = paste (also on another page), Ctrl+D = duplicate.",
+  "{0} Element(e) ausgeschnitten. Strg+V = einfügen (auch auf einer anderen Seite).": "{0} item(s) cut. Ctrl+V = paste (also on another page).",
+  "{0} Element(e) eingefügt. Ziehen oder Pfeiltasten = verschieben, Strg+Z = rückgängig.": "{0} item(s) pasted. Drag or arrow keys = move, Ctrl+Z = undo.",
+  "Text aus der Zwischenablage als neues Textfeld eingefügt. Doppelklick = bearbeiten.": "Text from the clipboard pasted as a new text box. Double-click = edit.",
+  "Einfügen: Erst etwas kopieren. Aus anderen Programmen mit Strg+V einfügen.": "Paste: copy something first. Paste from other programs with Ctrl+V.",
+  // v3.28 Zuletzt geöffnet
+  "🕘 Zuletzt geöffnet…": "🕘 Recent files…",
+  "Zuletzt geöffnete oder gespeicherte PDFs (nur auf diesem Computer gemerkt)": "Recently opened or saved PDFs (remembered on this computer only)",
+  "Zuletzt geöffnet": "Recent files",
+  "Liste leeren": "Clear list",
+  "Aus der Liste entfernen (die Datei bleibt)": "Remove from the list (the file stays)",
+  "Noch keine Dateien – geöffnete und gespeicherte PDFs erscheinen hier.": "No files yet – opened and saved PDFs appear here.",
+  "Dieser Browser kann sich keine Dateien merken.": "This browser cannot remember files.",
+  "Ohne Leseerlaubnis kann die Datei nicht geöffnet werden.": "The file cannot be opened without read permission.",
+  "„{0}“ wurde nicht gefunden (verschoben oder gelöscht).": "“{0}” was not found (moved or deleted).",
+  "Aus der Liste entfernen?": "Remove it from the list?",
+  "Zuletzt geöffnete Dateien: braucht Edge oder Chrome": "Recent files: needs Edge or Chrome",
+  // v3.28 Fläche und Zählen
+  "⬠ Fläche": "⬠ Area",
+  "#️⃣ Zählen": "#️⃣ Count",
+  "Fläche messen (Ecken anklicken)": "Measure area (click the corners)",
+  "Symbole zählen (anklicken)": "Count symbols (click them)",
+  "Fläche messen: Ecken anklicken, Doppelklick oder Enter = fertig. Zeigt Fläche und Umfang im Maßstab": "Measure area: click the corners, double-click or Enter = done. Shows area and perimeter to scale",
+  "Zählen: Symbole anklicken, sie werden nummeriert. Je Farbe eine eigene Zählung": "Count: click symbols, they get numbered. One count per colour",
+  "Fläche: Ecken nacheinander anklicken. Doppelklick, Klick auf den ersten Punkt oder Enter = fertig, Esc = abbrechen. Maßstab wie bei „Strecke“.": "Area: click the corners one after another. Double-click, click on the first point or Enter = done, Esc = cancel. Scale as for “Distance”.",
+  "Fläche: weitere Ecken anklicken. Doppelklick, Klick auf den ersten Punkt oder Enter = fertig, Esc = abbrechen.": "Area: click further corners. Double-click, click on the first point or Enter = done, Esc = cancel.",
+  "Fläche: {0}, Umfang {1}.": "Area: {0}, perimeter {1}.",
+  "Fläche verworfen: mindestens 3 Ecken nötig.": "Area discarded: at least 3 corners needed.",
+  "Fläche abgebrochen.": "Area cancelled.",
+  "Zählen: Jedes Symbol anklicken – es bekommt eine Nummer. Andere Farbe (Schrift & Farbe) = eigene Zählung. Summe steht rechts daneben.": "Count: click each symbol – it gets a number. Other colour (Font & Colour) = separate count. The total is shown on the right.",
+  "Gezählt: Nr. {0} in dieser Farbe (zusammen {1}). Andere Farbe = eigene Zählung. Entf/Strg+Z entfernt Marken.": "Counted: no. {0} in this colour ({1} in total). Other colour = separate count. Del/Ctrl+Z removes marks.",
+  "noch nichts gezählt": "nothing counted yet",
+  // v3.28 Formularfelder
+  "📝 Formularfeld": "📝 Form field",
+  "Formular": "Form",
+  "🔎 Felder erkennen": "🔎 Detect fields",
+  "… alle Seiten": "… all pages",
+  "Neues Feld": "New field",
+  "Mehrzeilig": "Multi-line",
+  "☑ Ankreuzfeld": "☑ Checkbox",
+  "✕ Felder entfernen": "✕ Remove fields",
+  "Formularfeld": "Form field",
+  "Name": "Name",
+  "Art": "Type",
+  "Vorgabe": "Default",
+  "Text, einzeilig": "Text, single line",
+  "Text, mehrzeilig": "Text, multi-line",
+  "Ankreuzfeld": "Checkbox",
+  "angekreuzt": "checked",
+  "Feld löschen": "Delete field",
+  "leer lassen = leeres Feld": "leave empty = empty field",
+  "PDF ausfüllbar machen: Felder erkennen lassen oder von Hand aufziehen. Beim Speichern werden daraus Formularfelder, die man z. B. in Edge ausfüllt": "Make the PDF fillable: detect fields or draw them by hand. When saving they become form fields you can fill in, e.g. in Edge",
+  "Felder auf der aktuellen Seite (bzw. den links markierten Seiten) suchen: Schreiblinien, Punktlinien, leere Tabellenzellen, Kästchen": "Search fields on the current page (or the pages selected on the left): writing lines, dotted lines, empty table cells, boxes",
+  "Felder auf allen Seiten suchen": "Search fields on all pages",
+  "Alle Formularfelder der aktuellen bzw. markierten Seiten entfernen": "Remove all form fields of the current or selected pages",
+  "Formularfeld: Rahmen aufziehen (oder klicken) – oder „Felder erkennen“. Blaue Rahmen werden beim Speichern zu Feldern, die man in Edge mit Tab nacheinander ausfüllt. Doppelklick = Name, Art, Vorgabe.": "Form field: drag a frame (or click) – or “Detect fields”. Blue frames become fields when saving; fill them in Edge, Tab = next field. Double-click = name, type, default.",
+  "Suche Formularfelder …": "Searching form fields …",
+  "Suche Formularfelder … Seite {0} von {1}": "Searching form fields … page {0} of {1}",
+  "Keine Felder erkannt. Felder von Hand aufziehen (Werkzeug „Formularfeld“).": "No fields detected. Draw fields by hand (tool “Form field”).",
+  "{0} Felder auf {1} Seite(n) erkannt. Bitte prüfen: blaue Rahmen verschieben, Größe ändern, Entf = löschen, Doppelklick = Name/Art. Speichern macht die PDF ausfüllbar.": "{0} fields detected on {1} page(s). Please check: move blue frames, resize, Del = delete, double-click = name/type. Saving makes the PDF fillable.",
+  "Feld „{0}“ angelegt. Doppelklick = Name, Art, Vorgabe; Entf = löschen.": "Field “{0}” created. Double-click = name, type, default; Del = delete.",
+  "Feld „{0}“ geändert.": "Field “{0}” changed.",
+  "Feld heißt „{0}“ (der Name „{1}“ war schon vergeben).": "Field is called “{0}” (the name “{1}” was already taken).",
+  "Bitte einen Namen eingeben (er erscheint beim Ausfüllen als Hinweis).": "Please enter a name (it is shown as a hint when filling in).",
+  "Auf den gewählten Seiten gibt es keine Formularfelder.": "There are no form fields on the selected pages.",
+  "{0} Formularfeld(er) entfernt. Strg+Z = rückgängig.": "{0} form field(s) removed. Ctrl+Z = undo.",
+  // v3.28 Hilfe
+  "Neu, Öffnen, zuletzt geöffnete Dateien (auch auf dem Startbild), weitere PDF einfügen, Speichern (Strg+S), Speichern unter.": "New, Open, recent files (also on the start screen), insert another PDF, Save (Ctrl+S), Save as.",
+  "Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf), kopieren (Strg+C), ausschneiden (Strg+X), einfügen (Strg+V, auch auf anderen Seiten; Text und Bilder aus anderen Programmen), duplizieren (Strg+D).": "Undo (Ctrl+Z), Redo (Ctrl+Y), delete selected item (Del), copy (Ctrl+C), cut (Ctrl+X), paste (Ctrl+V, also on other pages; text and images from other programs), duplicate (Ctrl+D).",
+  "Strecke, Winkel und Fläche (m², Umfang) mit Maßstab und Kalibrieren; Zählen (Symbole anklicken, Summe je Farbe).": "Distance, angle and area (m², perimeter) with scale and calibration; count (click symbols, total per colour).",  "Tabelle, Bild, Unterschrift, Formularfeld: „🔎 Felder erkennen“ findet Schreiblinien, Punktlinien, leere Tabellenzellen und Kästchen; die blauen Rahmen prüfen, dann speichern – die PDF lässt sich z. B. in Edge ausfüllen (Tab = nächstes Feld).": "Table, image, signature, form field: “🔎 Detect fields” finds writing lines, dotted lines, empty table cells and boxes; check the blue frames, then save – the PDF can then be filled in, e.g. in Edge (Tab = next field).",
+  "Felder erkennen": "Detect fields",
 });
 const I18N_HTML = {"h-font":"Font, size, bold, italic, <b>superscript/subscript</b>, colour, line width. Depending on the tool, the options for measuring, pen or table appear right next to it (blue background).","h-scr":"Select characters and click “x² Sup” or “x₂ Sub” – works with any letter. While typing: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Click without a selection = type super/subscript from now on.","fp-hint":"Click a template, then click on the page. Or click directly on the page and type your own formula.<br><b>a/b</b> or <b>(numerator)/(denominator)</b> = fraction, <b>√(x)</b> or <b>\\sqrt(</b> = root with bar, <b>^2</b> → ², <b>_1</b> → ₁. When editing, the template is inserted at the cursor.","cp-hint":"First click into a text field (on the page or in the calculator), then click characters. Formulas with fractions: “½ Formulas” button above. Shortcuts while typing: <b>^2</b> → superscript, <b>_b</b> → subscript (works with any letter, e.g. U_b), <b>\\sqrt</b> → √, <b>\\Omega</b> → Ω, <b>\\phi</b> → φ, <b>&lt;=</b> → ≤, <b>&gt;=</b> → ≥, <b>!=</b> → ≠, <b>~=</b> → ≈, <b>+-</b> → ±, <b>-&gt;</b> → →, <b>*</b> between numbers → ·"};
 /* ---------- Oberfläche Deutsch / Englisch (seit v3.1 nur noch diese zwei) ----------

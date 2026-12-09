@@ -6,6 +6,7 @@
     <span class="grp"><span class="gcap">Datei</span>
       <button id="bNew" title="Neues leeres Dokument anlegen (A4/A3, hoch/quer)">📄 Neu</button>
       <button id="bOpen" title="PDF öffnen (Strg+O)">📂 Öffnen</button>
+      <button id="bRecent" title="Zuletzt geöffnete oder gespeicherte PDFs (nur auf diesem Computer gemerkt)">🕘 Zuletzt geöffnet…</button>
       <button id="bAdd" title="Weitere PDF nach der aktuellen Seite einfügen">➕ PDF einfügen…</button>
       <button id="bCam" title="Kamerafoto zu sauberer PDF (Zusatzprogramm „Foto zu PDF“): Seiten aufnehmen und nach der aktuellen Seite einfügen">📷 Kamera-Scan einfügen…</button>
       <button id="bSave" class="primary" title="Speichern (Strg+S)">💾 Speichern</button>
@@ -16,6 +17,9 @@
       <button id="bUndo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
       <button id="bRedo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button>
       <button id="bDelAnn" title="Ausgewähltes Element (Text, Linie, Tabelle …) löschen (Entf)" disabled>✕ Element löschen</button>
+      <button id="bCopy" title="Gewählte Elemente kopieren (Strg+C, Ausschneiden: Strg+X)">⧉ Kopieren</button>
+      <button id="bPaste" title="Kopierte Elemente einfügen (Strg+V – auf einer anderen Seite an derselben Stelle). Text oder Bilder aus anderen Programmen: Strg+V">📋 Einfügen</button>
+      <button id="bDupAnn" title="Gewählte Elemente direkt daneben verdoppeln (Strg+D)">⧉ Element duplizieren</button>
     </span>
     <span class="grp"><span class="gcap">Seiten</span>
       <button id="bRotL" title="Ausgewählte Seite(n) nach links drehen">⟲ Links</button>
@@ -49,16 +53,19 @@
       <button data-tool="table" title="Tabelle einfügen: Rahmen aufziehen. Danach: Rechtsklick auf die Tabelle = Zeilen/Spalten hinzufügen oder löschen">▦ Tabelle</button>
       <button id="bImg" title="Bild (PNG/JPG) einfügen">🖼 Bild</button>
       <button id="bSign" title="Unterschrift zeichnen und einfügen">✍ Unterschrift</button>
+      <button data-tool="field" title="PDF ausfüllbar machen: Felder erkennen lassen oder von Hand aufziehen. Beim Speichern werden daraus Formularfelder, die man z. B. in Edge ausfüllt">📝 Formularfeld</button>
     </span>
     <span class="grp"><span class="gcap">Messen</span>
       <button data-tool="measure" title="Strecke messen (mit Maßstab)">📏 Messen</button>
       <button data-tool="angle" title="Winkel messen: vom Scheitelpunkt den ersten Schenkel ziehen, dann den zweiten Schenkel klicken">∠ Winkel</button>
+      <button data-tool="area" title="Fläche messen: Ecken anklicken, Doppelklick oder Enter = fertig. Zeigt Fläche und Umfang im Maßstab">⬠ Fläche</button>
+      <button data-tool="count" title="Zählen: Symbole anklicken, sie werden nummeriert. Je Farbe eine eigene Zählung">#️⃣ Zählen</button>
     </span>
   </div>
   <div class="row" id="proprow">
     <span class="grp"><span class="gcap">Schrift</span>
       <select id="pFam" title="Schriftart"><option value="sans">Arial / Helvetica</option><option value="serif">Times</option><option value="mono">Courier</option></select>
-      <input id="pSize" type="number" min="4" max="200" step="0.5" value="12" style="width:62px" title="Schriftgröße (pt)">
+      <input id="pSize" type="number" min="4" max="200" step="0.5" value="10" style="width:62px" title="Schriftgröße (pt)">
       <button id="pBold" title="Fett: markierten Text fett. Ohne Markierung: ab jetzt fett tippen (nochmal klicken = aus)."><b>F</b></button>
       <button id="pItal" title="Kursiv: markierten Text kursiv. Ohne Markierung: ab jetzt kursiv tippen (nochmal klicken = aus)."><i>K</i></button>
       <button id="pUnder" title="Unterstrichen: markierten Text unterstreichen. Ohne Markierung: ab jetzt unterstrichen tippen (nochmal klicken = aus)."><u>U</u></button>
@@ -72,11 +79,12 @@
       <label class="lbl">Strich</label><select id="pWidth" title="Strichstärke (pt)"><option>0.5</option><option>0.75</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>8</option></select>
     </span>
     <span id="measureProps" class="grp" style="display:none"><span class="gcap">Messen</span>
-      <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button>
+      <button id="mModeDist" title="Strecke messen">📏 Strecke</button><button id="mModeAng" title="Winkel messen">∠ Winkel</button><button id="mModeArea" title="Fläche messen (Ecken anklicken)">⬠ Fläche</button><button id="mModeCount" title="Symbole zählen (anklicken)">#️⃣ Zählen</button>
       <label class="lbl">Maßstab</label><select id="mScale" title="Maßstab der Zeichnung"><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option></select>
       <select id="mUnit" title="Einheit"><option>mm</option><option selected>cm</option><option>m</option></select>
       <button id="mCal" title="Bekannte Strecke im Plan nachmessen und echten Wert eingeben">Kalibrieren</button>
       <label class="lbl">Magnet</label><select id="mSnap" title="Linien rasten in diesen Winkelschritten ein (Umschalt = immer einrasten)"><option value="0">aus</option><option value="90" selected>90° / 180°</option><option value="45">45°</option><option value="15">15°</option></select>
+      <span id="countInfo" class="cntinfo" style="display:none" title="Summe je Farbe"></span>
     </span>
     <span id="inkProps" class="grp" style="display:none"><span class="gcap">Stift</span>
       <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
@@ -100,6 +108,12 @@
       <button data-tbl="repHead" title="Bricht die Tabelle auf die nächste Seite um, wird die Kopfzeile dort wiederholt (ein/aus)">⤓ Kopfzeile wiederholen</button>
       <button data-tbl="even" title="Alle Spalten gleich breit und alle Zeilen gleich hoch machen">⇔ Gleich verteilen</button>
       <button data-tbl="size" title="Breite und Höhe der ganzen Tabelle in mm einstellen (oder in „Auswahl“ an der Ecke unten rechts ziehen)">⤢ Größe…</button>
+    </span>
+    <span id="fieldProps" class="grp" style="display:none"><span class="gcap">Formular</span>
+      <button id="fDetect" title="Felder auf der aktuellen Seite (bzw. den links markierten Seiten) suchen: Schreiblinien, Punktlinien, leere Tabellenzellen, Kästchen">🔎 Felder erkennen</button>
+      <button id="fDetectAll" title="Felder auf allen Seiten suchen">… alle Seiten</button>
+      <label class="lbl">Neues Feld</label><button data-fkind="text" class="on" title="Einzeiliges Textfeld">Text</button><button data-fkind="multi" title="Mehrzeiliges Textfeld (Bemerkungen)">Mehrzeilig</button><button data-fkind="check" title="Ankreuzfeld (klicken genügt)">☑ Ankreuzfeld</button>
+      <button id="fRemove" title="Alle Formularfelder der aktuellen bzw. markierten Seiten entfernen">✕ Felder entfernen</button>
     </span>
     <span class="grow"></span>
     <span class="grp"><span class="gcap">Suchen</span>
@@ -125,7 +139,7 @@
   <section id="vwrap">
   <div id="rulCorner" title="Lineale in cm"></div><canvas id="rulTop"></canvas><canvas id="rulLeft"></canvas>
   <section id="view">
-    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small></div></div>
+    <div id="empty"><div><b>PDF hierher ziehen</b>oder oben auf „Öffnen“ klicken.<br><button class="newdoc" id="bNewEmpty" title="Leere Seite anlegen und ein eigenes PDF erstellen">📄 Neues leeres Dokument</button><br><small>Alles läuft nur auf diesem Computer, nichts wird hochgeladen.</small><div id="recentList" hidden></div></div></div>
     <div id="pages"></div>
   </section>
   </section>
@@ -188,16 +202,16 @@
 <div id="ctxMenu"></div>
 <dialog id="dHelp"><h3>Wo finde ich was?</h3>
   <table>
-    <tr><td>Datei</td><td>Neu, Öffnen, weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
-    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf).</td></tr>
+    <tr><td>Datei</td><td>Neu, Öffnen, zuletzt geöffnete Dateien (auch auf dem Startbild), weitere PDF einfügen, Speichern (Strg+S), Speichern unter.</td></tr>
+    <tr><td>Bearbeiten</td><td>Rückgängig (Strg+Z), Wiederholen (Strg+Y), gewähltes Element löschen (Entf), kopieren (Strg+C), ausschneiden (Strg+X), einfügen (Strg+V, auch auf anderen Seiten; Text und Bilder aus anderen Programmen), duplizieren (Strg+D).</td></tr>
     <tr><td>Seiten</td><td>Drehen, löschen, Leerseite, duplizieren, extrahieren, teilen, OCR. Gilt für die links markierten Seiten (sonst die aktuelle).</td></tr>
     <tr><td>Suchen / Ansicht</td><td>Text suchen (Strg+F), Seitenleiste links ein-/ausblenden, Zoom (auch Strg+Mausrad), an Breite anpassen, Lineale.</td></tr>
     <tr><td>Fenster</td><td>Die Fenster „Formeln“ und „Sonderzeichen“ lassen sich an der Titelleiste verschieben. Der Platz wird gemerkt, Doppelklick auf die Titelleiste = zurück an den Standardplatz.</td></tr>
     <tr><td>Text</td><td>Auswahl (verschieben, Doppelklick = bearbeiten), vorhandenen PDF-Text bearbeiten, neuen Text schreiben.</td></tr>
     <tr><td>Formeln</td><td>Formel-Vorlagen mit Rechner, Sonderzeichen (Ω, µ, Δ …), Bruch-Darstellung. Im Rechner gibt es eine eigene Zeichenleiste: das Zeichen landet an der Cursorstelle im zuletzt angeklickten Feld (Formel, Wert oder Einheit).</td></tr>
     <tr><td>Stift &amp; Zeichnen</td><td>Stift/Textmarker/Radierer, Markieren, Rechteck, Linie.</td></tr>
-    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift.</td></tr>
-    <tr><td>Messen</td><td>Strecke und Winkel mit Maßstab und Kalibrieren.</td></tr>
+    <tr><td>Einfügen</td><td>Tabelle, Bild, Unterschrift, Formularfeld: „🔎 Felder erkennen“ findet Schreiblinien, Punktlinien, leere Tabellenzellen und Kästchen; die blauen Rahmen prüfen, dann speichern – die PDF lässt sich z. B. in Edge ausfüllen (Tab = nächstes Feld).</td></tr>
+    <tr><td>Messen</td><td>Strecke, Winkel und Fläche (m², Umfang) mit Maßstab und Kalibrieren; Zählen (Symbole anklicken, Summe je Farbe).</td></tr>
     <tr><td>Schrift / Farbe</td><td data-i18n="h-font">Schriftart, Größe, Fett, Kursiv, <b>Hoch-/Tiefstellen</b>, Farbe, Strichstärke. Je nach Werkzeug erscheinen gleich daneben die Optionen für Messen, Stift oder Tabelle (blau hinterlegt).</td></tr>
     <tr><td>Hoch/Tief</td><td data-i18n="h-scr">Zeichen markieren und „x² Hoch“ bzw. „x₂ Tief“ klicken – geht mit jedem Buchstaben. Beim Tippen: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Ohne Markierung klicken = ab jetzt hoch/tief tippen.</td></tr>
     <tr><td>Listen</td><td>„• Liste ▾“ im Schnellzugriff: Punkte, Nummern oder keine Liste wählen (auch Umschalten einer bestehenden Liste). Kürzel Strg+Umschalt+8 / 7. Enter = neuer Punkt, Strg+Enter = neue Zeile im selben Punkt, Tab / Umschalt+Tab = ein-/ausrücken, Enter im leeren Punkt = Ende.</td></tr>
@@ -237,6 +251,13 @@
   <div class="btns"><button id="trStop" disabled>Anhalten</button><button id="trClose">Schließen</button><button class="primary" id="trGo">Übersetzen</button></div>
 </dialog>
 
+<dialog id="dField"><h3>Formularfeld</h3>
+<div class="f"><span>Name</span><input id="fdName" type="text" style="flex:1" title="Erscheint beim Ausfüllen als Hinweis; muss im Dokument eindeutig sein"></div>
+<div class="f"><span>Art</span><select id="fdKind"><option value="text">Text, einzeilig</option><option value="multi">Text, mehrzeilig</option><option value="check">Ankreuzfeld</option></select></div>
+<div class="f" id="fdValRow"><span>Vorgabe</span><input id="fdVal" type="text" style="flex:1" placeholder="leer lassen = leeres Feld"></div>
+<div class="f" id="fdChkRow"><span>Vorgabe</span><label class="chk"><input type="checkbox" id="fdChk"> angekreuzt</label></div>
+<div class="btns"><button id="fdDel">Feld löschen</button><button id="fdCancel">Abbrechen</button><button class="primary" id="fdOk">OK</button></div>
+</dialog>
 <dialog id="dPw"><h3>Passwort</h3><p id="pwMsg"></p><input id="pwIn" type="password" style="width:100%">
   <div class="btns"><button id="pwCancel">Abbrechen</button><button class="primary" id="pwOk">OK</button></div>
 </dialog>

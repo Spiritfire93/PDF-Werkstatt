@@ -214,6 +214,7 @@ $('#view').addEventListener('contextmenu', e => {
     const id = drag.id; drag = null; drawAnnots(id);
   }
   if (angleDraft) cancelAngleDraft();
+  if (areaDraft) cancelAreaDraft();   // v3.28
   pendingImg = null; pendingFormula = null; calibrating = false;
   const back = prevTool && prevTool !== tool ? prevTool : 'select';
   setTool(back);
@@ -233,7 +234,10 @@ document.addEventListener('keydown', e => {
   else if ((e.ctrlKey||e.metaKey) && k === 's'){ e.preventDefault(); save(e.shiftKey); }
   else if ((e.ctrlKey||e.metaKey) && k === 'o'){ e.preventDefault(); pickAndOpen(); }
   else if ((e.ctrlKey||e.metaKey) && k === 'a' && tool === 'select' && pages.length && !thumbsActive){ e.preventDefault(); multiSelectAll(curId); }   // v3.25
-  else if (e.key === 'Delete' || e.key === 'Backspace'){ if (selAnn){ e.preventDefault(); deleteAnn(); } else if (thumbsActive && selPages.size){ e.preventDefault(); deleteSel(); } }
+  else if ((e.ctrlKey||e.metaKey) && k === 'd'){ e.preventDefault(); if (selAnn) duplicateAnns(); }   // v3.28 (Strg+C/X/V: kopieren.js)
+  else if (e.key === 'Enter' && areaDraft){ e.preventDefault(); finishArea(); }   // v3.28: Fläche schließen
+  else if (e.key === 'Escape' && areaDraft){ cancelAreaDraft(); msg('Fläche abgebrochen.'); }
+  else if (e.key === 'Delete' || e.key === 'Backspace'){ if (selAnn){ e.preventDefault(); const c = pageById(selAnn.pid)?.annots[selAnn.i]?.t === 'count'; deleteAnn(); if (c){ pages.forEach(q => { if (pageEls.has(q.id) && q.annots.some(a => a.t === 'count')) drawAnnots(q.id); }); updateCountInfo(); } } else if (thumbsActive && selPages.size){ e.preventDefault(); deleteSel(); } }
   else if (e.key === 'Escape' && angleDraft){ cancelAngleDraft(); }
   else if (e.key === 'Escape'){ multiDrop([]); selAnn = null; pendingImg = null; setTool('select'); }
   else if (selAnn && e.key.startsWith('Arrow')){

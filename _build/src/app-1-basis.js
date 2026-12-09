@@ -18,13 +18,13 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '3.26';
+const APP_VERSION = '3.29';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
 let pendingImg = null;   // {key, w, h}
 let uid = 1; const nid = p => p + (uid++) + '_' + Date.now().toString(36);
-const state = {fam:'sans', size:12, bold:false, ital:false, color:'#000000', width:2};
+const state = {fam:'sans', size:10, bold:false, ital:false, color:'#000000', width:2};
 
 function msg(t){ $('#msg').textContent = t; }
 function hex2rgb(h){ const n = parseInt(h.slice(1),16); return rgb(((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255); }
@@ -101,8 +101,9 @@ async function openFiles(files, handle){
   if (dirty && pages.length && !confirm('Ungespeicherte Änderungen verwerfen und neue Datei öffnen?')) return;
   const np = await filesToPages(files);
   if (!np.length){ msg('Keine PDF geladen.'); return; }
-  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft();
+  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft(); cancelAreaDraft();
   pages = np; srcHandle = handle || null;
+  if (handle && files.length === 1) Recent.add(handle);   // v3.28: Zuletzt geöffnet
   // eine schon bearbeitete Datei („…_bearbeitet.pdf“) wird beim Schnellspeichern direkt überschrieben
   quickHandle = handle && files.length === 1 && /_bearbeitet(\.pdf)*$/i.test(String(files[0].name).trim()) ? handle : null; updateSaveTitle();
   undoStack = []; redoStack = []; dirty = false; selPages.clear(); selAnn = null; search.hits = []; search.cur = -1;
@@ -112,7 +113,7 @@ async function openFiles(files, handle){
   $('#view').scrollTop = 0;
   if (search.q) runSearch(true);   // Suchbegriff gilt jetzt für die neue Datei
   const what = files.length>1 ? files.length+' Dateien zusammengefügt' : files[0].name;
-  msg(np.pwCount ? `${what} – ${pages.length} Seiten, ${np.pwCount} Zeichnungen wieder bearbeitbar.` : `${what} – ${pages.length} Seiten.`);   // v3.22
+  msg(np.pwCount ? `${what} – ${pages.length} Seiten, ${np.pwCount} Elemente wieder bearbeitbar.` : `${what} – ${pages.length} Seiten.`);   // v3.22, v3.28: alle Elemente
   if (typeof Autosave !== 'undefined') await Autosave.opened(files[0], pages[0].src);   // v3.12: ungesicherten Stand anbieten
 }
 async function insertFiles(files, afterId){
@@ -138,7 +139,7 @@ async function newDocument(fmt, landscape, n){
   if (dirty && pages.length && !confirm('Ungespeicherte Änderungen verwerfen und ein neues leeres Dokument anlegen?')) return;
   let [w, h] = PAPER[fmt] || PAPER.A4; if (landscape) [w, h] = [h, w];
   n = Math.max(1, Math.min(200, Math.round(n) || 1));
-  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft();
+  if (editing) commitEdit(); if (angleDraft) cancelAngleDraft(); cancelAreaDraft();
   const np = []; for (let k = 0; k < n; k++) np.push(await blankPage(w, h));
   pages = np; srcHandle = null; quickHandle = null; updateSaveTitle();
   undoStack = []; redoStack = []; dirty = false; selPages.clear(); selAnn = null; search.hits = []; search.cur = -1;
@@ -151,7 +152,7 @@ async function newDocument(fmt, landscape, n){
 /* ---------- Rückgängig ---------- */
 function snap(){ multiKeep(); undoStack.push(JSON.stringify(pages)); if (undoStack.length>200) undoStack.shift(); redoStack = []; dirty = true;
   queueMicrotask(() => { updateButtons(); if (typeof Autosave !== 'undefined') Autosave.soon(); }); }   // v2.0: „Rückgängig“-Knopf sofort freigeben (blieb z. B. nach dem ersten Rechteck grau)
-async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
-async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }
+async function undo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); finishArea(); if (!undoStack.length) return; redoStack.push(JSON.stringify(pages)); pages = JSON.parse(undoStack.pop()); selAnn=null; await afterHistory(); }
+async function redo(){ if (editing) commitEdit(); if (angleDraft) finishAngle(); finishArea(); if (!redoStack.length) return; undoStack.push(JSON.stringify(pages)); pages = JSON.parse(redoStack.pop()); selAnn=null; await afterHistory(); }
 async function afterHistory(){ for (const k in linesCache) delete linesCache[k]; for (const p of pages) await pp(p); if (!pageById(curId)) curId = pages[0]?.id; selPages = new Set([...selPages].filter(id=>pageById(id))); dirty = true; await rebuild(); if (typeof Autosave !== 'undefined') Autosave.soon(); }
 

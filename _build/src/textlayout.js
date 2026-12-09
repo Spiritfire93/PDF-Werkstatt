@@ -210,7 +210,11 @@ function remapStyles(a, oldT, newT){
 }
 function normStyles(a){
   const n = (a.text || '').length;
+  const base = {cb: 'bold', ci: 'ital', cu: 'under', cz: 'size'};
   for (const k of ['cb', 'ci', 'cu', 'cz']){ const arr = a[k]; if (!arr) continue; arr.length = n;
+    // v3.29: alle Zeichen gleich formatiert (z. B. Strg+A + neue Größe) → als Format des ganzen Textfelds übernehmen,
+    // sonst zeigte die Leiste beim erneuten Auswählen die alte Grundgröße und „+“ sprang von dort weiter
+    if (n && arr[0] !== null && arr[0] !== undefined && arr.every(v => v === arr[0])){ a[base[k]] = arr[0]; delete a[k]; continue; }
     if (!arr.some(v => v !== null && v !== undefined)) delete a[k]; }
 }
 // k: 'bold' | 'ital' | 'under' | 'size' | 'color'; nur auf die Markierung s0..s1 anwenden

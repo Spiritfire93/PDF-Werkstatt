@@ -9,12 +9,18 @@ function setTool(t){
   $('#formPanel').classList.toggle('open', t === 'formula');
   if (t === 'formula' && window.__dbUnlockSoon) window.__dbUnlockSoon();
   if (t !== 'formula'){ pendingFormula = null; pendingResult = null; $$('#fpList button').forEach(x => x.classList.remove('on')); } if (t !== 'measure') calibrating = false;
-  $('#measureProps').style.display = (t === 'measure' || t === 'angle' || t === 'line') ? 'inline-flex' : 'none';
+  const MEAS = ['measure', 'angle', 'area', 'count'];   // v3.28: + Fläche, Zählen
+  $('#measureProps').style.display = (MEAS.includes(t) || t === 'line') ? 'inline-flex' : 'none';
   $('#inkProps').style.display = t === 'ink' ? 'inline-flex' : 'none'; penUi();
-  ['#mScale','#mUnit','#mCal'].forEach(q => { $(q).style.display = t === 'measure' ? '' : 'none'; $(q).previousElementSibling?.classList?.contains('lbl') && ($(q).previousElementSibling.style.display = t === 'measure' ? '' : 'none'); });
+  $('#fieldProps').style.display = t === 'field' ? 'inline-flex' : 'none';   // v3.28
+  const scaleOn = t === 'measure' || t === 'area';
+  ['#mScale','#mUnit','#mCal'].forEach(q => { $(q).style.display = scaleOn ? '' : 'none'; $(q).previousElementSibling?.classList?.contains('lbl') && ($(q).previousElementSibling.style.display = scaleOn ? '' : 'none'); });
+  $('#countInfo').style.display = t === 'count' ? '' : 'none'; if (t === 'count') updateCountInfo();
   if (t !== 'angle') cancelAngleDraft();
+  if (t !== 'area') finishArea();
   $('#mModeDist').classList.toggle('on', t === 'measure'); $('#mModeAng').classList.toggle('on', t === 'angle');
-  $('#mModeDist').style.display = $('#mModeAng').style.display = t === 'line' ? 'none' : '';
+  $('#mModeArea').classList.toggle('on', t === 'area'); $('#mModeCount').classList.toggle('on', t === 'count');
+  $('#mModeDist').style.display = $('#mModeAng').style.display = $('#mModeArea').style.display = $('#mModeCount').style.display = t === 'line' ? 'none' : '';
   $$('#toolrow [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t !== 'select' && t !== 'place'){ multiDrop([]); selAnn = null; pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); }
   msg({select:'Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten. Mehrere: Rahmen aufziehen, Strg/Umschalt+Klick oder Strg+A.',
@@ -24,7 +30,10 @@ function setTool(t){
        ink:penMsg(), rect:'Rechteck: Rahmen aufziehen.', line:'Linie: Von Start zu Ende ziehen. Magnet rastet ein, Umschalt = immer einrasten.',
        table:'Tabelle: Rahmen aufziehen (oder klicken), dann Zeilen/Spalten wählen. Zellen anklicken zum Beschriften, Tab = nächste Zelle.',
        angle:'Winkel: Vom Scheitelpunkt aus den ersten Schenkel ziehen, loslassen, dann das Ende des zweiten Schenkels klicken. Esc = abbrechen.',
-       measure:'Messen: Von Punkt zu Punkt ziehen. Magnet rastet in der gewählten Richtung ein, Umschalt = immer einrasten. Maßstab gilt für neue Maße und die Maße der aktuellen Seite.', place:'Bild platzieren: Auf die Seite klicken (oder Rahmen aufziehen).'}[t] || '');
+       measure:'Messen: Von Punkt zu Punkt ziehen. Magnet rastet in der gewählten Richtung ein, Umschalt = immer einrasten. Maßstab gilt für neue Maße und die Maße der aktuellen Seite.',
+       area:'Fläche: Ecken nacheinander anklicken. Doppelklick, Klick auf den ersten Punkt oder Enter = fertig, Esc = abbrechen. Maßstab wie bei „Strecke“.',
+       count:'Zählen: Jedes Symbol anklicken – es bekommt eine Nummer. Andere Farbe (Schrift & Farbe) = eigene Zählung. Summe steht rechts daneben.',
+       field:fieldMsg(), place:'Bild platzieren: Auf die Seite klicken (oder Rahmen aufziehen).'}[t] || '');
   updateButtons();
 }
 function hitAnn(ev){
@@ -63,6 +72,7 @@ function onPointerDown(ev, id){
     const now = Date.now();
     if (lastDown && lastDown.pid === id && lastDown.i === i && now - lastDown.t < 450){
       if (p.annots[i].t === 'text'){ lastDown = null; ev.preventDefault(); startEdit(id, i, false, v); return; }
+      if (p.annots[i].t === 'field'){ lastDown = null; ev.preventDefault(); editField(id, i); return; }   // v3.28
       if (p.annots[i].t === 'table'){ const c = cellAt(p.annots[i], e.vp, v); if (c){ lastDown = null; ev.preventDefault(); startCellEdit(id, i, c); return; } } }
     lastDown = {pid:id, i, t:now};
     if (p.annots[i].t === 'table') tblRef = {pid:id, i, cell: cellAt(p.annots[i], e.vp, v)};   // v1.27: Bezugszelle für Zeile/Spalte einfügen
@@ -104,11 +114,22 @@ function onPointerDown(ev, id){
   }
   if (tool === 'angle' && angleDraft){ finishAngle(); return; }
   if (tool === 'ink' && penCfg.mode === 'eraser'){ startErase(ev, id); return; }
-  if (['hl','rect','line','ink','table','measure','angle'].includes(tool)){
+  if (tool === 'area'){ ev.preventDefault(); areaClick(id, v); return; }   // v3.28: Fläche
+  if (tool === 'count'){ ev.preventDefault(); countClick(id, v); return; }   // v3.28: Zählen
+  if (tool === 'field'){   // v3.28: vorhandene Felder direkt verschieben/ändern, Doppelklick = Name/Art/Vorgabe
+    if (ev.target.dataset.handle){ startDrag(ev, id, 'resize'); return; }
+    const i = hitAnn(ev);
+    if (i >= 0 && p.annots[i].t === 'field'){ const now = Date.now();
+      if (lastDown && lastDown.pid === id && lastDown.i === i && now - lastDown.t < 450){ lastDown = null; ev.preventDefault(); editField(id, i); return; }
+      lastDown = {pid:id, i, t:now}; multi = null; selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); startDrag(ev, id, 'move'); return; }
+    if (selAnn){ selAnn = null; drawAnnots(id); updateButtons(); }
+  }
+  if (['hl','rect','line','ink','table','measure','angle','field'].includes(tool)){
     snap();
     const pt = P(e.vp, v);
     const a = tool === 'ink' ? (penCfg.mode === 'marker' ? {t:'ink', p:[pt], color: state.color === '#000000' ? '#ffd400' : state.color, w:Math.max(6, state.width*4), op:0.4}
                                                          : {t:'ink', p:[pt], color:state.color, w:state.width})
+            : tool === 'field' ? newField(pt)
             : tool === 'table' ? {t:'rect', p:[pt, pt], color:'#2563eb', w:1, tmp:true}
             : tool === 'measure' ? {t:'measure', p:[pt, pt], color: state.color === '#000000' ? '#d6336c' : state.color, w:1, sc: measureCfg.scale, un: measureCfg.unit}
             : tool === 'angle' ? {t:'angle', p:[pt, pt, pt], color: state.color === '#000000' ? '#0c8599' : state.color, w:1}
@@ -126,6 +147,7 @@ function onPointerDown(ev, id){
       if (a.t === 'ink' && !tiny) finishInk(a, ue && ue.altKey, hold);
       if (tool === 'table'){ p.annots.splice(i,1); drawAnnots(id); createTable(id, tiny ? null : [a.p[0], a.p[1]], v); return; }
       if (a.t === 'angle'){ if (tiny){ p.annots.splice(i,1); undoStack.pop(); } else { a.p[2] = a.p[1]; angleDraft = {pid:id, i}; msg('Jetzt das Ende des zweiten Schenkels klicken (Esc = abbrechen).'); } drawAnnots(id); return; }
+      if (a.t === 'field'){ if (tiny) fieldClickSize(a, e.vp); selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); msg(`Feld „${a.name}“ angelegt. Doppelklick = Name, Art, Vorgabe; Entf = löschen.`); return; }   // v3.28
       if (tiny){ p.annots.splice(i,1); undoStack.pop(); }
       else if (a.t === 'measure' && calibrating) setTimeout(() => finishCalibration(a), 30);
       drawAnnots(id); };

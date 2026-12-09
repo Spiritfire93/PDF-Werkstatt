@@ -96,7 +96,7 @@ function drawAnnots(id){
       T.xs.slice(1,-1).forEach((x, k) => { const l = el('line', {x1:x, y1:T.y, x2:x, y2:T.y+T.h, class:'colb'}, svg); l.dataset.colb = k+1; });
       T.ys.slice(1,-1).forEach((y, k) => { const l = el('line', {x1:T.x, y1:y, x2:T.x+T.w, y2:y, class:'rowb'}, svg); l.dataset.rowb = k+1; });
     }
-    if (['rect','hl','img','table'].includes(sa.t)){
+    if (['rect','hl','img','table','field'].includes(sa.t)){
       const h = el('rect', {x:bb.x+bb.w-5, y:bb.y+bb.h-5, width:10, height:10, class:'handle'}, svg); h.dataset.handle = '1';
     }
     if (isLayText(sa)){   // v3.14: Dreh-Anfasser über dem Textfeld
@@ -108,7 +108,7 @@ function drawAnnots(id){
   refreshThumb(id);
 }
 function annBox(a, vp, g){
-  if (a.t==='rect'||a.t==='hl'||a.t==='table') return vRect(vp, a.p[0], a.p[1]);
+  if (a.t==='rect'||a.t==='hl'||a.t==='table'||a.t==='field') return vRect(vp, a.p[0], a.p[1]);
   if (a.t==='img'){ const tl = V(vp,a.p[0]); return {x:tl[0], y:tl[1], w:a.iw*zoom, h:a.ih*zoom}; }
   if (a.t==='text' && g){ const t = g.querySelector('.txt').getBBox();
     if (!a.rot || a.math) return {x:t.x, y:t.y, w:t.width, h:t.height};

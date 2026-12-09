@@ -212,3 +212,20 @@ svg .rotl{stroke:var(--acc);stroke-width:1;stroke-dasharray:2 2;pointer-events:n
 #listMenu button{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:5px 10px;background:transparent}
 #listMenu button:hover{background:var(--accbg)}
 #listMenu button.on{font-weight:600;background:var(--accbg)}
+/* v3.28: Formularfelder, Zählen, zuletzt geöffnete Dateien */
+svg .fieldbox{fill:#3b82f6;fill-opacity:.07;stroke:#2563eb;stroke-width:1;stroke-dasharray:4 3}
+svg .fieldbox.chk{fill-opacity:.12}
+svg .fieldname{fill:#2563eb;fill-opacity:.85;pointer-events:none}
+svg .fieldval{fill:#475467;pointer-events:none}
+body.tool-area .page svg,body.tool-count .page svg,body.tool-field .page svg{cursor:crosshair}
+.cntinfo{display:inline-flex;gap:8px;align-items:center;margin-left:6px;font-weight:600}
+.cntinfo .cnt{display:inline-flex;gap:4px;align-items:center}
+.cntinfo .cnt i{display:inline-block;width:11px;height:11px;border-radius:50%}
+#recentList{pointer-events:auto;margin:18px auto 0;background:rgba(255,255,255,.96);color:var(--txt);border-radius:10px;padding:8px;min-width:320px;max-width:520px;text-align:left;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#recentList b{display:block;font-size:12px;color:var(--mut);margin:0 6px 4px;font-weight:600}
+#recentList .rrow{display:flex;gap:4px}
+#recentList .rfile{flex:1;text-align:left;border:0;background:transparent;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recentList .rfile:hover{background:var(--accbg)}
+#recentList .rdel{border:0;background:transparent;color:var(--mut);padding:4px 8px}
+#recentList .rdel:hover{color:#d92d20}
+#ctxMenu .rnone{padding:6px 10px;color:var(--mut);font-size:12.5px;max-width:280px}

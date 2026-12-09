@@ -157,6 +157,10 @@ const CALC = (() => {
   function value(str, defU){
     const s = split(str), out = {v:s.v, unit:s.unit, conv:null};
     if (!isFinite(s.v) || !s.unit) return out;
+    // v3.29: „89 %“ als Wert (z. B. Wirkungsgrad η) = 0,89 – außer die Größe selbst wird in % angegeben (Δu)
+    const pm = {'%': 100, '‰': 1000}[s.unit];
+    if (pm){ if (defU === s.unit) return out; out.v = s.v / pm; out.unit = '';
+      out.conv = {from: s.unit, to: '', e: 0, text: `${fmtVal(s.v)} ${s.unit} = ${fmtVal(s.v)} / ${pm} = ${fmtVal(out.v)}`}; return out; }
     const g = unitParts(s.unit); if (!g) return out;
     const d = unitParts(defU);
     const tgt = d && d.b === g.b ? d : (g.b === 'm' ? null : {p:0, b:g.b, u:g.b});
@@ -417,8 +421,9 @@ function enhanceEditor(ta){
   function calcShow(){
     calcOut = null; if (!calcA){ cR.innerHTML = '<span style="color:var(--mut);font-size:13px">Vorlage oben anklicken oder Formel eintippen, dann Werte eintragen.</span>'; return; }
     // v1.25: Vorsilben (µF, kΩ, mA …) werden umgerechnet; gerechnet wird mit dem umgerechneten Wert
-    const env = {}, units = {}, convs = []; calcA.vars.forEach(v => { const du = defUnit(v, calcA.text), p = CALC.value(calcEnv[v], du); env[v] = p.v; units[v] = p.unit || du; if (p.conv) convs.push(`${v} = ${p.conv.text}`); });
-    const convHtml = convs.length ? `<span class="conv">mit ${esc(convs.join('; '))}</span>` : '', convWay = convs.length ? '\nmit ' + convs.join('; ') : '';
+    const env = {}, units = {}; calcA.vars.forEach(v => { const du = defUnit(v, calcA.text), p = CALC.value(calcEnv[v], du); env[v] = p.v; units[v] = p.unit || du; });
+    // v3.29: keine „mit …“-Zeile mehr (Umrechnung steht nur noch neben dem Wertefeld und im Tooltip)
+    const convHtml = '', convWay = '';
     const missing = calcA.vars.filter(v => isNaN(env[v]));
     if (missing.length){ cR.innerHTML = `<span class="err">Noch eintragen: ${esc(missing.join(', '))}</span>`; return; }
     const {res, check} = CALC.compute(calcA, env), unit = $('#cUnit').value.trim(), u = unit ? ' ' + unit : '';

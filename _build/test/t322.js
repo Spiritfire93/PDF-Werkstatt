@@ -12,7 +12,7 @@ const tests = [
      window.__b1 = await buildPdf(pages); const d = await pdfjsLib.getDocument({data: __b1.slice()}).promise, m = await d.getMetadata();
      return 'Kennung ' + JSON.stringify(m.info.Custom) + ' | Linie sichtbar ' + await px(__b1, 200, 700); }`],
   ['Öffnen: Objekte zurück', `async () => { ${H} await reopen(__b1); const a = pages[0].annots;
-     return a.length + ' Objekte (' + a.map(x => x.t).join(',') + ')' + (a.length === 6 ? ' OK' : ' FALSCH') + ' | ' + document.getElementById('msg').textContent; }`],
+     return a.length + ' Objekte (' + a.map(x => x.t).join(',') + ')' + (a.length === 7 ? ' OK' : ' FALSCH') + ' | ' + document.getElementById('msg').textContent; }`],
   ['Quelle ohne eingebrannte Striche', `async () => { ${H} const s = sources[pages[0].src];
      return 'Linie ' + await px(s.bytes, 200, 700) + ' | Rechteck ' + await px(s.bytes, 100, 600) + ' | Abdeckung bleibt ' + await px(s.bytes, 150, 300) + ' | Text ' + (await (await s.pdf.getPage(1)).getTextContent()).items.map(i => i.str).join(''); }`],
   ['Umfärben, verschieben, speichern', `async () => { ${H} const a = pages[0].annots[0]; a.color = '#1d4ed8'; a.p = a.p.map(q => [q[0], q[1] - 20]);
@@ -20,7 +20,7 @@ const tests = [
   ['Zweites Öffnen', `async () => { ${H} await reopen(__b2); const a = pages[0].annots;
      return a.length + ' Objekte, Linie ' + a[0].color + ' y=' + a[0].p[0][1] + ' | Quelle bei Linie ' + await px(sources[pages[0].src].bytes, 200, 680); }`],
   ['Fremd umgebaut: Seite bleibt', `async () => { ${H} const L = PDFLib, d = await L.PDFDocument.load(__b2), p = d.getPages()[0], k = L.PDFName.of('PWObjects');
-     const o = JSON.parse(p.node.get(k).decodeText()); o.o.push({t:'line', p:[[1,1],[2,2]], color:'#000000', w:1}); p.node.set(k, L.PDFHexString.fromText(JSON.stringify(o)));
+     const r = p.node.lookup(k), o = JSON.parse(r.decodeText ? r.decodeText() : new TextDecoder().decode(L.decodePDFRawStream(r).decode())); o.o.push({t:'line', p:[[1,1],[2,2]], color:'#000000', w:1}); p.node.set(k, L.PDFHexString.fromText(JSON.stringify(o)));
      await reopen(await d.save()); return pages[0].annots.length + ' Objekte (erwartet 0) | Linie weiter sichtbar ' + await px(sources[pages[0].src].bytes, 200, 680); }`],
   ['Gedrehte Seite', `async () => { ${H} await newDocument('A4', false, 1); pages[0].rot = 90; pages[0].annots.push({t:'line', p:[[100,700],[300,700]], color:'#ff0000', w:4});
      const b = await buildPdf(pages); await reopen(b); const a = pages[0].annots[0];

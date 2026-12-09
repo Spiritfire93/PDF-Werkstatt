@@ -1,4 +1,4 @@
-﻿// ===== Menüband =====
+// ===== Menüband =====
 "use strict";
 /* v3.2/v3.3: Menüband in zwei Zeilen.
    Zeile 1 (#toolrow): alle Gruppen als Dropdown-Menüs, ganz rechts die Suche.
@@ -84,9 +84,9 @@
   const pre = document.createElement('span'); pre.className = 'fpre';
   const PRESETS = [
     ['✔ Korrektur', 'Rot und fett – für Korrekturen', {color:'#d92d20', bold:true, ital:false}],
-    ['✎ Notiz', 'Blau, normale Schrift – für Notizen', {color:'#1d4ed8', bold:false, ital:false, size:12}],
+    ['✎ Notiz', 'Blau, normale Schrift – für Notizen', {color:'#1d4ed8', bold:false, ital:false, size:10}],   // v3.29: 12 → 10
     ['🖍 Marker', 'Gelber Textmarker: Bereich über dem Text aufziehen', {marker:true}],
-    ['↺ Standard', 'Schwarz, normal, 12 pt', {color:'#000000', bold:false, ital:false, size:12}],
+    ['↺ Standard', 'Schwarz, normal, 10 pt', {color:'#000000', bold:false, ital:false, size:10}],
   ];
   for (const [label, tip, o] of PRESETS){
     const b = document.createElement('button'); b.textContent = label; b.title = tip;
@@ -105,15 +105,19 @@
   const syncFont = () => {
     if (!fontM) return;
     // v3.20: auch bei den Zeichen-Werkzeugen und bei ausgewähltem Zeichenobjekt (zum schnellen Umfärben)
-    const selA = selAnn && pageById(selAnn.pid)?.annots[selAnn.i];
-    const on = tool === 'edit' || tool === 'text' || !!editing || DRAW.includes(tool)
-      || (tool === 'select' && !!selA && (DRAW.includes(selA.t) || selA.t === 'measure' || selA.t === 'angle'));   // v3.21: auch Maße/Winkel umfärben
+    // v3.27: im Modus „Auswahl“ alle gewählten Elemente prüfen (Mehrfachauswahl: Text, Zeichnungen, gemischt)
+    const selObjs = tool !== 'select' || editing ? [] : (typeof multiActive === 'function' && multiActive() ? multiList().map(o => o.a)
+      : [selAnn && pageById(selAnn.pid)?.annots[selAnn.i]].filter(Boolean));
+    const isText = a => a.t === 'text' || a.t === 'table';
+    const selText = selObjs.some(isText);
+    const selStyle = selText || selObjs.some(a => DRAW.includes(a.t) || ['measure', 'angle', 'area', 'count'].includes(a.t));   // v3.21: auch Maße/Winkel umfärben; v3.28: Fläche, Zählen
+    const on = tool === 'edit' || tool === 'text' || !!editing || DRAW.includes(tool) || tool === 'area' || tool === 'count' || selStyle;   // v3.28: Farbe wählen = eigene Zählung
     if (!on && fp.contains(document.activeElement)) return;   // gerade in Größe/Farbe tippen: Abteil nicht wegziehen
     if (on && !fontHere){ fpBox.append(...fontM.childNodes); gFont.style.display = 'none'; fontHere = true; }
     else if (!on && fontHere){ fontM.append(...fpBox.childNodes); gFont.style.display = ''; fontHere = false; }
     fp.style.display = on ? 'inline-flex' : 'none';
     // v3.20: beim Zeichnen nur Farbe und Strich zeigen (Schriftknöpfe und Vorlagen ausblenden, Zeile bleibt kurz)
-    const textOn = tool === 'edit' || tool === 'text' || !!editing;
+    const textOn = tool === 'edit' || tool === 'text' || !!editing || selText;   // v3.27: Text gewählt → Schriftknöpfe zeigen
     const dm = on && !textOn;
     if (dm !== fp.classList.contains('drawmode')){ fp.classList.toggle('drawmode', dm); capOf(fp).textContent = dm ? 'Farbe & Strich' : 'Schrift & Farbe'; }   // nur bei Wechsel (Übersetzung bleibt)
   };
