@@ -1,0 +1,15 @@
+# Sicherungen vom Bauen
+_archiv/
+_build_v*/
+PDF-Werkstatt_v*.html
+
+# Eigene Daten bleiben lokal
+eigene-formeln.json
+!beispiele/eigene-formeln.json
+*.pdf
+*.log
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store

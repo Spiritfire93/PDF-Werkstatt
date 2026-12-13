@@ -1,6 +1,6 @@
 # PDF-Werkstatt
 
-Version 3.47 · Offline-PDF-Bearbeitung als einzelne HTML-Datei für Windows (Edge oder Chrome).
+Version 3.51 · Offline-PDF-Bearbeitung als einzelne HTML-Datei für Windows (Edge oder Chrome).
 
 Alles läuft lokal im Browser: kein Server, kein Upload, keine Cloud, keine externen Dienste. Die PDF-Dateien
 verlassen den Rechner nie. Das Programm ist deshalb auch für vertrauliche oder lizenzierte Dokumente geeignet.

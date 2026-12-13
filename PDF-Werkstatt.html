@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <!-- v3.30 (aus Foto zu PDF übernommen): Datenverbindungen (fetch, XHR, WebSocket) nur zu blob:/data:, nie ins Netz -->
 <!-- v3.34: einzige Ausnahme = Übersetzer-Sprachpakete (nur nach Klick auf „⬇ Laden“, src/language-download.js):
      Hugging-Face-Kopie + deren Download-Server *.hf.co, Mozillas Prüfsummenliste, Engine-Paket auf jsDelivr -->
@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#f3f4f6;--panel:#fff;--line:#d9dce1;--txt:#1f2328;--mut:#667085;--acc:#2563eb;--accbg:#e8efff;--view:#8a9099}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:pan-x pan-y}  /* v3.50: no browser pinch zoom of the whole app */
 body{font:13px/1.3 "Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 header{background:var(--panel);border-bottom:1px solid var(--line);flex:none}
 .row{display:flex;align-items:center;gap:3px;padding:4px 8px;flex-wrap:wrap}
@@ -67,6 +67,7 @@ svg .hit.cur{fill:rgba(255,90,0,.45);stroke:#e05a00;stroke-width:1.5}
 svg .colb{stroke:transparent;stroke-width:8;cursor:col-resize}
 svg .rowb{stroke:transparent;stroke-width:8;cursor:row-resize}
 svg .hov{fill:rgba(37,99,235,.12);stroke:var(--acc);stroke-width:1;stroke-dasharray:3 2}
+svg .guide{stroke:#60a5fa;stroke-width:.75;opacity:.55;pointer-events:none;mix-blend-mode:multiply}
 svg .pgm{fill:none;stroke:#93c5fd;stroke-width:1;stroke-dasharray:6 4;pointer-events:none}
 svg .hole{fill:none;stroke:#93c5fd;stroke-width:1;pointer-events:none}
 svg .selbox{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
@@ -84,7 +85,7 @@ textarea.editor.math{background:#fffbea !important;border:1px solid #e0b100;bord
 .tool-table svg.ov,.tool-measure svg.ov,.tool-angle svg.ov,.tool-hl svg.ov,.tool-ink svg.ov,.tool-rect svg.ov,.tool-line svg.ov,.tool-place svg.ov{cursor:crosshair}
 #inkProps label.chk{display:inline-flex;align-items:center;gap:3px;color:var(--txt);margin-left:6px;cursor:pointer}
 .tool-ink #view{touch-action:none}  /* v1.21: im Freihand-Modus Finger selbst auswerten (Handballen-Schutz) */
-.tool-ink.pen-eraser svg.ov{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair}
+.tool-ink.pen-eraser svg.ov{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair;cursor:var(--erase-cur, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, crosshair)}
 dialog{border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog h3{margin:0 0 12px}
 dialog .f{margin:8px 0;display:flex;gap:8px;align-items:center}
@@ -481,15 +482,20 @@ body:is(.tool-ink,.tool-line,.tool-rect,.tool-hl,.tool-measure,.tool-angle,.tool
       <select id="lnDash" title="Strichart"><option value="">── durchgezogen</option><option value="dash">- - gestrichelt</option><option value="dot">··· gepunktet</option></select>
     </span>
     <span id="inkProps" class="grp" style="display:none"><span class="gcap">Stift</span>
+      <button id="penUndo" title="Letzten Strich rückgängig machen (Strg+Z)">↶</button><button id="penRedo" title="Wiederholen (Strg+Y)">↷</button>
       <button data-pen="pen" title="Kugelschreiber: normaler Strich in Farbe und Strichstärke links">🖊 Kugelschreiber</button>
       <button data-pen="marker" title="Textmarker: breiter, durchscheinender Strich (Schwarz wird automatisch Gelb)">🖍 Textmarker</button>
-      <button data-pen="eraser" title="Radierer: eigene Elemente löschen und Inhalte der Original-PDF deckend abdecken (mit gedrückter Maustaste darüberfahren)">🧽 Radierer</button>
-      <label class="lbl erase-opt">Größe</label><select id="eraseW" class="erase-opt" title="Breite des Radierers (pt)"><option value="6">6 pt</option><option value="12">12 pt</option><option value="24">24 pt</option><option value="48">48 pt</option></select>
+      <button data-pen="eraser" title="Radierer: eigene Elemente löschen und Inhalte der Original-PDF deckend abdecken (mit gedrückter Maustaste darüberfahren). Ohne Umschalten: Stifttaste gedrückt halten oder Taste E halten und darüberfahren.">🧽 Radierer</button>
+      <label class="lbl erase-opt">Größe</label><select id="eraseW" class="erase-opt" title="Breite des Radierers (pt)"><option value="2">2 pt</option><option value="4">4 pt</option><option value="6">6 pt</option><option value="12">12 pt</option><option value="24">24 pt</option><option value="48">48 pt</option></select>
       <input id="eraseColor" class="erase-opt" type="color" value="#ffffff" title="Abdeckfarbe für Inhalte der Original-PDF (Standard: Weiß)">
       <button id="erasePick" class="erase-opt" title="Pipette: Hintergrundfarbe für die Abdeckung von der Seite übernehmen">💧 Pipette</button>
       <label class="chk" title="Wie in OneNote: Am Ende des Strichs den Stift kurz still halten (ohne loszulassen) – dann wird die Form erkannt (Linie, Winkel, Linienzug, Kreis, Ellipse, Rechteck, Dreieck, Viereck) und als Vorschau gezeigt. Loslassen übernimmt sie. Alt beim Loslassen = doch Freihand. Strg+Z holt den Freihand-Strich zurück."><input type="checkbox" id="penShapes"> Formen erkennen</label>
-      <label class="chk" title="Eckig zeichnen: Während des Strichs den Stift kurz (ca. 0,4 s) still halten = Ecke. Beim Loslassen wird der Strich zu geraden Stücken von Ecke zu Ecke. Strg+Z holt den Freihand-Strich zurück."><input type="checkbox" id="penFix"> Ecken durch Halten</label>
       <select id="penHold" title="So lange am Strichende still halten, bis die Form erkannt wird"><option value="0.7">0,7 s</option><option value="1">1 s</option><option value="1.5">1,5 s</option><option value="2">2 s</option><option value="3">3 s</option></select>
+      <label class="chk" title="Eckig zeichnen: Während des Strichs den Stift kurz (Zeit rechts daneben, Vorgabe 0,2 s) still halten = Ecke, dann weiterzeichnen. Beim Loslassen wird der Strich zu geraden Stücken von Ecke zu Ecke. Strg+Z holt den Freihand-Strich zurück."><input type="checkbox" id="penFix"> Ecken durch Halten</label>
+      <select id="penFixT" title="So lange still halten, bis eine Ecke gesetzt wird"><option value="0.2">0,2 s</option><option value="0.3">0,3 s</option><option value="0.4">0,4 s</option><option value="0.6">0,6 s</option></select>
+      <label class="chk" title="Handschrift-Symbole erkennen: Sonderzeichen (&amp; € § % ‰ $ # @ ± ÷ ≈ ≠ ≤ ≥ ≙ ∞), Pfeile (→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔) und Klammern ({ } [ ]) mit dem Stift schreiben und kurz warten (Zeit rechts daneben). Die Handschrift wird durch das gleiche Zeichen in Computerschrift ersetzt, gleich groß und an derselben Stelle. Buchstaben und Ziffern bleiben Handschrift. Strg+Z holt die Handschrift zurück."><input type="checkbox" id="penSym"> Symbole erkennen</label>
+      <select id="penSymT" title="So lange nach dem letzten Strich warten, bis das Symbol erkannt wird"><option value="0.5">0,5 s</option><option value="0.8">0,8 s</option><option value="1.2">1,2 s</option></select>
+      <label class="lbl">Hilfslinien</label><select id="penLines" title="Linien zum geraden Schreiben (nur Anzeige beim Stift, nicht im gespeicherten PDF)"><option value="0">aus</option><option value="6">6 mm</option><option value="8">8 mm</option><option value="10">10 mm</option></select>
       <label class="lbl">Glättung</label><select id="penSmooth" title="Zittern im Freihand-Strich glätten"><option value="0">aus</option><option value="1">leicht</option><option value="2">stark</option></select>
     </span>
     <span id="tableProps" class="grp" style="display:none"><span class="gcap">Tabelle</span>
@@ -1043,7 +1049,7 @@ let pages = [];          // {id, src, idx, rot, annots:[], ocr?:key, ocrR?}
 const store = {};        // Bilder (dataURL) und OCR-Ergebnisse
 let selPages = new Set(), curId = null, lastClickId = null;
 let tool = 'select', zoom = 1, docName = 'Dokument';
-const APP_VERSION = '3.47';
+const APP_VERSION = '3.51';
 function baseName(n){ let b = String(n).trim(); let prev; do { prev = b; b = b.replace(/\.pdf$/i, '').replace(/_bearbeitet$/i, ''); } while (b !== prev); return b || 'Dokument'; }
 let undoStack = [], redoStack = [], dirty = false;
 let selAnn = null;       // {pid, i}
@@ -1464,7 +1470,7 @@ function updateInfo(){
 function updateButtons(){
   const has = pages.length > 0;
   ['bSave','bSaveAs','bAdd','bRotL','bRotR','bDel','bDup','bExtract','bSplit','bOcr','bBlank','bImg','bSign','bTrans'].forEach(id => $('#'+id).disabled = !has);
-  $('#bUndo').disabled = !undoStack.length; $('#bRedo').disabled = !redoStack.length;
+  $('#bUndo').disabled = $('#penUndo').disabled = !undoStack.length; $('#bRedo').disabled = $('#penRedo').disabled = !redoStack.length;
   $('#bDelAnn').disabled = !selAnn;
   const tg = typeof tableTarget === 'function' ? tableTarget() : null;   // v1.27: Tabellen-Knöpfe nur bei gewählter Tabelle
   $('#tableProps').style.display = tg ? 'inline-flex' : 'none';
@@ -1577,6 +1583,14 @@ function P(vp, v){ return vp.convertToPdfPoint(v[0], v[1]); }
 function vRect(vp, a, b){ const p = V(vp,a), q = V(vp,b); return {x:Math.min(p[0],q[0]), y:Math.min(p[1],q[1]), w:Math.abs(p[0]-q[0]), h:Math.abs(p[1]-q[1])}; }
 // v3.21: unsichtbare Klickbreite für Striche – mindestens 14 px, bei dicken Strichen 8 px mehr als sichtbar
 function hitW(a, scale){ return Math.max(14, a.w*scale + 8); }
+// v3.50: smooth curve through all points (Catmull-Rom as cubic Bezier); fy = -1 flips y for PDF paths
+function inkCurveD(ps, fy = 1){
+  const f = v => (Math.round(v*100)/100).toString(), pt = q => f(q[0]) + ' ' + f(q[1]*fy), n = ps.length;
+  let d = 'M' + pt(ps[0]);
+  for (let i = 0; i < n-1; i++){ const p0 = ps[Math.max(0, i-1)], p1 = ps[i], p2 = ps[i+1], p3 = ps[Math.min(n-1, i+2)];
+    d += ' C' + pt([p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6]) + ' ' + pt([p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6]) + ' ' + pt(p2); }
+  return d;
+}
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
 function annotSvg(svg, a, vp, scale, idx){
   const g = el('g', {class:'an'}, svg); if (idx !== undefined) g.dataset.i = idx;
@@ -1594,11 +1608,13 @@ function annotSvg(svg, a, vp, scale, idx){
     el('line', {x1:p[0], y1:p[1], x2:q[0], y2:q[1], stroke:'transparent', 'stroke-width':hitW(a, scale), 'stroke-linecap':'round'}, g);
   } else if (a.t === 'chart'){ chartSvg(g, a, vp, scale);   // v3.43
   } else if (a.t === 'ink'){
-    const pts = a.p.map(pt => V(vp,pt).join(',')).join(' '), tag = a.closed ? 'polygon' : 'polyline';
-    const at = {points:pts, fill:'none', stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+    // v3.50: freehand strokes (a.cv) are drawn as smooth curves; shapes and older strokes stay straight pieces
+    const curve = a.cv && !a.closed && a.p.length > 2, vs = a.p.map(pt => V(vp, pt));
+    const tag = curve ? 'path' : (a.closed ? 'polygon' : 'polyline'), geo = curve ? {d: inkCurveD(vs)} : {points: vs.map(q => q.join(',')).join(' ')};
+    const at = {...geo, fill:'none', stroke:a.color, 'stroke-width':a.w*scale, 'stroke-linecap':'round', 'stroke-linejoin':'round'};
     if (a.op){ at['stroke-opacity'] = a.op; at.style = 'mix-blend-mode:multiply'; }   // Textmarker
     el(tag, at, g);
-    el(tag, {points:pts, fill:'none', stroke:'transparent', 'stroke-width':hitW(a, scale), 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
+    el(tag, {...geo, fill:'none', stroke:'transparent', 'stroke-width':hitW(a, scale), 'stroke-linecap':'round', 'stroke-linejoin':'round'}, g);
   } else if (a.t === 'text' && a.math){
     const b = V(vp, a.p[0]), F = layFormula(a.text, a.size, screenMeas(a));
     el('rect', {x:b[0]-2, y:b[1] + F.top*scale - 2, width:Math.max(F.w*scale, 20) + 4, height:(F.bottom - F.top)*scale + 4, fill:'transparent', class:'txt'}, g);
@@ -2145,6 +2161,7 @@ function drawAnnots(id){
     if (M.x1 - M.x0 > 40*M.s && M.y1 - M.y0 > 40*M.s){ el('rect', {x:M.x0, y:M.y0, width:M.x1-M.x0, height:M.y1-M.y0, class:'pgm'}, svg);
       for (const d of [-40, 40]){ const c = M.land ? [M.W/2 + d*M.s, 12*M.s] : [12*M.s, M.H/2 + d*M.s]; el('circle', {cx:c[0], cy:c[1], r:3*M.s, class:'hole'}, svg); } } }
   p.annots.forEach((a, i) => { const g = annotSvg(svg, a, e.vp, zoom, i); if (editing && editing.pid===id && editing.i===i) g.querySelector('.txt')?.setAttribute('visibility','hidden'); });
+  if (tool === 'ink' && penCfg.lines) penGuides(svg, e.vp);   // v3.48: ruled guide lines (display only); v3.50: above the eraser cover
   search.hits.forEach((h, k) => { if (h.pid !== id) return;
     const pts = h.quad.map(q => V(e.vp, q)), xs = pts.map(q=>q[0]), ys = pts.map(q=>q[1]);
     el('rect', {x:Math.min(...xs), y:Math.min(...ys), width:Math.max(...xs)-Math.min(...xs), height:Math.max(...ys)-Math.min(...ys), class:'hit' + (k === search.cur ? ' cur' : '')}, svg); });
@@ -2188,27 +2205,50 @@ function savePen(){ try { localStorage.setItem('pw-pen', JSON.stringify(penCfg))
 function penMsg(){
   return penCfg.mode === 'eraser' ? 'Radierer: Mit gedrückter Maustaste darüberfahren. Eigene Elemente werden gelöscht, Inhalte der Original-PDF werden in der Abdeckfarbe überdeckt. Strg+Z = rückgängig.'
     : (penCfg.mode === 'marker' ? 'Textmarker: ' : 'Stift: ') + 'Mit Stift oder Maus zeichnen – Finger/Handballen zeichnen nicht (ein Finger scrollt, zwei Finger zoomen).'
+      + ' Radieren ohne Umschalten: Stifttaste oder Taste E halten.'
       + (penCfg.shapes ? ` Form gewünscht? Am Strichende ${String(penCfg.hold).replace('.', ',')} s still halten, dann loslassen.` : '');
 }
 function penUi(){
   $$('#inkProps [data-pen]').forEach(b => b.classList.toggle('on', b.dataset.pen === penCfg.mode));
-  $('#penShapes').checked = !!penCfg.shapes; $('#penFix').checked = !!penCfg.fix; $('#penFix').disabled = penCfg.mode !== 'pen'; $('#penSmooth').value = String(penCfg.smooth);
+  $('#penShapes').checked = !!penCfg.shapes; $('#penFix').checked = !!penCfg.fix; $('#penFix').disabled = penCfg.mode !== 'pen'; $('#penFixT').value = String(penCfg.fixT || 0.2); $('#penFixT').disabled = !penCfg.fix || penCfg.mode !== 'pen'; $('#penSmooth').value = String(penCfg.smooth); $('#penLines').value = String(penCfg.lines || 0);
+  $('#penSym').checked = !!penCfg.sym; $('#penSym').disabled = penCfg.mode !== 'pen'; $('#penSymT').value = String(penCfg.symT || 0.8); $('#penSymT').disabled = !penCfg.sym || penCfg.mode !== 'pen';   // v3.51
   $('#penHold').value = String(penCfg.hold); $('#penHold').disabled = !penCfg.shapes || penCfg.mode === 'eraser';
   $('#penShapes').disabled = $('#penSmooth').disabled = penCfg.mode === 'eraser';
   document.body.classList.toggle('pen-eraser', penCfg.mode === 'eraser');
   // v3.13: Radierer-Optionen (Größe, Abdeckfarbe, Pipette) nur im Radierer-Modus
   $$('#inkProps .erase-opt').forEach(x => x.style.display = penCfg.mode === 'eraser' ? '' : 'none');
-  $('#eraseW').value = String(penCfg.eraseW || 12); $('#eraseColor').value = penCfg.eraseColor || '#ffffff';
+  $('#eraseW').value = String(eraseW()); eraseCursor(); $('#eraseColor').value = penCfg.eraseColor || '#ffffff';
   $('#erasePick').classList.toggle('on', erasePicking);
 }
-$('#eraseW').onchange = e => { penCfg.eraseW = +e.target.value; savePen(); };
+$('#eraseW').onchange = e => { penCfg.eraseW = +e.target.value; savePen(); eraseCursor(); };
+$('#penUndo').onclick = undo; $('#penRedo').onclick = redo;   // v3.48
+// v3.48: eraser size (default 6 pt) and a cursor circle that shows its real size at the current zoom
+const eraseW = () => penCfg.eraseW || 6;
+function eraseCursor(){ const d = Math.round(Math.max(6, Math.min(120, eraseW()*zoom))), r = d/2 - 1, c = d/2;
+  document.body.style.setProperty('--erase-cur', `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${d}' height='${d}'%3E%3Ccircle cx='${c}' cy='${c}' r='${r}' fill='rgba(255,255,255,.6)' stroke='%23333' stroke-width='1'/%3E%3C/svg%3E") ${c} ${c}, crosshair`); }
+// v3.48: erase without switching modes – hold key E (not while typing); the pen barrel button is handled in onPointerDown
+let eraseKey = false;
+document.addEventListener('keydown', e => { if (e.key && e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey && !e.altKey && tool === 'ink' && !editing && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && !document.activeElement?.isContentEditable){
+  eraseKey = true; document.body.classList.add('pen-eraser'); } });
+document.addEventListener('keyup', e => { if (e.key && e.key.toLowerCase() === 'e' && eraseKey){ eraseKey = false; document.body.classList.toggle('pen-eraser', penCfg.mode === 'eraser'); } });
+window.addEventListener('blur', () => { if (eraseKey){ eraseKey = false; document.body.classList.toggle('pen-eraser', penCfg.mode === 'eraser'); } });
 $('#eraseColor').oninput = e => { penCfg.eraseColor = e.target.value; savePen(); };
 $('#erasePick').onclick = () => { erasePicking = !erasePicking; penUi(); if (erasePicking) msg('Pipette: auf die Seite klicken, um die Hintergrundfarbe für die Abdeckung zu übernehmen.'); };
 $$('#inkProps [data-pen]').forEach(b => b.onclick = () => { penCfg.mode = b.dataset.pen; savePen(); penUi(); msg(penMsg()); });
 $('#penShapes').onchange = e => { penCfg.shapes = e.target.checked; savePen(); penUi(); msg(penMsg()); };
-$('#penFix').onchange = e => { penCfg.fix = e.target.checked; savePen(); };   // v3.44
+$('#penFix').onchange = e => { penCfg.fix = e.target.checked; savePen(); penUi(); };   // v3.44
+$('#penFixT').onchange = e => { penCfg.fixT = +e.target.value; savePen(); };   // v3.50: corner hold time
+$('#penSym').onchange = e => { penCfg.sym = e.target.checked; savePen(); penUi(); InkSym.cancel(); InkSym.warm();   // v3.51: symbol recognition
+  if (penCfg.sym) msg('Symbole erkennen: Sonderzeichen, Pfeile oder Klammern schreiben und kurz warten – die Handschrift wird zu gleich großer Computerschrift. Strg+Z holt sie zurück.'); };
+$('#penSymT').onchange = e => { penCfg.symT = +e.target.value; savePen(); };
 $('#penHold').onchange = e => { penCfg.hold = +e.target.value; savePen(); msg(penMsg()); };
 $('#penSmooth').onchange = e => { penCfg.smooth = +e.target.value; savePen(); };
+// v3.48: ruled guide lines while writing with the pen – only on screen, never saved; inside the page margins (15 mm, top 20 mm)
+$('#penLines').onchange = e => { penCfg.lines = +e.target.value; savePen(); pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); };
+function penGuides(svg, vp){
+  const mm = 72/25.4*zoom, step = penCfg.lines*mm, x0 = 15*mm, x1 = vp.width - 15*mm;
+  for (let y = 20*mm + step; y <= vp.height - 15*mm; y += step) el('line', {x1:x0, y1:y, x2:x1, y2:y, class:'guide'}, svg);
+}
 
 // Geometrie-Helfer (Punkte als [x, y])
 const pDist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
@@ -2352,24 +2392,42 @@ function smoothPts(ps, lvl){
     for (let j = Math.max(0, i-r); j <= Math.min(cur.length-1, i+r); j++){ x += cur[j][0]; y += cur[j][1]; n++; } return [x/n, y/n]; });
   return rdp(cur, lvl === 2 ? 0.2 : 0.1);
 }
+// v3.50: gentle smoothing for curved freehand strokes – removes pen jitter but keeps round shapes.
+// Smoothing works by distance (PDF points), not by point count, so dense and sparse samples behave alike.
+// Level 0 = raw, 1 = light (about 0.4 pt), 2 = strong (about 1 pt). Nearly straight points are then dropped (0.05 pt).
+function smoothInk(ps, lvl){
+  if (ps.length < 3) return ps;
+  let cur = resampleBy(ps, 0.25);
+  const passes = lvl === 2 ? 6 : lvl === 1 ? 2 : 0;
+  for (let it = 0; it < passes; it++) cur = cur.map((q, i) => i === 0 || i === cur.length-1 ? q
+    : [(cur[i-1][0] + 2*q[0] + cur[i+1][0])/4, (cur[i-1][1] + 2*q[1] + cur[i+1][1])/4]);
+  return rdp(cur, 0.05);
+}
+function resampleBy(ps, step){   // points at most `step` apart (keeps all original points)
+  const out = [ps[0]];
+  for (let i = 1; i < ps.length; i++){ const a = ps[i-1], b = ps[i], n = Math.floor(pDist(a, b)/step);
+    for (let k = 1; k < n; k++) out.push([a[0] + (b[0]-a[0])*k/n, a[1] + (b[1]-a[1])*k/n]); out.push(b); }
+  return out;
+}
 // v1.21: Form wird nur erkannt, wenn am Strichende still gehalten wurde (held = {raw, shape} aus der Halte-Erkennung).
 // Beim Loslassen: erkannte Form übernehmen (Freihand-Strich bleibt als Rückgängig-Schritt) oder nur glätten.
 function finishInk(a, alt, held, corners){
   if (held && held.shape){ a.p = held.raw; delete a.closed; }
-  if (corners && corners.length && !(held && held.shape && !alt)){   // v3.44: straight pieces from corner to corner
-    undoStack.push(JSON.stringify(pages)); a.p = [a.p[0], ...corners, a.p[a.p.length-1]].map(q => [Math.round(q[0]*100)/100, Math.round(q[1]*100)/100]);
+  if (corners && corners.length){   // v3.50: corners set while drawing always win over a recognized shape   // v3.44: straight pieces from corner to corner
+    undoStack.push(JSON.stringify(pages)); delete a.cv; a.p = [a.p[0], ...corners, a.p[a.p.length-1]].map(q => [Math.round(q[0]*100)/100, Math.round(q[1]*100)/100]);
     msg(`Eckig: ${corners.length} Ecke${corners.length > 1 ? 'n' : ''} übernommen. Strg+Z holt den Freihand-Strich zurück.`); return; }
   const raw = a.p.slice(), r = held && held.shape && !alt ? held.shape : null;
-  if (r){ undoStack.push(JSON.stringify(pages)); a.p = r.p; if (r.closed) a.closed = true;
+  if (r){ undoStack.push(JSON.stringify(pages)); a.p = r.p; delete a.cv; if (r.closed) a.closed = true;
     msg(`${r.kind} übernommen. Strg+Z holt den Freihand-Strich zurück.`); }
-  else { if (penCfg.smooth) a.p = smoothPts(raw, penCfg.smooth); if (held && held.shape) msg('Freihand behalten (Alt beim Loslassen).'); }
+  else { a.p = a.cv ? smoothInk(raw, penCfg.smooth) : penCfg.smooth ? smoothPts(raw, penCfg.smooth) : raw; if (held && held.shape) msg('Freihand behalten (Alt beim Loslassen).'); }
   a.p = a.p.map(q => [Math.round(q[0]*100)/100, Math.round(q[1]*100)/100]);
 }
-// v3.44: corner points – pen held still ≥ 0.4 s in the middle of a stroke (then moved on) marks a corner (PDF points)
+// v3.44: corner points – pen held still ≥ penCfg.fixT s (v3.50, default 0.2) in the middle of a stroke (then moved on) marks a corner (PDF points)
 function inkCornerWatch(vp, v0){
   const w = {anchor: v0, t: Date.now(), start: v0, last: v0, pts: []};
-  w.move = v => { if (pDist(v, w.anchor) <= 4) return; const now = Date.now();
-    if (now - w.t >= 400 && pDist(w.anchor, w.start) > 6 && pDist(w.anchor, w.last) > 6){ w.pts.push(P(vp, w.anchor)); w.last = w.anchor;
+  // v3.50: only a real stop (≤ 2.5 px for penCfg.fixT s, default 0.2) makes a corner, short pauses while writing do not
+  w.move = v => { if (pDist(v, w.anchor) <= 2.5) return; const now = Date.now();
+    if (now - w.t >= (penCfg.fixT || 0.2)*1000 && pDist(w.anchor, w.start) > 6 && pDist(w.anchor, w.last) > 6){ w.pts.push(P(vp, w.anchor)); w.last = w.anchor;
       msg(`Ecke ${w.pts.length} gesetzt – weiterzeichnen oder loslassen.`); }
     w.anchor = v; w.t = now; };
   return w;
@@ -2377,13 +2435,16 @@ function inkCornerWatch(vp, v0){
 // Halte-Erkennung während des Zeichnens: Stift/Maus bleibt hold-Sekunden fast still → Form als Vorschau zeigen
 function inkHoldWatch(a, id, v0){
   const h = {anchor: v0, timer: 0, shape: null, raw: null, done: false};
-  const fire = () => { if (h.done || h.shape) return;
+  const fire = () => { if (h.done || h.shape || (h.skip && h.skip())) return;   // v3.50: corners already set → no shape
     const r = recognizeShape(a.p);
     if (!r){ msg('Keine Form erkannt – einfach loslassen (bleibt Freihand) oder weiterzeichnen.'); return; }
     h.raw = a.p.slice(); h.shape = r; a.p = r.p; if (r.closed) a.closed = true; drawAnnots(id);
     msg(`${r.kind} erkannt – loslassen übernimmt die Form, Alt beim Loslassen = doch Freihand.`); };
   const arm = () => { clearTimeout(h.timer); h.timer = setTimeout(fire, penCfg.hold*1000); };
-  h.move = v => { if (h.shape) return false;              // nach der Erkennung bleibt die Form stehen
+  h.move = v => {
+    if (h.shape){   // after recognition the shape stays – v3.50: with "corners by holding" moving on drops the preview and goes on
+      if (!penCfg.fix || pDist(v, h.anchor) <= 5) return false;
+      a.p = h.raw; delete a.closed; h.shape = h.raw = null; h.anchor = v; arm(); msg('Form verworfen – weiterzeichnen, der Halt wird zur Ecke.'); return true; }
     if (pDist(v, h.anchor) > 5){ h.anchor = v; arm(); } return true; };
   h.stop = () => { h.done = true; clearTimeout(h.timer); };
   arm(); return h;
@@ -2395,7 +2456,7 @@ function inkHoldWatch(a, id, v0){
 let erasePicking = false;   // Pipette: nächster Klick holt die Hintergrundfarbe von der Seite
 function startErase(ev, id){
   const p = pageById(id), e = pageEls.get(id); let snapped = false, n = 0, last = null, mask = null, masked = false;
-  const R = Math.max(2, (penCfg.eraseW || 12) * zoom / 2);   // Radius in Ansichtspixeln
+  const R = Math.max(1.5, eraseW() * zoom / 2); eraseCursor();   // Radius in Ansichtspixeln
   if (erasePicking){   // Pipette
     const v = vpt(ev, id), c = colorsFromCanvas(e.canvas, e.canvas.width / e.vp.width, {x:v[0]-3, y:v[1]-3, w:6, h:6});
     penCfg.eraseColor = c.bg; erasePicking = false; savePen(); penUi(); msg(`Abdeckfarbe ${c.bg} übernommen.`); return;
@@ -2412,7 +2473,7 @@ function startErase(ev, id){
       if (h){ once(); p.annots.splice(i, 1); n++; hit = true; } }
     return hit; };
   const cover = v => { once(); const q = P(e.vp, v);
-    if (!mask){ mask = {t:'ink', p:[q], color: penCfg.eraseColor || '#ffffff', w: penCfg.eraseW || 12, mask:true}; p.annots.push(mask); }
+    if (!mask){ mask = {t:'ink', p:[q], color: penCfg.eraseColor || '#ffffff', w: eraseW(), mask:true}; p.annots.push(mask); }
     else mask.p.push(q);
     masked = true; };
   const sweep = v => { let hit = false; const steps = last ? Math.max(1, Math.ceil(pDist(last, v)/4)) : 1;
@@ -2420,7 +2481,7 @@ function startErase(ev, id){
       if (hitAt(q)){ hit = true; mask = null; }   // nach einem gelöschten Element beginnt eine neue Abdeckung
       else if (s === steps || !mask) cover(q); }
     last = v; selAnn = null; drawAnnots(id); };
-  sweep(vpt(ev, id)); e.svg.setPointerCapture(ev.pointerId);
+  sweep(vpt(ev, id)); try { e.svg.setPointerCapture(ev.pointerId); } catch(_){}
   const pid = ev.pointerId;
   e.svg.onpointermove = me => { if (me.pointerId === pid) sweep(vpt(me, id)); };
   e.svg.onpointerup = e.svg.onpointercancel = ue => { if (ue.pointerId !== pid) return; e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; updateButtons();
@@ -3654,7 +3715,7 @@ function setTool(t){
   // v3.41: the pen keeps its own stroke width (default 0.75 pt); lines/rectangles get theirs back afterwards
   if (t === 'ink' && tool !== 'ink'){ drawWidth = state.width; $('#pWidth').value = state.width = penCfg.penW || 0.75; }
   else if (t !== 'ink' && tool === 'ink' && drawWidth){ $('#pWidth').value = state.width = drawWidth; }
-  tool = t; document.body.className = 'tool-' + t;
+  const wasInk = tool === 'ink'; tool = t; document.body.className = 'tool-' + t;
   $('#formPanel').classList.toggle('open', t === 'formula');
   if (t === 'formula' && window.__dbUnlockSoon) window.__dbUnlockSoon();
   if (t !== 'formula'){ pendingFormula = null; pendingResult = null; $$('#fpList button').forEach(x => x.classList.remove('on')); }
@@ -3672,6 +3733,7 @@ function setTool(t){
   $('#mModeDist').style.display = $('#mModeAng').style.display = $('#mModeArea').style.display = $('#mModeCount').style.display = t === 'line' ? 'none' : '';
   $$('#toolrow [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t !== 'select' && t !== 'place'){ multiDrop([]); selAnn = null; pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id)); }
+  else if (wasInk && penCfg.lines) pages.forEach(p => pageEls.has(p.id) && drawAnnots(p.id));   // v3.48: remove pen guide lines
   msg({select:'Auswahl: Elemente anklicken, ziehen, mit Entf löschen. Doppelklick auf Text = bearbeiten. Mehrere: Rahmen aufziehen, Strg/Umschalt+Klick oder Strg+A.',
        edit:'Text: PDF-Zeile oder eigenes Textfeld anklicken = bearbeiten, leere Stelle anklicken = neuer Text. Strg+Enter oder Klick daneben = fertig.',
        text:'Text hinzufügen: Auf die Seite klicken und schreiben.',
@@ -3701,7 +3763,7 @@ let pendingResult = null;   // v3.13: Ergebnis („= 1,50“), das hinter die n�
 function onPointerDown(ev, id){
   // v1.21 Handballen-Schutz: im Freihand-Modus zeichnen nur Stift und Maus, Finger scrollen/zoomen (siehe touchNav)
   if (tool === 'ink' && ev.pointerType === 'touch') return;
-  if (tool === 'ink' && ev.pointerType === 'pen' && ev.button === 5){ startErase(ev, id); return; }  // Radierer-Ende des Stifts
+  if (tool === 'ink' && ((ev.pointerType === 'pen' && (ev.button === 5 || ev.button === 2)) || (eraseKey && ev.button === 0))){ startErase(ev, id); return; }  // eraser end, barrel button (v3.48) or key E
   if (ev.button !== 0) return;
   const p = pageById(id), e = pageEls.get(id); let v = vpt(ev, id);
   curId = id; updateInfo();
@@ -3801,8 +3863,8 @@ function onPointerDown(ev, id){
   if (['hl','rect','line','ink','table','measure','angle','field','chart'].includes(tool)){
     snap();
     const pt = P(e.vp, v);
-    const a = tool === 'ink' ? (penCfg.mode === 'marker' ? {t:'ink', p:[pt], color: state.color === '#000000' ? '#ffd400' : state.color, w:Math.max(6, state.width*4), op:0.4}
-                                                         : {t:'ink', p:[pt], color:state.color, w:state.width})
+    const a = tool === 'ink' ? (penCfg.mode === 'marker' ? {t:'ink', p:[pt], color: state.color === '#000000' ? '#ffd400' : state.color, w:Math.max(6, state.width*4), op:0.4, cv:1}
+                                                         : {t:'ink', p:[pt], color:state.color, w:state.width, cv:1})   // v3.50: cv = smooth curve
             : tool === 'field' ? newField(pt)
             : tool === 'chart' ? newChart(pt, state.color)   // v3.43
             : tool === 'table' ? {t:'rect', p:[pt, pt], color:'#2563eb', w:1, tmp:true}
@@ -3815,21 +3877,46 @@ function onPointerDown(ev, id){
     try { e.svg.setPointerCapture(ev.pointerId); } catch(_){}   // v3.11: Stift/Touch ohne aktiven Zeiger nicht abbrechen
     const pid = ev.pointerId, hold = a.t === 'ink' && penCfg.shapes ? inkHoldWatch(a, id, v) : null;
     const corners = a.t === 'ink' && !a.op && penCfg.fix ? inkCornerWatch(e.vp, v) : null;   // v3.44
-    e.svg.onpointermove = me => { if (me.pointerId !== pid) return; const vv = vpt(me, id);
-      if (a.t==='ink'){ if (corners) corners.move(vv); if (hold && !hold.move(vv)) return; const q = P(e.vp, vv), l = a.p[a.p.length-1]; if (Math.hypot(q[0]-l[0], q[1]-l[1])*zoom < 0.75) return; a.p.push(q); } else a.p[1] = P(e.vp, (a.t==='line'||a.t==='measure'||a.t==='angle') ? snapAngle(v, vv, me.shiftKey) : vv); drawAnnots(id); };
+    if (hold && corners) hold.skip = () => corners.pts.length > 0;   // v3.50: with corners no shape preview (became an ellipse)
+    if (a.t === 'ink') InkSym.down();   // v3.51: a symbol may get more strokes
+    e.svg.onpointermove = me => { if (me.pointerId !== pid) return;
+      if (a.t === 'ink'){ inkMove(me, e, a, i, corners, hold); return; }   // v3.50: all pen samples, only this stroke redrawn
+      const vv = vpt(me, id); a.p[1] = P(e.vp, (a.t==='line'||a.t==='measure'||a.t==='angle') ? snapAngle(v, vv, me.shiftKey) : vv); drawAnnots(id); };
     e.svg.onpointerup = e.svg.onpointercancel = ue => { if (ue.pointerId !== pid) return; e.svg.onpointermove = e.svg.onpointerup = e.svg.onpointercancel = null; drag = null;
-      if (hold) hold.stop();
+      if (hold) hold.stop(); if (a.t === 'ink') inkLive.cancel();
       const bb = annBox(a, e.vp, e.svg.querySelector(`g[data-i="${i}"]`));
       const tiny = bb.w < 3 && bb.h < 3;
       if (a.t === 'ink' && !tiny) finishInk(a, ue && ue.altKey, hold, corners && corners.pts);
+      if (a.t === 'ink') InkSym.stroke(id, a, !a.op && !(corners && corners.pts.length) && !(hold && hold.shape && !(ue && ue.altKey)));   // v3.51: symbol recognition
       if (tool === 'table'){ p.annots.splice(i,1); drawAnnots(id); createTable(id, tiny ? null : [a.p[0], a.p[1]], v); return; }
       if (a.t === 'angle'){ if (tiny){ p.annots.splice(i,1); undoStack.pop(); } else { a.p[2] = a.p[1]; angleDraft = {pid:id, i}; msg('Jetzt das Ende des zweiten Schenkels klicken (Esc = abbrechen).'); } drawAnnots(id); return; }
       if (a.t === 'field'){ if (tiny) fieldClickSize(a, e.vp); selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); msg(`Feld „${a.name}“ angelegt. Doppelklick = Name, Art, Vorgabe; Entf = löschen.`); return; }   // v3.28
       if (a.t === 'chart'){ if (tiny) chartClickSize(a, e.vp); selAnn = {pid:id, i}; drawAnnots(id); updateButtons(); editChart(id, i, true); return; }   // v3.43
+      if (tiny && a.t === 'ink' && !a.op){   // v3.48: a short tap with the pen leaves a dot
+        const n = a.p.length, c = a.p.reduce((s, q) => [s[0] + q[0]/n, s[1] + q[1]/n], [0, 0]).map(x => Math.round(x*100)/100);
+        a.p = [c, [c[0] + 0.1, c[1]]]; delete a.closed; drawAnnots(id); updateButtons(); return; }
       if (tiny){ p.annots.splice(i,1); undoStack.pop(); }
       drawAnnots(id); };
   }
 }
+// v3.50: pen sampling – use every point the pen reports (coalesced events) and redraw only the stroke being written,
+// once per screen frame. Redrawing the whole page (and its thumbnail) on every move dropped samples on full pages,
+// which made round letters look like short straight pieces.
+function inkMove(me, e, a, i, corners, hold){
+  const r = e.svg.getBoundingClientRect(), evs = me.getCoalescedEvents ? me.getCoalescedEvents() : [];
+  for (const ce of (evs.length ? evs : [me])){ const vv = [ce.clientX - r.left, ce.clientY - r.top];
+    if (corners) corners.move(vv); if (hold && !hold.move(vv)) return;
+    const q = P(e.vp, vv), l = a.p[a.p.length-1]; if (Math.hypot(q[0]-l[0], q[1]-l[1])*zoom < 0.5) continue; a.p.push(q); }
+  inkLive(e, a, i);
+}
+const inkLive = (() => {
+  let raf = 0, job = null;
+  const draw = () => { raf = 0; if (!job) return; const {e, a, i} = job; job = null;
+    const old = e.svg.querySelector(`g.an[data-i="${i}"]`), g = annotSvg(e.svg, a, e.vp, zoom, i); if (old) old.replaceWith(g); };
+  const f = (e, a, i) => { job = {e, a, i}; if (!raf) raf = requestAnimationFrame(draw); };
+  f.cancel = () => { if (raf) cancelAnimationFrame(raf); raf = 0; job = null; };
+  return f;
+})();
 async function createTable(id, rect, v){
   const opt = await askTable(); const p = pageById(id), e = pageEls.get(id);
   if (!opt){ undoStack.pop(); return; }
@@ -5467,7 +5554,8 @@ async function buildPdf(list){
         await chartPdf(page, a, v1, R, f, meas, drawRuns);
       } else if (a.t === 'ink'){
         const pts = a.p.slice(); if (pts.length === 1) pts.push([pts[0][0]+0.1, pts[0][1]]);   // v2.0: Kopie – Speichern veränderte sonst den Strich im Dokument
-        const path = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ') + (a.closed ? ' Z' : '');
+        const path = a.cv && !a.closed && pts.length > 2 ? inkCurveD(pts, -1)   // v3.50: smooth freehand curve
+          : pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + (-q[1]).toFixed(2)).join(' ') + (a.closed ? ' Z' : '');
         const o = {x:0, y:0, borderColor:hex2rgb(a.color), borderWidth:a.w, borderLineCap:LineCapStyle.Round};
         if (a.op){ o.borderOpacity = a.op; o.blendMode = BlendMode.Multiply; }
         page.drawSvgPath(path, o);
@@ -6931,6 +7019,19 @@ $('#view').addEventListener('contextmenu', e => {
 $('#view').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); if (!pages.length) return;
   wheelZ = Math.max(ZMIN, Math.min(ZMAX, (wheelZ || zoom) * (e.deltaY < 0 ? 1.1 : 1/1.1))); const at = [e.clientX, e.clientY];
   clearTimeout(wheelT); wheelT = setTimeout(() => { const z = wheelZ; wheelZ = null; setZoom(z, at); }, 60); }, {passive:false});
+// v3.50: pinch zoom must never zoom the whole app (toolbar vanished). Touchpad pinch (= Ctrl+wheel) outside the pages
+// is blocked; two fingers on the pages zoom the document in every tool (the pen tool has its own handling in touchNav).
+document.addEventListener('wheel', e => { if (e.ctrlKey && !e.target.closest('#view')) e.preventDefault(); }, {passive:false});
+(() => {
+  const view = $('#view'), pg = $('#pages'); let g = null;
+  const mid = t => [(t[0].clientX + t[1].clientX)/2, (t[0].clientY + t[1].clientY)/2], dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  view.addEventListener('touchstart', e => { if (tool === 'ink' || e.touches.length !== 2 || !pages.length) return; g = {d: dist(e.touches), c: mid(e.touches), s: 1}; }, {passive:true});
+  view.addEventListener('touchmove', e => { if (!g || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault();
+    g.s = Math.max(ZMIN/zoom, Math.min(ZMAX/zoom, dist(e.touches) / Math.max(20, g.d))); g.c = mid(e.touches);
+    const r = view.getBoundingClientRect(); pg.style.transformOrigin = `${g.c[0]-r.left+view.scrollLeft-pg.offsetLeft}px ${g.c[1]-r.top+view.scrollTop-pg.offsetTop}px`; pg.style.transform = `scale(${g.s})`; }, {passive:false});
+  const end = e => { if (!g || e.touches.length >= 2) return; const z = g; g = null; pg.style.transform = ''; if (Math.abs(z.s - 1) > 0.05) setZoom(zoom*z.s, z.c); };
+  view.addEventListener('touchend', end); view.addEventListener('touchcancel', end);
+})();
 document.addEventListener('keydown', e => {
   if (FotoScan.offen()) return;   // v3.30: Tasten gehören dem Foto-Bereich
   const k = e.key.toLowerCase();
@@ -11261,6 +11362,36 @@ U|15 0 18 75 40 98 62 96 80 70 85 0
 κ|15 30 40 25 55 50 60 80 80 95|85 25 55 55 30 85
 A|0 100 50 0 100 100|22 60 78 60
 `;
+  // v3.51: handwritten special characters for the pen's symbol recognition (ink-symbols.js), not used by the formula window.
+  // "ch*" = finished point cloud from the user's own writing (screenshot and screen video of 2026-12-13); "ch|…" = strokes in a 0–100 box, y down.
+  const SYM_SRC = `
+→|0 50 100 50|72 28 100 50 72 72
+→|0 50 100 50 72 28|100 50 72 72
+←|100 50 0 50|28 28 0 50 28 72
+←|100 50 0 50 28 28|0 50 28 72
+↑|50 100 50 0|28 28 50 0 72 28
+↓|50 0 50 100|28 72 50 100 72 72
+↔|0 50 100 50|25 28 0 50 25 72|75 28 100 50 75 72
+⇒|0 35 80 35|0 65 80 65|65 5 100 50 65 95
+⇒|0 35 80 35|0 65 80 65|65 5 100 50|100 50 65 95
+⇐|100 35 20 35|100 65 20 65|35 5 0 50 35 95
+⇔|20 35 80 35|20 65 80 65|35 5 0 50 35 95|65 5 100 50 65 95
+{|70 0 52 4 46 15 46 38 40 47 25 50 40 53 46 62 46 85 52 96 70 100
+}|30 0 48 4 54 15 54 38 60 47 75 50 60 53 54 62 54 85 48 96 30 100
+[|70 0 30 0 30 100 70 100
+]|30 0 70 0 70 100 30 100
+≥|10 0 90 30 10 60|10 92 90 92
+≤|90 0 10 30 90 60|90 92 10 92
+≠|5 35 95 35|5 65 95 65|70 0 30 100
+≈|0 40 20 30 40 35 60 45 80 45 100 35|0 70 20 60 40 65 60 75 80 75 100 65
+±|50 0 50 65|15 32 85 32|15 92 85 92
+÷|10 50 90 50|50 15 51 16|50 85 51 86
+#|35 0 25 100|75 0 65 100|5 35 95 35|0 65 90 65
+$|85 18 60 3 30 5 15 25 30 45 70 55 85 75 70 95 40 97 12 82|50 -8 50 108
+≙|25 35 50 0 75 35|5 62 95 62|5 92 95 92
+‰|55 0 15 100|5 5 15 2 20 12 15 22 5 20 2 10 5 5|45 75 55 72 60 82 55 92 45 90 42 80 45 75|78 75 88 72 93 82 88 92 78 90 75 80 78 75
+∞|50 50 35 30 15 28 0 50 15 72 35 70 50 50 65 30 85 28 100 50 85 72 65 70 50 50
+`;
   let tpl = null;   // [{ch, pts, user, hand}]
 
   /* --- $P-Grundlagen --- */
@@ -11691,7 +11822,7 @@ A|0 100 50 0 100 100|22 60 78 60
 
   /* --- Fenster --- */
   const T = s => (typeof I18N !== 'undefined' ? I18N.t(s) : s);
-  let panel, cv, ctx, strokes = [], cur = null, penSeen = false, timer = 0, pending = false, blocks = [], text = '', openAlt = -1, sid = 0;
+  let panel, cv, ctx, strokes = [], cur = null, penSeen = false, timer = 0, pending = false, blocks = [], text = '', openAlt = -1, sid = 0, rafId = 0;
   let erasing = null, eraserOn = false, hist = [], queue = [], qTimer = 0;   // v3.8: Radierer, Verlauf für ↶, Warteschlange mehrerer Formeln
   const texts = () => blocks.map(b => b.text).filter(Boolean);
   const forced = new Map();   // Strich-IDs eines Zeichens → von Hand gewähltes Zeichen
@@ -11780,7 +11911,8 @@ A|0 100 50 0 100 100|22 60 78 60
   }
   function move(e){
     if (erasing && e.pointerId === erasing.pid){ eraseAt(posOf(e)); return; }
-    if (!cur || e.pointerId !== cur.pid) return; let ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!ev.length) ev = [e]; for (const x of ev) cur.push(posOf(x)); redraw(); }
+    if (!cur || e.pointerId !== cur.pid) return; let ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!ev.length) ev = [e]; for (const x of ev) cur.push(posOf(x));
+    if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; redraw(); }); }   // v3.50: redraw once per screen frame
   function up(e){
     if (erasing && (!e || e.pointerId === erasing.pid)){ if (erasing.gone.length) hist.push({del: erasing.gone}); erasing = null; redraw(); schedule(200); return; }
     if (!cur || (e && e.pointerId !== cur.pid)) return; if (cur.length === 1) cur.push({x: cur[0].x + 0.5, y: cur[0].y + 0.5}); hist.push({add: cur}); cur = null; schedule(350); }
@@ -11797,7 +11929,10 @@ A|0 100 50 0 100 100|22 60 78 60
   function redraw(eraserAt){
     if (!ctx) return; const r = cv.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height);
     ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d2939';
-    for (const s of strokes){ ctx.beginPath(); s.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); if (s.length === 1) ctx.lineTo(s[0].x + 0.1, s[0].y); ctx.stroke(); }
+    for (const s of strokes){ ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y);   // v3.50: round strokes (curves through the midpoints)
+      if (s.length === 1) ctx.lineTo(s[0].x + 0.1, s[0].y);
+      else { for (let i = 1; i < s.length - 1; i++) ctx.quadraticCurveTo(s[i].x, s[i].y, (s[i].x + s[i+1].x)/2, (s[i].y + s[i+1].y)/2); ctx.lineTo(s[s.length-1].x, s[s.length-1].y); }
+      ctx.stroke(); }
     if (eraserAt){ ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = '#d92d20'; ctx.beginPath(); ctx.arc(eraserAt.x, eraserAt.y, 9, 0, 7); ctx.stroke(); ctx.restore(); }
   }
   function schedule(ms){ clearTimeout(timer); pending = true; timer = setTimeout(recognize, ms); }
@@ -11922,13 +12057,136 @@ A|0 100 50 0 100 100|22 60 78 60
   const listeners = []; const sync = () => listeners.forEach(fn => fn(isOpen()));
   const isOpen = () => !!(panel && panel.classList.contains('open'));
   addEventListener('resize', () => { if (isOpen()) size(); });
-  return {open, close, toggle: () => isOpen() ? close() : open(), onChange: fn => listeners.push(fn), get isOpen(){ return isOpen(); },
+  // v3.51: building blocks for the pen's symbol recognition (ink-symbols.js) – same $P matching and font patterns
+  function fontCloud(ch, font){
+    const cv = fontCloud.cv || (fontCloud.cv = Object.assign(document.createElement('canvas'), {width: 96, height: 96})), ctx = cv.getContext('2d', {willReadFrequently: true});
+    ctx.clearRect(0, 0, 96, 96); ctx.font = `60px "${font}"`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(ch, 48, 50);
+    const img = inkOf(cv, ctx), px = []; for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) if (img[y*96 + x]) px.push({x, y});
+    return px.length < 4 ? null : normalize(sampleCloud(px));
+  }
+  const parseSrc = src => src.trim().split('\n').map(line => { const [ch, ...st] = line.trim().split('|');
+    const ss = st.map(t => { const n = t.trim().split(/\s+/).map(Number), p = []; for (let i = 0; i + 1 < n.length; i += 2) p.push({x: n[i], y: n[i+1]}); return p; });
+    return ch.length > 1 && ch.endsWith('*') ? {ch: ch.slice(0, -1), pts: normalize(ss[0]), own: true} : {ch, pts: normalize(resample(ss))}; });
+  const core = {N, resample, normalize, match, fontCloud, fonts: () => { const f = FONTS.filter(fontOK); return f.length ? f : ['sans-serif']; },
+    hand: () => [...parseSrc(HAND_SRC), ...parseSrc(SYM_SRC)], user: () => loadUser().map(u => ({ch: u.ch, pts: normalize(u.pts)}))};
+  return {core, open, close, toggle: () => isOpen() ? close() : open(), onChange: fn => listeners.push(fn), get isOpen(){ return isOpen(); },
     // für Tests
     _parse: s => { if (!tpl) tpl = build(); const it = parse(s); return {text: toText(it), items: it, sug: suggest(it).map(x => x.f)}; },
     _blocks: s => { if (!tpl) tpl = build(); return splitBlocks(s).map(ss => { const it = parse(ss); return {text: toText(it), items: it, sug: suggest(it).map(x => x.f)}; }); }, _classify: s => { if (!tpl) tpl = build(); return classify(s).alts.slice(0, 5); },
     _reset(){ tpl = null; }, _rs: ss => resample(ss), _root: (s, H) => rootInfo(s, H)};
 })();
 
+// ===== v3.51: pen symbol recognition – handwritten special characters become typed text of the same size =====
+"use strict";
+/* With "Symbole erkennen" on (pen menu), the strokes of one handwritten symbol (also several strokes, e.g. € or ⇒) are
+   collected. When no new stroke follows nearby for penCfg.symT seconds, they are compared with patterns
+   ($P point clouds from handwriting.js: Windows fonts, basic hand forms, the user's own writing and corrections).
+   Only special characters, arrows and brackets are replaced. Letters, digits and + - = < > ( ) / are compared too:
+   if one of them fits better, the handwriting stays. The typed character is placed at the same spot and scaled so
+   that its visible ink box matches the handwritten one. Ctrl+Z brings the handwriting back. */
+const InkSym = (() => {
+  const SYMS = [...'&€§%‰$#@±÷≈≠≤≥≙∞→←↑↓↔⇒⇐⇔{}[]'];
+  const KEEP = [...'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-=<>()/'];
+  const MAX_STROKES = 5, LIMIT = 0.30, MARGIN = 0.92;   // cloud distance limit (normalized), symbol must beat letters by 8 %
+  // fewest strokes a symbol is written with – keeps "-" from becoming ÷, "2"/"z" from becoming ≥, "S" from becoming $
+  const MIN_STROKES = {'÷': 3, '≠': 3, '#': 4, '⇔': 3, '⇒': 2, '⇐': 2, '±': 2, '≈': 2, '≤': 2, '≥': 2, '$': 2, '€': 2, '%': 2, '‰': 4, '≙': 3};
+  const MAX_OF = {'%': 3, '∞': 1, '{': 1, '}': 1, '[': 2, ']': 2, '&': 2, '§': 2, '@': 2};   // most strokes (∞ is one loop, "=" two lines)
+  const LONG = {'→': '⟶', '←': '⟵', '↔': '⟷', '⇒': '⟹', '⇐': '⟸', '⇔': '⟺'};
+  const BENT = [...'≈≥≤→←↑↓↔⇒⇐⇔'];
+  let tpl = null, group = null, timer = 0;
+
+  function build(){
+    const C = HW.core, list = [];
+    for (const f of C.fonts()) for (const ch of [...SYMS, ...KEEP]){ const pts = C.fontCloud(ch, f); if (pts) list.push({ch, pts}); }
+    for (const t of C.hand()) if (SYMS.includes(t.ch) || KEEP.includes(t.ch)) list.push({...t, hand: true});
+    for (const t of C.user()) list.push({...t, user: true});   // corrections from the formula window count as the user's writing
+    return list;
+  }
+  function classify(strokes){   // strokes: [[{x, y}…]…] in screen pixels (y down)
+    const C = HW.core;
+    return rank(C.normalize(C.resample(strokes)), strokes.length, strokes.some(s => bend(s) > 0.08));   // ≈ and arrows need a wavy stroke or a head – "-" and "=" are straight
+  }
+  function rank(cloud, n, bent){
+    if (!tpl) tpl = build();
+    const C = HW.core, best = new Map();
+    for (const t of tpl){ if ((MIN_STROKES[t.ch] || 1) > n || (MAX_OF[t.ch] || 9) < n || (!bent && BENT.includes(t.ch))) continue; let d = C.match(cloud, t.pts); if (t.user || t.own) d *= 0.85; else if (t.hand) d *= 0.92;   // the user's own writing counts most
+      if (!best.has(t.ch) || d < best.get(t.ch)) best.set(t.ch, d); }
+    const all = [...best.entries()].sort((a, b) => a[1] - b[1]);
+    const sym = all.find(([ch]) => SYMS.includes(ch)), keep = all.find(([ch]) => !SYMS.includes(ch));
+    const d = sym[1] / C.N, ok = all[0][0] === sym[0] && d < LIMIT && (!keep || sym[1] < MARGIN * keep[1]);
+    return {ch: ok ? sym[0] : null, sym: sym[0], d, keep: keep && keep[0], dk: keep && keep[1] / C.N};
+  }
+
+  function bend(s){   // largest distance from the line between the stroke's ends, relative to its length
+    const a = s[0], b = s[s.length - 1], L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 1) return 1;
+    return Math.max(...s.map(q => Math.abs((b.x - a.x) * (a.y - q.y) - (a.x - q.x) * (b.y - a.y)) / L)) / L;
+  }
+  // --- collecting the strokes of one symbol ---
+  const boxOf = pts => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const q of pts){ x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } return {x0, y0, x1, y1}; };
+  const joinBox = (a, b) => ({x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1)});
+  function near(g, b){   // PDF units; gap between the boxes small compared with the symbol size
+    const s = Math.max(g.box.x1 - g.box.x0, g.box.y1 - g.box.y0, b.x1 - b.x0, b.y1 - b.y0, 4);
+    const gx = Math.max(0, b.x0 - g.box.x1, g.box.x0 - b.x1), gy = Math.max(0, b.y0 - g.box.y1, g.box.y0 - b.y1);
+    return Math.hypot(gx, gy) < 0.5 * s;
+  }
+  // a pen stroke starts: wait (the symbol may get more strokes)
+  function down(){ clearTimeout(timer); }
+  // a pen stroke is finished. usable = plain pen stroke (no shape, no corners, no marker)
+  function stroke(pid, a, usable){
+    if (!penCfg.sym) { group = null; return; }
+    clearTimeout(timer);
+    if (!usable){ flush(); group = null; return; }
+    const b = boxOf(a.p);
+    if (group && (group.pid !== pid || !near(group, b))){ flush(); group = null; }
+    if (!group) group = {pid, list: [], box: b};
+    group.list.push(a); group.box = joinBox(group.box, b);
+    timer = setTimeout(flush, (penCfg.symT || 0.8) * 1000);
+  }
+  function flush(){
+    clearTimeout(timer); const g = group; group = null;
+    if (!g || !penCfg.sym || g.list.length > MAX_STROKES) return;
+    const p = pageById(g.pid), e = p && pageEls.get(g.pid); if (!e) return;
+    if (g.list.some(a => !p.annots.includes(a))) return;   // erased, undone or moved meanwhile
+    const strokes = g.list.map(a => a.p.map(q => { const v = V(e.vp, q); return {x: v[0], y: v[1]}; }));
+    let r; try { r = classify(strokes); } catch(err){ console.warn('symbol recognition', err); return; }
+    if (!r.ch) return;
+    const go = () => { if (!g.list.some(a => !p.annots.includes(a))) place(p, e, g.list, r.ch, strokes); };
+    if (/^[\u0000-ÿ€]*$/.test(r.ch)) go(); else { famOf({uni: true}); document.fonts.load('100px PWUni', r.ch + (LONG[r.ch] || '')).then(go, go); }   // measure only with the font loaded
+  }
+  // typed character with the same visible size and position as the handwriting
+  function place(p, e, list, ch, strokes){
+    const ref = list[0], a = {t: 'text', p: [[0, 0]], text: ch, size: 10, fam: state.fam, bold: false, ital: false, color: ref.color || state.color};
+    if (!/^[\u0000-ÿ€]*$/.test(ch)) a.uni = true;   // not in the standard PDF fonts → embedded Unicode font (screen and PDF)
+    const all = strokes.flat(), bx = all.reduce((b, q) => joinBox(b, {x0: q.x, y0: q.y, x1: q.x, y1: q.y}), {x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity});
+    const w = Math.max(1, bx.x1 - bx.x0), h = Math.max(1, bx.y1 - bx.y0);
+    // a long handwritten arrow becomes the long arrow sign (⟶) instead of a huge short one
+    const lng = LONG[ch]; if (lng && w / h > 1.6 * (glyphBox(ch, a).w / glyphBox(ch, a).h)){ ch = a.text = lng; a.uni = true; }
+    const m = glyphBox(ch, a);
+    // scale (screen px per 100 px font): flat signs (arrows, ≈, ∞, ≥) by their width, all others by their height
+    const k = m.w / m.h >= 1.4 ? w / m.w : h / m.h;
+    const ox = (bx.x0 + bx.x1) / 2 - (m.x0 + m.x1) / 2 * k, oy = (bx.y0 + bx.y1) / 2 - (m.y0 + m.y1) / 2 * k;   // baseline origin, screen px
+    const s = pdfScale(e.vp);
+    a.size = Math.max(2, Math.round(100 * k / s * 10) / 10); a.p = [P(e.vp, [ox, oy]).map(x => Math.round(x * 100) / 100)];
+    snap(); for (const x of list) p.annots.splice(p.annots.indexOf(x), 1); p.annots.push(a);
+    selAnn = null; multi = null; drawAnnots(p.id); updateButtons();
+    msg(`„${ch}“ erkannt – Strg+Z holt die Handschrift zurück.`);
+  }
+  const pdfScale = vp => { const a = V(vp, [0, 0]), b = V(vp, [100, 0]); return Math.hypot(b[0] - a[0], b[1] - a[1]) / 100; };
+  // visible ink box of the character at 100 px, relative to its baseline origin (y down)
+  function glyphBox(ch, a){
+    const c = glyphBox.c || (glyphBox.c = document.createElement('canvas').getContext('2d'));
+    c.font = `100px ${famOf(a)}`; const t = c.measureText(ch);
+    const x0 = -t.actualBoundingBoxLeft, x1 = t.actualBoundingBoxRight, y0 = -t.actualBoundingBoxAscent, y1 = t.actualBoundingBoxDescent;
+    return {x0, x1, y0, y1, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0)};
+  }
+  // prepare patterns and the Unicode font while the user writes the first stroke (both take a moment)
+  function warm(){ if (!penCfg.sym) return; famOf({uni: true}); try { document.fonts.load('100px PWUni', '⇒'); } catch(e){}
+    if (!tpl) (window.requestIdleCallback || setTimeout)(() => { if (!tpl) tpl = build(); }); }
+  return {down, stroke, flush, warm, cancel: () => { clearTimeout(timer); group = null; },
+    _classify: classify, _classifyCloud: (pts, n) => rank(HW.core.normalize(pts), n, true), _reset: () => { tpl = null; }};
+})();
+setTimeout(() => InkSym.warm(), 3000);   // patterns ready before the first symbol
 </script>
 <script id="pw-menus">
 // ===== Menüband =====
@@ -12123,7 +12381,7 @@ Object.assign(I18N_DATA, {
   "Formel {0} ausrechnen": "Calculate formula {0}",
   "Formel ausrechnen: Formel und Ergebnis werden auf die Seite gesetzt (Ergebnis als eigener, bearbeitbarer Text dahinter)": "Calculate: the formula and its result are placed on the page (result as separate, editable text behind it)",
   "Radierer: Mit gedrückter Maustaste darüberfahren. Eigene Elemente werden gelöscht, Inhalte der Original-PDF werden in der Abdeckfarbe überdeckt. Strg+Z = rückgängig.": "Eraser: drag over content. Your own elements are deleted, content of the original PDF is covered with the cover colour. Ctrl+Z = undo.",
-  "Radierer: eigene Elemente löschen und Inhalte der Original-PDF deckend abdecken (mit gedrückter Maustaste darüberfahren)": "Eraser: delete your own elements and cover content of the original PDF (drag over it)",
+  "Radierer: eigene Elemente löschen und Inhalte der Original-PDF deckend abdecken (mit gedrückter Maustaste darüberfahren). Ohne Umschalten: Stifttaste gedrückt halten oder Taste E halten und darüberfahren.": "Eraser: delete your own elements and cover content of the original PDF (drag over it). Without switching: hold the pen button or the E key and move over it.",
   "Größe": "Size",
   "Breite des Radierers (pt)": "Eraser width (pt)",
   "Abdeckfarbe für Inhalte der Original-PDF (Standard: Weiß)": "Cover colour for content of the original PDF (default: white)",
@@ -12439,7 +12697,7 @@ Object.assign(I18N_DATA, {
   "wie PDF": "as PDF",
   "Für welche Blattgröße ist der Plan gezeichnet? Ist die PDF-Seite kleiner oder größer (z. B. A1-Plan als A4-PDF), wird automatisch umgerechnet": "Which sheet size is the plan drawn for? If the PDF page is smaller or larger (e.g. an A1 plan as an A4 PDF), it is converted automatically",
   "Ecken durch Halten": "Corners by holding",
-  "Eckig zeichnen: Während des Strichs den Stift kurz (ca. 0,4 s) still halten = Ecke. Beim Loslassen wird der Strich zu geraden Stücken von Ecke zu Ecke. Strg+Z holt den Freihand-Strich zurück.": "Angular drawing: hold the pen still for a moment (about 0.4 s) during the stroke = corner. On release the stroke becomes straight pieces from corner to corner. Ctrl+Z brings back the freehand stroke.",
+  "Eckig zeichnen: Während des Strichs den Stift kurz (Zeit rechts daneben, Vorgabe 0,2 s) still halten = Ecke, dann weiterzeichnen. Beim Loslassen wird der Strich zu geraden Stücken von Ecke zu Ecke. Strg+Z holt den Freihand-Strich zurück.": "Angular drawing: hold the pen still for a moment (time on the right, default 0.2 s) during the stroke = corner, then keep drawing. On release the stroke becomes straight pieces from corner to corner. Ctrl+Z brings back the freehand stroke.",
   "Ecke {0} gesetzt – weiterzeichnen oder loslassen.": "Corner {0} set – keep drawing or release.",
   // v3.45 translation as new pages
   "Ergebnis": "Result",
@@ -12449,6 +12707,21 @@ Object.assign(I18N_DATA, {
   "✂ Markierte Zellen ausschneiden": "✂ Cut marked cells",
   "⧉ Markierte Zellen kopieren": "⧉ Copy marked cells",
   "📋 Zellen hier einfügen": "📋 Paste cells here",
+  // v3.48 pen menu undo/redo
+  "Letzten Strich rückgängig machen (Strg+Z)": "Undo the last stroke (Ctrl+Z)",
+  "Wiederholen (Strg+Y)": "Redo (Ctrl+Y)",
+  // v3.48 pen guide lines
+  "Hilfslinien": "Guide lines",
+  "Linien zum geraden Schreiben (nur Anzeige beim Stift, nicht im gespeicherten PDF)": "Lines for writing straight (shown only with the pen, not in the saved PDF)",
+  // v3.50 corners by holding after a shape preview
+  "Form verworfen – weiterzeichnen, der Halt wird zur Ecke.": "Shape dropped – keep drawing, the stop becomes a corner.",
+  "So lange still halten, bis eine Ecke gesetzt wird": "Hold still this long to set a corner",
+  // v3.51 pen symbol recognition
+  "Symbole erkennen": "Recognize symbols",
+  "Handschrift-Symbole erkennen: Sonderzeichen (& € § % ‰ $ # @ ± ÷ ≈ ≠ ≤ ≥ ≙ ∞), Pfeile (→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔) und Klammern ({ } [ ]) mit dem Stift schreiben und kurz warten (Zeit rechts daneben). Die Handschrift wird durch das gleiche Zeichen in Computerschrift ersetzt, gleich groß und an derselben Stelle. Buchstaben und Ziffern bleiben Handschrift. Strg+Z holt die Handschrift zurück.": "Recognize handwritten symbols: write special characters (& € § % ‰ $ # @ ± ÷ ≈ ≠ ≤ ≥ ≙ ∞), arrows (→ ← ↑ ↓ ↔ ⇒ ⇐ ⇔) or brackets ({ } [ ]) with the pen and wait briefly (time to the right). The handwriting is replaced by the same character in typed font, same size and same place. Letters and digits stay handwritten. Ctrl+Z brings the handwriting back.",
+  "So lange nach dem letzten Strich warten, bis das Symbol erkannt wird": "Wait this long after the last stroke before the symbol is recognized",
+  "Symbole erkennen: Sonderzeichen, Pfeile oder Klammern schreiben und kurz warten – die Handschrift wird zu gleich großer Computerschrift. Strg+Z holt sie zurück.": "Recognize symbols: write special characters, arrows or brackets and wait briefly – the handwriting becomes typed text of the same size. Ctrl+Z brings it back.",
+  "„{0}“ erkannt – Strg+Z holt die Handschrift zurück.": "“{0}” recognized – Ctrl+Z brings the handwriting back.",
 });
 const I18N_HTML = {"h-font":"Font, size, bold, italic, <b>superscript/subscript</b>, colour, line width. Depending on the tool, the options for measuring, pen or table appear right next to it (blue background).","h-scr":"Select characters and click “x² Sup” or “x₂ Sub” – works with any letter. While typing: <b>U_b</b> → U<sub>b</sub>, <b>m^2</b> → m². Click without a selection = type super/subscript from now on.","fp-hint":"Click a template, then click on the page. Or click directly on the page and type your own formula.<br><b>a/b</b> or <b>(numerator)/(denominator)</b> = fraction, <b>√(x)</b> or <b>\\sqrt(</b> = root with bar, <b>^2</b> → ², <b>_1</b> → ₁. When editing, the template is inserted at the cursor.","cp-hint":"First click into a text field (on the page or in the calculator), then click characters. Formulas with fractions: “½ Formulas” button above. Shortcuts while typing: <b>^2</b> → superscript, <b>_b</b> → subscript (works with any letter, e.g. U_b), <b>\\sqrt</b> → √, <b>\\Omega</b> → Ω, <b>\\phi</b> → φ, <b>&lt;=</b> → ≤, <b>&gt;=</b> → ≥, <b>!=</b> → ≠, <b>~=</b> → ≈, <b>+-</b> → ±, <b>-&gt;</b> → →, <b>*</b> between numbers → ·"};
 /* ---------- Oberfläche Deutsch / Englisch (seit v3.1 nur noch diese zwei) ----------

@@ -13,6 +13,9 @@ Die Lizenzhinweise in den Dateien selbst bleiben erhalten.
 | `tesseract-kern.js` | [tesseract.js-core](https://github.com/naptha/tesseract.js-core) (Tesseract OCR + Leptonica als WebAssembly) | 5.x | Apache-2.0 (Tesseract), BSD-2-Clause-ähnlich (Leptonica) |
 | `sprache-deu.js`, `sprache-eng.js` | [tessdata](https://github.com/tesseract-ocr/tessdata) Sprachdaten Deutsch/Englisch (4.0.0_best_int) | 4.0.0 | Apache-2.0 |
 | `schrift.js` | [DejaVu Sans](https://dejavu-fonts.github.io/) (Schrift für übersetzte und Unicode-Texte) | 2.x | Bitstream-Vera-Lizenz, DejaVu-Änderungen gemeinfrei |
+| `paddle-ort.js` | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (Microsoft) | 1.23 | MIT |
+| `paddle-modelle.js` | [PP-OCRv6 small](https://github.com/PaddlePaddle/PaddleOCR) (PaddlePaddle), ONNX-Fassung von [RapidOCR](https://github.com/RapidAI/RapidOCR) | 6 | Apache-2.0 |
+| `scanic.js` | scanic (marquaye, npm-Paket `scanic`), Blatterkennung in „Foto zu PDF“ | x | MIT (`scanic-LIZENZ.txt`) |
 
 Die mit „x“ angegebenen Versionen ließen sich aus den minimierten Dateien nicht genau auslesen.
 
